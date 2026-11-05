@@ -1,322 +1,97 @@
-# GymTara: File and Code Structure Guide
+# tasks.md
 
-How to organize the repository so the project stays readable as it grows. This guide goes with `plan.md`; the folder layout here matches section 13 of the plan.
+Working checklist for GymTara. Pick **one task at a time**, finish it, check the box, then update this file.
 
-**Core principles**
-1. **Organize by feature, not by file type.** Everything about check-in lives together, instead of scattering screens, models, and API calls across the app.
-2. **One direction of dependencies.** UI depends on state, state depends on data, data depends on the backend. Never the reverse.
-3. **The server decides.** Business rules (who may enter, what a visit is, payment status) live in Postgres functions and Edge Functions, never only in the apps.
-4. **Privacy boundary in code.** Workout code never touches the network (see section 4.3).
-5. **Small, named, predictable files.** If you can't guess where something lives, the structure is wrong.
+**Current phase: 0 (Setup and NFC spike)**
 
----
+**Definition of done (every task):** works as described, lint/analyze/build/tests pass for the touched parts, no secrets committed, docs updated if behavior changed, privacy rules in `CLAUDE.md` still hold.
 
-## 1. Repository Layout (monorepo)
-
-```
-gymtara/
-├── README.md                 # What this is, how to run each part
-├── plan.md                   # Product and technical plan
-├── structure.md              # This file
-├── .gitignore
-├── docs/
-│   ├── privacy-notice.md     # Draft privacy notice (RA 10173)
-│   ├── threat-model.md       # NFC and security notes (from plan section 9)
-│   ├── api.md                # Edge Function request/response shapes
-│   └── test-checklist.md     # Manual device test checklist
-├── supabase/                 # Backend (database + server logic)
-├── web/                      # React admin dashboard
-└── mobile/                   # Flutter member app
-```
-
-One repo keeps the schema, the functions, and both clients in sync. Each top-level folder has its own tooling and can be run independently.
+Legend: `[ ]` not started, `[~]` in progress, `[x]` done
 
 ---
 
-## 2. Backend: `supabase/`
+## Phase 0: Setup and NFC spike
+Goal: prove the riskiest part (NFC + server call) end to end before building the rest.
 
-```
-supabase/
-├── config.toml
-├── seed.sql                          # Demo gym, owner, plans (dev only)
-├── migrations/
-│   ├── 20261105000100_create_core_tables.sql
-│   ├── 20261105000200_create_membership_tables.sql
-│   ├── 20261105000300_create_checkin_tables.sql
-│   ├── 20261105000400_rls_policies.sql
-│   ├── 20261105000500_rpc_check_in.sql
-│   └── ...
-├── functions/
-│   ├── _shared/                      # Code reused by every function
-│   │   ├── cors.ts
-│   │   ├── supabase-client.ts        # User client and service-role client
-│   │   ├── auth.ts                   # getUser(), requireStaff(gymId)
-│   │   ├── errors.ts                 # Typed error responses
-│   │   └── types.ts
-│   ├── check-in/
-│   │   ├── index.ts                  # Entry point (thin: parse, call RPC, respond)
-│   │   └── index.test.ts
-│   ├── create-payment/
-│   ├── payment-webhook/
-│   ├── staff-activate-membership/
-│   └── get-member-detail/
-└── tests/
-    ├── rls_members.test.sql
-    ├── rls_staff.test.sql
-    └── rpc_check_in.test.sql
-```
+- [ ] Create GitHub repo `gymtara` with the folder layout from `structure.md`
+- [ ] Add `.gitignore`, `README.md`, and `.env.example` files (empty values)
+- [ ] Install tools: Flutter, Node, Supabase CLI, Docker (for local Supabase)
+- [ ] Create local Supabase stack (`supabase init`, `supabase start`)
+- [ ] Create a hosted Supabase project for demo/prod
+- [ ] Scaffold `web/` (Vite + React + Tailwind) and confirm it runs
+- [ ] Scaffold `mobile/` (Flutter) and confirm it runs on an Android phone
+- [ ] Buy 2 to 3 NTAG215 stickers/cards
+- [ ] **Spike:** write a test payload (`gymtara:v1:<gym_id>:<tag_id>:<token>`) to a tag
+- [ ] **Spike:** read the tag in Flutter with `nfc_manager` and parse the payload
+- [ ] **Spike:** call a dummy `check-in` Edge Function and insert a row in `check_ins`
+- [ ] **Spike:** measure tap-to-result time against the 2-second target; note the result in `docs/`
 
-**Rules**
-- **Migrations are append-only.** Never edit a migration that was already applied; add a new one. Name format: `YYYYMMDDHHMMSS_short_description.sql`. One concern per file.
-- **Group SQL by purpose:** tables first, then RLS, then functions (RPCs). Policies for a table go in the RLS migration, not mixed into table creation, so they are easy to review together.
-- **Edge Functions are thin.** `index.ts` validates input, calls a Postgres RPC or the payment provider, and returns a response. Rules that must be atomic (check-in plus visit decrement) live in a Postgres function so they run in one transaction.
-- **Shared code goes in `_shared/`.** Don't copy CORS, auth, or error helpers between functions.
-- **Each function has its own folder and a test file.** Folder names are `kebab-case` and match the URL.
-- **Secrets** (PayMongo keys, webhook secret, service role key) are set with `supabase secrets set` and read from `Deno.env`. Never hardcode.
-- **Seed data is for dev only** and never contains real people.
+## Phase 1: Auth and data model
+- [ ] Migration: core tables (`gyms`, `gym_staff`, `profiles`)
+- [ ] Migration: membership tables (`membership_plans`, `memberships`, `payments`)
+- [ ] Migration: check-in tables (`nfc_tags`, `check_ins`, `audit_log`)
+- [ ] Migration: RLS policies for all tables
+- [ ] RLS tests (member cannot read others; staff limited to own gym; clients cannot write protected tables)
+- [ ] `seed.sql`: demo gym, owner, plans
+- [ ] Mobile: signup/login with Google and email
+- [ ] Mobile: age (18+) confirmation and consent screen (store `consent_version`, `consent_at`)
+- [ ] Mobile: phone OTP verification (test numbers in dev) or email OTP fallback
+- [ ] Web: staff/owner login with route guard based on `gym_staff`
+- [ ] Generate types (`supabase gen types`) into `web/src/types/database.ts`
 
----
+## Phase 2: Plans and payments
+- [ ] Web: plans CRUD (owner only)
+- [ ] RPC/function: `join_gym` (code/QR creates a `pending` membership)
+- [ ] Mobile: join gym by code or QR
+- [ ] Edge Function: `create-payment` (PayMongo test mode, returns redirect URL)
+- [ ] Mobile: payment flow with return deep link (`gymtara://payment-return`) and status polling
+- [ ] Edge Function: `payment-webhook` (verify signature, idempotent via `provider_ref`, activate/extend membership)
+- [ ] Renewal logic: `max(now, valid_until) + 1 calendar month`, expiry at end of day Asia/Manila
+- [ ] Edge Function: `staff-activate-membership` (cash payment, audit logged)
+- [ ] Web: "Record cash payment" action
+- [ ] Mobile: membership status screen (active, expiry, days left)
+- [ ] Tests: webhook idempotency, failed/cancelled payments
 
-## 3. Web Dashboard: `web/`
+## Phase 3: NFC check-in
+- [ ] Web: register NFC tag (generate `tag_id` + `token`, store hash, show payload once) and deactivate tag
+- [ ] Document tag writing and locking steps in `docs/`
+- [ ] Postgres function `perform_check_in` (single transaction; all rules from `plan.md` 5.2 and 5.5)
+- [ ] Edge Function `check-in` (thin wrapper around the RPC)
+- [ ] Tests: expired, pending, wrong gym, invalid token, duplicate within 60 seconds, second tap same day
+- [ ] Mobile: "Tap to check in" screen with NFC session handling
+- [ ] Mobile: result screens for every case in `plan.md` section 11
+- [ ] Mobile: QR fallback scanner
+- [ ] Web: live attendance list via Realtime
+- [ ] Web: manual check-in (staff, audit logged)
+- [ ] Manual device test pass (see `docs/test-checklist.md`)
 
-```
-web/
-├── package.json
-├── vite.config.ts
-├── tailwind.config.ts
-├── tsconfig.json
-├── .env.example
-├── index.html
-└── src/
-    ├── main.tsx
-    ├── app/
-    │   ├── App.tsx
-    │   ├── router.tsx             # Route table + route guards
-    │   └── providers.tsx          # QueryClient, Auth, etc.
-    ├── lib/
-    │   ├── supabase.ts            # Single Supabase client instance
-    │   ├── format.ts              # Money (centavos to pesos), dates (PHT)
-    │   └── constants.ts
-    ├── components/
-    │   ├── ui/                    # Generic: Button, Input, Modal, Table, Badge
-    │   └── layout/                # Sidebar, Topbar, PageShell
-    ├── hooks/                     # Cross-feature hooks (useDebounce, useRole)
-    ├── types/
-    │   └── database.ts            # Generated Supabase types
-    └── features/
-        ├── auth/
-        │   ├── pages/LoginPage.tsx
-        │   ├── components/
-        │   ├── hooks/useSession.ts
-        │   └── api.ts
-        ├── attendance/
-        │   ├── pages/AttendancePage.tsx      # Live list via Realtime
-        │   ├── components/CheckInRow.tsx
-        │   ├── hooks/useLiveCheckIns.ts
-        │   └── api.ts
-        ├── members/
-        │   ├── pages/MembersPage.tsx
-        │   ├── pages/MemberDetailPage.tsx    # Uses get-member-detail (audited)
-        │   ├── components/
-        │   └── api.ts
-        ├── plans/
-        ├── payments/                          # Record cash payment, payment list
-        ├── tags/                              # Register and deactivate NFC tags
-        └── reports/                           # Phase 2
-```
+## Phase 4: Local workout tracking
+- [ ] Local SQLite schema with encryption (`core/local_db/`)
+- [ ] Workout logging UI (exercise, sets, reps, weight, notes)
+- [ ] Workout history list
+- [ ] CI/grep check: nothing under `features/workouts/` references Supabase or HTTP
+- [ ] Tests for local workout logic
 
-**Rules**
-- **Features own their pages, components, hooks, and API calls.** Move something to `components/` or `hooks/` only when a second feature needs it.
-- **API calls live in each feature's `api.ts`.** Components never call `supabase` directly; they use hooks (TanStack Query) that call `api.ts`.
-- **One Supabase client** in `lib/supabase.ts`. Only the anon key is used here.
-- **Generate types** from the database (`supabase gen types typescript`) into `types/database.ts`; don't hand-write table types.
-- **Route guards** in `router.tsx` check the staff/owner role (from `gym_staff`). The UI check is only for convenience; RLS is the real protection.
-- **Naming:** components and pages `PascalCase.tsx`; hooks `useThing.ts`; everything else `camelCase.ts`.
-- **No personal workout or tracking data** appears anywhere in the web app.
+## Phase 5: Privacy and hardening
+- [ ] Privacy notice text in `docs/privacy-notice.md` and shown in the app
+- [ ] `get-member-detail` function with audit logging; limited view for list screens
+- [ ] Member data export and account deletion
+- [ ] Retention policy documented (attendance, payments)
+- [ ] Rate limiting on `check-in` and OTP
+- [ ] Full RLS review; run the security checklist
+- [ ] Incident-response checklist in `docs/`
+
+## Phase 6: Polish and extras
+- [ ] Per-visit passes (one billable visit per day, Asia/Manila)
+- [ ] Progress charts, personal records, rest timer, streaks
+- [ ] Admin reports (attendance, peak hours, sandbox revenue)
+- [ ] Expiry reminders (push notifications)
+- [ ] Optional: rotating QR at the front desk, app links with a domain
+- [ ] Demo script and final README
 
 ---
 
-## 4. Mobile App: `mobile/`
+## Notes and blockers
+(Add anything that blocked you, decisions needed, or follow-ups here.)
 
-```
-mobile/
-├── pubspec.yaml
-├── .env.example                  # Or --dart-define values documented in README
-├── android/  ios/
-├── test/                         # Mirrors lib/ structure
-└── lib/
-    ├── main.dart                 # Init Supabase, run app
-    ├── app/
-    │   ├── app.dart              # MaterialApp.router
-    │   ├── router.dart           # go_router + auth redirect
-    │   └── theme/
-    │       ├── app_theme.dart
-    │       ├── colors.dart
-    │       └── typography.dart
-    ├── core/
-    │   ├── config/env.dart       # Reads Supabase URL and anon key
-    │   ├── supabase/supabase_client.dart
-    │   ├── nfc/
-    │   │   ├── nfc_service.dart          # Start/stop sessions, read NDEF
-    │   │   └── tag_payload.dart          # Parse "gymtara:v1:..." payload
-    │   ├── storage/secure_storage.dart
-    │   ├── local_db/
-    │   │   ├── app_database.dart         # Drift/SQLite setup (encrypted)
-    │   │   └── tables/
-    │   ├── errors/app_exception.dart
-    │   ├── utils/                        # Date (PHT), money formatting
-    │   └── widgets/                      # Shared buttons, loaders, error views
-    └── features/
-        ├── auth/
-        │   ├── data/auth_repository.dart
-        │   ├── providers/auth_providers.dart
-        │   └── presentation/
-        │       ├── screens/ (login_screen.dart, otp_screen.dart, consent_screen.dart)
-        │       └── widgets/
-        ├── onboarding/            # Join gym by code/QR
-        ├── membership/
-        │   ├── data/membership_repository.dart
-        │   ├── domain/membership.dart        # Model + expiry helpers
-        │   ├── providers/
-        │   └── presentation/
-        ├── payments/              # Create payment, deep-link return, status polling
-        ├── checkin/
-        │   ├── data/check_in_repository.dart # Calls the check-in function
-        │   ├── domain/check_in_result.dart   # Success / denied(reason) states
-        │   ├── providers/check_in_controller.dart
-        │   └── presentation/
-        │       ├── screens/ (tap_screen.dart, result_screen.dart, qr_scan_screen.dart)
-        │       └── widgets/
-        ├── workouts/              # LOCAL ONLY (see 4.3)
-        │   ├── data/
-        │   │   ├── workout_dao.dart          # Reads/writes SQLite only
-        │   │   └── workout_repository.dart
-        │   ├── domain/ (workout_session.dart, exercise.dart, set_entry.dart)
-        │   ├── providers/
-        │   └── presentation/
-        └── settings/              # Privacy, export/delete my data, logout
-```
-
-### 4.1 Layers inside each feature
-
-| Layer | Folder | Responsibility | May depend on |
-|-------|--------|----------------|---------------|
-| Presentation | `presentation/` | Screens and widgets. Display state, send user actions | providers, domain |
-| State | `providers/` | Riverpod providers/controllers. Hold UI state, call repositories | data, domain |
-| Domain | `domain/` | Plain Dart models and small pure logic (e.g. days left) | nothing |
-| Data | `data/` | Repositories that talk to Supabase, functions, or SQLite | core, domain |
-
-**Allowed direction:** `presentation → providers → data → core`. `domain` is shared by all and depends on nothing.
-
-**Don't:** call Supabase from a widget, put business rules in widgets, or import one feature's `data/` folder into another feature. If two features need the same thing, expose it through a provider or move it to `core/`.
-
-### 4.2 Conventions
-- **Files:** `snake_case.dart`. **Classes:** `PascalCase`. One main class per file.
-- **Suffixes:** `_screen.dart`, `_repository.dart`, `_providers.dart`, `_controller.dart`, `_service.dart`.
-- **State:** Riverpod throughout. Check-in results and errors are modeled as explicit states (`loading`, `success`, `denied(reason)`, `error`) so every edge case in plan section 11 has a UI.
-- **Config:** the Supabase URL and anon key come from `core/config/env.dart` (via `--dart-define` or a git-ignored env file). Never the service role key.
-- **Tests** mirror `lib/`: `test/features/checkin/...`.
-
-### 4.3 Privacy boundary (workouts must stay local)
-- `features/workouts/` **must never import** `supabase_flutter`, `core/supabase/`, or any HTTP client. Only `core/local_db/` is allowed.
-- Add a lint or a simple CI check (a `grep` for `supabase` inside `features/workouts/`) that fails if this rule is broken.
-- Exports are user-initiated, written to a file, and encrypted. They never go through the gym's backend.
-
----
-
-## 5. Naming Conventions Summary
-
-| Thing | Convention | Example |
-|-------|------------|---------|
-| SQL tables and columns | `snake_case`, plural tables | `check_ins`, `valid_until` |
-| SQL migrations | `YYYYMMDDHHMMSS_description.sql` | `20261105000500_rpc_check_in.sql` |
-| RPC / SQL functions | `snake_case`, verb first | `perform_check_in` |
-| Edge Function folders | `kebab-case` | `staff-activate-membership` |
-| TypeScript variables/functions | `camelCase` | `getMemberDetail` |
-| React components | `PascalCase.tsx` | `CheckInRow.tsx` |
-| Dart files | `snake_case.dart` | `check_in_repository.dart` |
-| Dart classes | `PascalCase` | `CheckInRepository` |
-| Git branches | `type/short-description` | `feat/nfc-check-in` |
-| Env variable names | `UPPER_SNAKE_CASE` | `SUPABASE_URL` |
-
----
-
-## 6. Environment Files and Secrets
-
-```
-web/.env.example
-    VITE_SUPABASE_URL=
-    VITE_SUPABASE_ANON_KEY=
-
-mobile/.env.example (or documented --dart-define flags)
-    SUPABASE_URL=
-    SUPABASE_ANON_KEY=
-
-supabase/.env.example (for local function development)
-    PAYMONGO_SECRET_KEY=
-    PAYMONGO_WEBHOOK_SECRET=
-```
-
-**Rules**
-- Commit only the `.env.example` files with empty values. Real `.env` files are in `.gitignore`.
-- The **service role key** exists only as a Supabase secret used by Edge Functions. It must never appear in `web/` or `mobile/`.
-- Keep separate keys for local dev, demo/prod, and test-mode payment.
-
-**Minimum `.gitignore` entries**
-```
-.env
-.env.*
-!.env.example
-node_modules/
-dist/
-build/
-.dart_tool/
-.flutter-plugins*
-*.keystore
-*.jks
-supabase/.branches
-supabase/.temp
-```
-
----
-
-## 7. Git and Workflow Conventions
-
-- **Branches:** `main` is always working. Work on `feat/...`, `fix/...`, `chore/...`, `docs/...` branches and merge when done and tested.
-- **Commits:** short, imperative, with a type prefix: `feat: add NFC tag parser`, `fix: handle expired membership message`, `docs: update plan`.
-- **Order of work for a new feature:**
-  1. Database: migration (table, RLS, RPC) and a test.
-  2. Backend: Edge Function (if needed) and its test.
-  3. Clients: repository, provider, then UI.
-  4. Update `docs/api.md` and `plan.md` if behavior changed.
-- **Regenerate types** (`supabase gen types`) after every schema change.
-
----
-
-## 8. Checklist: Adding a New Feature
-
-1. Does it need new data? Add a migration, RLS policies, and tests in `supabase/`.
-2. Does it need server-side logic or secrets? Add an Edge Function with shared helpers from `_shared/`.
-3. Create `features/<name>/` in each client that needs it, with the layer folders above.
-4. Keep API calls in `api.ts` (web) or `data/` (mobile), never in UI files.
-5. Handle loading, empty, error, and denied states.
-6. Confirm no personal tracking data crosses the privacy boundary.
-7. Update `docs/` and add the manual test steps to `docs/test-checklist.md`.
-
----
-
-## 9. Where Does This Go? (quick reference)
-
-| I need to... | Put it in |
-|--------------|-----------|
-| Change a table or policy | New file in `supabase/migrations/` |
-| Add a rule that must be atomic (check-in, visit count) | Postgres function in `supabase/migrations/` |
-| Call PayMongo or use a secret | An Edge Function in `supabase/functions/` |
-| Reuse auth/CORS code across functions | `supabase/functions/_shared/` |
-| Add a dashboard page | `web/src/features/<feature>/pages/` |
-| Add a reusable button or table | `web/src/components/ui/` |
-| Read the NFC tag | `mobile/lib/core/nfc/` |
-| Add a mobile screen | `mobile/lib/features/<feature>/presentation/screens/` |
-| Save a workout | `mobile/lib/features/workouts/data/` (local SQLite only) |
-| Format pesos or dates | `lib/format.ts` (web) or `core/utils/` (mobile) |
-| Document an endpoint | `docs/api.md` |
+-
