@@ -147,3 +147,23 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+
+# ---- GymTara additions ----
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins*
+build/
+
+# Android signing (never commit these)
+*.keystore
+*.jks
+key.properties
+
+# Mobile runtime config (real values; only env.example.json is committed)
+mobile/env.json
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
