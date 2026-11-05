@@ -141,7 +141,7 @@ web/
 ```
 mobile/
 ├── pubspec.yaml
-├── .env.example                  # Or --dart-define values documented in README
+├── env.example.json              # Copy to env.json; run with --dart-define-from-file=env.json
 ├── android/  ios/
 ├── test/                         # Mirrors lib/ structure
 └── lib/
@@ -248,9 +248,8 @@ web/.env.example
     VITE_SUPABASE_URL=
     VITE_SUPABASE_ANON_KEY=
 
-mobile/.env.example (or documented --dart-define flags)
-    SUPABASE_URL=
-    SUPABASE_ANON_KEY=
+mobile/env.example.json (copy to env.json, which is git-ignored)
+    SUPABASE_URL, SUPABASE_ANON_KEY
 
 supabase/.env.example (for local function development)
     PAYMONGO_SECRET_KEY=
