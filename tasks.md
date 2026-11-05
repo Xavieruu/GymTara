@@ -13,7 +13,7 @@ Legend: `[ ]` not started, `[~]` in progress, `[x]` done
 ## Phase 0: Setup and NFC spike
 Goal: prove the riskiest part (NFC + server call) end to end before building the rest.
 
-- [ ] Create GitHub repo `gymtara` with the folder layout from `structure.md`
+- [x] Create GitHub repo `gymtara` with the folder layout from `structure.md`
 - [ ] Add `.gitignore`, `README.md`, and `.env.example` files (empty values)
 - [ ] Install tools: Flutter, Node, Supabase CLI, Docker (for local Supabase)
 - [ ] Create local Supabase stack (`supabase init`, `supabase start`)
