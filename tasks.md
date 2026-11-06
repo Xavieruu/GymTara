@@ -16,7 +16,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Create GitHub repo `gymtara` with the folder layout from `structure.md`
 - [x] Add `.gitignore`, `README.md`, and `.env.example` files (empty values)
 - [x] Install tools: Flutter, Node, Supabase CLI, Docker (for local Supabase)
-- [ ] Create local Supabase stack (`supabase init`, `supabase start`)
+- [x] Create local Supabase stack (`supabase init`, `supabase start`)
 - [ ] Create a hosted Supabase project for demo/prod
 - [ ] Scaffold `web/` (Vite + React + Tailwind) and confirm it runs
 - [ ] Scaffold `mobile/` (Flutter) and confirm it runs on an Android phone
