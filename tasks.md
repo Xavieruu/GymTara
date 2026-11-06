@@ -17,7 +17,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Add `.gitignore`, `README.md`, and `.env.example` files (empty values)
 - [x] Install tools: Flutter, Node, Supabase CLI, Docker (for local Supabase)
 - [x] Create local Supabase stack (`supabase init`, `supabase start`)
-- [ ] Create a hosted Supabase project for demo/prod
+- [x] Create a hosted Supabase project for demo/prod
 - [ ] Scaffold `web/` (Vite + React + Tailwind) and confirm it runs
 - [ ] Scaffold `mobile/` (Flutter) and confirm it runs on an Android phone
 - [ ] Buy 2 to 3 NTAG215 stickers/cards
