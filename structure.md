@@ -83,7 +83,6 @@ supabase/
 web/
 ├── package.json
 ├── vite.config.ts
-├── tailwind.config.ts
 ├── tsconfig.json
 ├── .env.example
 ├── index.html
