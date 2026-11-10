@@ -133,6 +133,7 @@ web/
 - **Route guards** in `router.tsx` check the staff/owner role (from `gym_staff`). The UI check is only for convenience; RLS is the real protection.
 - **Naming:** components and pages `PascalCase.tsx`; hooks `useThing.ts`; everything else `camelCase.ts`.
 - **No personal workout or tracking data** appears anywhere in the web app.
+- **Tailwind v4:** enabled through the `@tailwindcss/vite` plugin in `vite.config.ts` and `@import "tailwindcss";` in `src/index.css`. There is no `tailwind.config.ts`.
 
 ---
 
