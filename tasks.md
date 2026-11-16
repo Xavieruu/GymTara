@@ -19,8 +19,8 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Create local Supabase stack (`supabase init`, `supabase start`)
 - [x] Create a hosted Supabase project for demo/prod
 - [x] Scaffold `web/` (Vite + React + Tailwind) and confirm it runs
-- [ ] Scaffold `mobile/` (Flutter) and confirm it runs on an Android phone
-- [ ] Buy 2 to 3 NTAG215 stickers/cards
+- [x] Scaffold `mobile/` (Flutter) and confirm it runs on an Android phone
+- [x] Buy 2 to 3 NTAG215 stickers/cards
 - [ ] **Spike:** write a test payload (`gymtara:v1:<gym_id>:<tag_id>:<token>`) to a tag
 - [ ] **Spike:** read the tag in Flutter with `nfc_manager` and parse the payload
 - [ ] **Spike:** call a dummy `check-in` Edge Function and insert a row in `check_ins`
