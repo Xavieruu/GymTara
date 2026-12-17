@@ -12,7 +12,7 @@ A solo side project: a **mobile app for gym members** and a **web dashboard for 
 |---|------------|-----------------|
 | A1 | Development and testing happen on an **Android phone first**. iPhone is a later check. | If iPhone is needed early, plan for an Apple Developer account (see section 14). |
 | A2 | **No custom domain** for the MVP. The tap does not auto-launch the app; the member opens the app and presses "Tap to check in." | With a domain, add app links (Phase 6) so a tap can launch the app directly. |
-| A3 | Only **one gym** exists in the MVP (your demo gym), created manually by you. | Multi-gym self-service onboarding becomes its own phase. |
+| A3 | The MVP uses one primary demo gym. A second fictional gym in the local seed tests access isolation. | Multi-gym self-service onboarding becomes its own phase. |
 | A4 | Members are **18+** in the MVP. | Under-18 members need parental consent flow (section 10.6). |
 | A5 | Payments are **sandbox only**, plus a **cash at the front desk** option recorded by staff. | Going live needs provider business verification. |
 
@@ -85,13 +85,20 @@ Roles live in a **separate `gym_staff` table**, not on the user's profile (see s
 
 ### 5.1 Sign up, joining the gym, and verification
 1. Member signs up with **Google** or **email + password**.
-2. Member confirms they are **18 or older** and accepts the **privacy notice and consent** screen (section 10).
-3. Member verifies their **phone number** with an OTP.
+2. Email registration requires an 18+ declaration and verification by six-digit email code. Google sign-in uses the provider-confirmed email when configured.
+3. The signed-in member confirms they are **18 or older** and accepts the [privacy notice](docs/privacy-notice.md). The server records the current version and acceptance time.
 4. Member **joins the gym** by scanning the gym's join QR (shown in the dashboard or printed at the front desk) or entering a short gym code. This creates a `pending` membership linked to that gym.
 5. Member picks a plan and pays (sandbox) or pays cash at the front desk.
 6. Membership becomes `active`; the member can now tap in.
 
 > **Phone OTP note:** Supabase phone auth needs an SMS provider (e.g. Twilio), which costs money per SMS. For development, use Supabase's test phone numbers/OTPs. If SMS cost becomes a problem, fall back to **email OTP** for the MVP and keep phone verification as a stretch feature.
+
+### Staff dashboard access
+
+Existing staff and owner accounts request a one-time email code. The web app
+checks the signed-in user's assignments in `gym_staff` and restricts gym
+routes to those IDs. The local demo shows the ten most recent attendance
+entries with manual refresh. Realtime updates are planned for Phase 3.
 
 ### 5.2 Tap-to-check-in
 1. Member opens the app and presses **Tap to check in** (A2), then holds the phone to the NFC tag at the entrance.
@@ -222,7 +229,7 @@ gymtara:v1:<gym_id>:<tag_id>:<token>
 The static token only proves "this came from a tag the gym registered," not "the person is physically at the gym." Real proof of presence needs rotating codes (QR) or NTAG 424 DNA. For a student prototype, the static tag plus account check is acceptable as long as this is documented.
 
 ### 9.3 Gym and tag setup
-- **Gym creation (MVP):** you create the demo gym and the owner account manually in Supabase (SQL or table editor). No self-service onboarding.
+- **Gym creation (MVP):** local development uses fictional gyms and owners from `supabase/seed.sql`. No self-service onboarding.
 - **Tag registration:** the owner clicks **Add tag** in the dashboard. The function generates `tag_id` and `token`, stores the hash, and shows the payload string once.
 - **Writing the physical tag:** write that string to the NTAG215 with a free NFC writing app on Android (e.g. NFC Tools), or a hidden developer screen in the Flutter app using `nfc_manager`. (Web NFC only works on Android Chrome and is not relied on.)
 - **Lock the tag** after writing so nobody can overwrite it.
@@ -234,7 +241,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 
 ### 10.1 Authentication and sessions
 - Google OAuth and email sign-in via Supabase Auth.
-- Phone OTP with **rate limiting** and short expiry.
+- Local email OTP expires after ten minutes with a 30-second resend interval. SMS remains optional.
 - Short-lived access tokens; refresh tokens kept in `flutter_secure_storage` (Keychain/Keystore) on mobile.
 - Role checks enforced in the database (RLS and `gym_staff`), not just in the UI.
 

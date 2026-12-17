@@ -1,10 +1,16 @@
-function App() {
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter } from 'react-router-dom'
+import Router from './app/router'
+import { configured } from './lib/supabase'
+
+const client = new QueryClient()
+
+export default function App() {
+  if (!configured) return <main className="message"><h1>GymTara setup</h1>
+    <p>Set the Supabase URL and anon key in web/.env.local and restart Vite.</p></main>
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-900 text-white">
-      <h1 className="text-4xl font-bold">GymTara</h1>
-      <p className="text-slate-300">Admin dashboard. Tailwind is working.</p>
-    </main>
+    <QueryClientProvider client={client}>
+      <BrowserRouter><Router /></BrowserRouter>
+    </QueryClientProvider>
   )
 }
-
-export default App

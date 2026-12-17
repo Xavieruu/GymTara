@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -380 800 760">
+  <defs>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#b7e1ff"/><stop offset=".1" stop-color="#547cfb"/>
+      <stop offset=".28" stop-color="#2546b8"/><stop offset=".65" stop-color="#0b227c"/>
+      <stop offset=".9" stop-color="#061344"/><stop offset="1" stop-color="#253bb4"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2=".72" y2="1">
+      <stop stop-color="#82b8ff"/><stop offset=".43" stop-color="#436dff"/><stop offset="1" stop-color="#173ab9"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".45" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".21" stop-color="#7d97d1"/><stop offset=".42" stop-color="#d2ebff"/>
+      <stop offset=".55" stop-color="#fff"/><stop offset=".7" stop-color="#abc8ff"/><stop offset="1" stop-color="#485ba0"/>
+    </linearGradient>
+    <filter id="shadow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+    <path id="top" d="M-210 0a210 210 0 0 1 420 0"/>
+    <g id="lettering" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
+      <text font-size="65" letter-spacing="9"><textPath href="#top" startOffset="50%">GYMTARA</textPath></text>
+      <text y="254" font-size="61" letter-spacing="4">20 KG</text>
+      <path d="M-265 0h50m430 0h50" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+    </g>
+    <g id="disk">
+      <path d="M-68-308H0V308H-68a308 308 0 0 1 0-616" fill="url(#rim)" stroke="#081969" stroke-width="2"/>
+      <path d="M-48-308a308 308 0 0 0 0 616M-25-308a308 308 0 0 0 0 616" fill="none" stroke="#9ebcff" opacity=".22" stroke-width="3"/>
+      <circle r="308" fill="url(#face)" stroke="url(#steel)" stroke-width="3"/>
+      <circle r="288" fill="none" stroke="url(#rim)" stroke-width="9"/>
+      <circle r="280" fill="none" stroke="#92b4ff" stroke-width="2"/>
+      <circle r="179" fill="url(#rim)"/>
+      <circle r="172" cx="-5" fill="url(#face)" stroke="#172f94" stroke-width="4"/>
+      <circle r="145" fill="none" stroke="#172f94" stroke-width="3"/>
+      <circle r="142" fill="none" stroke="#90b6ff" stroke-width="2"/>
+      <circle r="90" fill="url(#face)" stroke="url(#rim)" stroke-width="14"/>
+      <circle r="62" fill="url(#steel)" stroke="#0d236c" stroke-width="4"/>
+      <circle r="43" fill="#081852"/><path d="M0-43a43 43 0 0 1 0 86a26 43 0 0 0 0-86" fill="url(#rim)"/>
+      <use href="#lettering" x="-3" y="4" color="#152790" fill="#152790"/>
+      <use href="#lettering" color="#e1edff" fill="#e1edff"/>
+    </g>
+  </defs>
+  <g transform="rotate(-28)">
+    <ellipse rx="320" ry="295" cy="54" fill="#06186b" opacity=".7" filter="url(#shadow)"/>
+    <g transform="translate(33 0) skewY(6) scale(.78 1)">
+      <use href="#disk" x="-107"/>
+      <use href="#disk"/>
+    </g>
+  </g>
+</svg>

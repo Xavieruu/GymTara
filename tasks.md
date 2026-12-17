@@ -2,7 +2,7 @@
 
 Working checklist for GymTara. Pick **one task at a time**, finish it, check the box, then update this file.
 
-**Current phase: 0 (Setup and NFC spike)**
+**Current phase: 1 (Auth and data model)**
 
 **Definition of done (every task):** works as described, lint/analyze/build/tests pass for the touched parts, no secrets committed, docs updated if behavior changed, privacy rules in `CLAUDE.md` still hold.
 
@@ -21,23 +21,24 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Scaffold `web/` (Vite + React + Tailwind) and confirm it runs
 - [x] Scaffold `mobile/` (Flutter) and confirm it runs on an Android phone
 - [x] Buy 2 to 3 NTAG215 stickers/cards
-- [ ] **Spike:** write a test payload (`gymtara:v1:<gym_id>:<tag_id>:<token>`) to a tag
-- [ ] **Spike:** read the tag in Flutter with `nfc_manager` and parse the payload
-- [ ] **Spike:** call a dummy `check-in` Edge Function and insert a row in `check_ins`
-- [ ] **Spike:** measure tap-to-result time against the 2-second target; note the result in `docs/`
+- [x] **Spike:** write a test payload (`gymtara:v1:<gym_id>:<tag_id>:<token>`) to a tag ([Android test steps](docs/nfc-spike.md), write confirmed by developer)
+- [x] **Spike:** read the tag in Flutter with `nfc_manager` and parse the payload (confirmed on Android 14)
+- [x] **Spike:** call a dummy `check-in` Edge Function and insert a row in `nfc_spike.check_ins` (physical receipt and both IDs verified)
+- [x] **Spike:** measure tap-to-result time against the 2-second target ([209 ms on local Supabase](docs/nfc-spike.md#results))
 
 ## Phase 1: Auth and data model
-- [ ] Migration: core tables (`gyms`, `gym_staff`, `profiles`)
-- [ ] Migration: membership tables (`membership_plans`, `memberships`, `payments`)
-- [ ] Migration: check-in tables (`nfc_tags`, `check_ins`, `audit_log`)
-- [ ] Migration: RLS policies for all tables
-- [ ] RLS tests (member cannot read others; staff limited to own gym; clients cannot write protected tables)
-- [ ] `seed.sql`: demo gym, owner, plans
-- [ ] Mobile: signup/login with Google and email
-- [ ] Mobile: age (18+) confirmation and consent screen (store `consent_version`, `consent_at`)
-- [ ] Mobile: phone OTP verification (test numbers in dev) or email OTP fallback
-- [ ] Web: staff/owner login with route guard based on `gym_staff`
-- [ ] Generate types (`supabase gen types`) into `web/src/types/database.ts`
+- [x] Migration: core tables (`gyms`, `gym_staff`, `profiles`)
+- [x] Migration: membership tables (`membership_plans`, `memberships`, `payments`)
+- [x] Migration: check-in tables (`nfc_tags`, `check_ins`, `audit_log`)
+- [x] Migration: RLS policies for all nine application tables
+- [x] RLS tests (core, membership and attendance tests in `supabase/tests/`, member cannot read others; staff limited to own gym; clients cannot write protected tables)
+- [x] `seed.sql`: [fictional gyms, accounts, plans, memberships and payments](docs/schema.md#local-demo-data)
+- [x] Mobile: email signup, password login, secure session restore and logout (Android emulator)
+- [~] Mobile: Google login (provider and callback wired, live OAuth credentials and round trip pending)
+- [x] Mobile: age (18+) confirmation and consent screen (store `consent_version`, `consent_at`)
+- [x] Mobile: email OTP fallback via local inbox (phone stays unverified)
+- [x] Web: staff/owner email code login with route guard based on `gym_staff` ([demo instructions](web/README.md))
+- [x] Generate types (`supabase gen types`) into `web/src/types/database.ts` (all nine application tables, local spike RPC excluded)
 
 ## Phase 2: Plans and payments
 - [ ] Web: plans CRUD (owner only)
@@ -92,6 +93,10 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 ---
 
 ## Notes and blockers
+
+- 2026-12-17, Android 14 emulator. Verified local email signup, rejected incorrect code, accepted inbox code, restored incomplete and complete onboarding, rejected wrong password, signed back in, recovered after a disconnected profile fetch, and confirmed logout survived restart. [Device instructions](mobile/README.md).
+- 2026-12-17, phone test. Developer confirmed email delivery and successful code verification. Local Supabase showed one new confirmed account with age confirmation and v1 consent. Session restoration and logout were tested on the emulator.
+- Web login verified with both gym owners, staff and a denied member. The attendance preview uses manual refresh. Future gym operations must check onboarding server-side before granting access.
 (Add anything that blocked you, decisions needed, or follow-ups here.)
 
--
+- Flutter currently builds with `nfc_manager` 4.4.0 but warns that a future Flutter release will require the plugin to use built-in Kotlin. Check compatibility before upgrading Flutter.

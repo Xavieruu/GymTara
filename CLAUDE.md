@@ -91,7 +91,7 @@ Ask instead of guessing, especially about: security and privacy behavior, paymen
 ## Assumptions currently in force
 
 - Android is the primary test device (iPhone later).
-- One demo gym, created manually; no self-service gym onboarding.
+- One primary demo gym plus a second fictional local gym for access tests. No self-service onboarding.
 - Members are 18+ (age confirmation at signup).
 - No custom domain: the member opens the app and presses "Tap to check in" (a tap does not launch the app).
 - Check-in is **online-only**; there is no offline queue in the MVP.
