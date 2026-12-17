@@ -1,0 +1,73 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/config/env.dart';
+
+const noticeVersion = 'v1';
+typedef Member = ({String id, String email});
+typedef MemberProfile = ({String? name, bool accepted});
+
+class AuthRepository {
+  AuthRepository(this._client);
+  final SupabaseClient _client;
+  GoTrueClient get _auth => _client.auth;
+
+  Stream<Member?> sessions() => _auth.onAuthStateChange.map((event) {
+    final user = event.session?.user;
+    return user == null ? null : (id: user.id, email: user.email ?? '');
+  }).distinct();
+
+  Future<MemberProfile> profile(String id) async {
+    final row = await _client
+        .from('profiles')
+        .select('full_name, age_confirmed_at, consent_at, consent_version')
+        .eq('id', id)
+        .single()
+        .timeout(const Duration(seconds: 12));
+    return (
+      name: row['full_name'] as String?,
+      accepted:
+          row['age_confirmed_at'] != null &&
+          row['consent_at'] != null &&
+          row['consent_version'] == noticeVersion,
+    );
+  }
+
+  Future<void> signIn(String email, String password) async {
+    await _auth.signInWithPassword(email: email, password: password);
+  }
+
+  Future<void> signUp(String email, String password) async {
+    await _auth.signUp(email: email, password: password);
+  }
+
+  Future<void> verify(String email, String code) async {
+    await _auth.verifyOTP(email: email, token: code, type: OtpType.email);
+  }
+
+  Future<void> resend(String email) async {
+    await _auth.resend(email: email, type: OtpType.signup);
+  }
+
+  Future<void> google() async {
+    if (!Env.google ||
+        !await _auth.signInWithOAuth(
+          OAuthProvider.google,
+          redirectTo: Env.callback,
+        )) {
+      throw StateError('Google unavailable');
+    }
+  }
+
+  Future<void> accept(bool adult, bool consent) async {
+    await _client.rpc(
+      'accept_onboarding',
+      params: {
+        'confirmed_18': adult,
+        'accepted': consent,
+        'notice_version': noticeVersion,
+      },
+    );
+  }
+
+  Future<void> signOut() => _auth.signOut(scope: SignOutScope.local);
+}
