@@ -22,6 +22,8 @@ gyms 1──* nfc_tags
 profiles 1──* memberships *──1 gyms           (how a member belongs to a gym)
 membership_plans 1──* memberships
 memberships 1──* payments
+memberships 1──* check_ins
+memberships 1──* audit_log
 nfc_tags 1──* check_ins *──1 profiles
 gyms 1──* check_ins
 gyms 1──* audit_log
@@ -74,8 +76,12 @@ One row per user (member or staff). **No role and no gym column.**
 | `name` | text | e.g. "Monthly" |
 | `type` | text | check in (`monthly`, `per_visit`) |
 | `price_centavos` | integer | not null, >= 0 |
-| `visits_included` | integer | Only for `per_visit` |
+| `visits_included` | integer | Positive count only for `per_visit` |
 | `is_active` | boolean | default true |
+
+Owners can change the name, price, visit count and availability. To change the
+plan type, deactivate the original and create a new plan. A referenced plan
+cannot be deleted.
 
 ### `memberships`
 A member's relationship with a gym.
@@ -93,6 +99,10 @@ A member's relationship with a gym.
 - MVP: unique on (`member_id`, `gym_id`) (one account, one gym).
 - Created as `pending` when the member joins a gym.
 
+- The plan must belong to the membership's gym. Monthly plans use a Manila
+  expiry at 23:59:59 and passes use a nonnegative visit balance. An active
+  membership requires the appropriate value, even if it has since expired.
+
 ### `payments`
 | Column | Type | Notes |
 |--------|------|-------|
@@ -107,6 +117,12 @@ A member's relationship with a gym.
 
 Unique on (`provider`, `provider_ref`) to make webhook handling **idempotent**. No card or e-wallet details are ever stored.
 
+Clients can select `id`, `membership_id`, `provider`, `amount_centavos`, `status`
+and `paid_at` for visible rows. Select these fields explicitly. The reference
+and recorder are server-only. Cash requires a recorder and PayMongo requires
+a reference. Only paid rows have a payment timestamp. The Phase 2 functions
+will verify staff authorization or webhook signatures before writing.
+
 ### `nfc_tags`
 | Column | Type | Notes |
 |--------|------|-------|
@@ -117,8 +133,15 @@ Unique on (`provider`, `provider_ref`) to make webhook handling **idempotent**. 
 | `is_active` | boolean | default true; deactivate lost/stolen tags |
 | `created_at` | timestamptz | |
 
+The server will hash the token bytes with SHA-256 before insertion. The column
+requires 64 lowercase hexadecimal characters. Staff and owners can select
+`id, gym_id, label, is_active, created_at` for their own gym. Select these
+columns explicitly because client access to the hash is denied.
+
 ### `check_ins`
-Attendance record. Written only by the check-in function.
+Attendance record. The service role can append records. The Phase 3 check-in
+function will verify the member, tag, expiry, and cooldown before insertion.
+
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | uuid PK | |
@@ -129,18 +152,26 @@ Attendance record. Written only by the check-in function.
 | `source` | text | check in (`nfc`, `qr`, `manual`) |
 | `counts_as_visit` | boolean | True only for the first billable visit of the Manila day |
 
+The member must have a membership at the recorded gym. NFC and QR entries
+require a tag from that gym. Manual entries must omit the tag. A partial
+unique index allows at most one billable visit per member, gym and Manila
+calendar day. Extra non-billable entries are allowed. The table is included
+in the Realtime publication for the future dashboard.
+
 ### `audit_log`
 Records staff actions on member data. Written only by functions.
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | uuid PK | |
 | `gym_id` | uuid FK to `gyms` | |
-| `actor_id` | uuid | Staff user |
+| `actor_id` | uuid FK to `auth.users` | Must work at the gym when the event is inserted |
 | `action` | text | e.g. `view_member_detail`, `cash_payment`, `manual_check_in`, `revoke_access` |
-| `target_member_id` | uuid | |
+| `target_member_id` | uuid | Must match a membership at this gym |
 | `created_at` | timestamptz | |
 
----
+The service role can insert and read attendance and audit records. It cannot
+update or delete them. Removing a staff assignment preserves prior audits.
+Only the gym owner can read its audit log through the client.
 
 ## Suggested indexes and constraints
 
@@ -154,8 +185,14 @@ Records staff actions on member data. Written only by functions.
 
 ## Server functions (RPCs)
 
+Only `accept_onboarding` is implemented for member accounts in this phase.
+The gym and payment operations below are planned. The mobile router reads
+the profile after acceptance. New server operations must independently
+enforce eligibility. An email code never sets `phone_verified`.
+
 | Function | Who may call | What it does |
 |----------|--------------|--------------|
+| `accept_onboarding(confirmed_18, accepted, notice_version)` | Authenticated user with confirmed email | Requires two true declarations and v1. Updates only the caller's profile with server timestamps. Repeated acceptance of the same version preserves both timestamps. |
 | `join_gym(join_code)` | Authenticated member | Creates a `pending` membership for the gym matching the code |
 | `perform_check_in(gym_id, tag_id, token, source)` | Edge Function (service role) | One transaction: verifies tag token hash, tag active and belongs to gym; membership `active` for this gym and not expired; 60-second debounce; for per-visit passes, decrements only on the first billable visit of the Manila day; inserts `check_ins`; returns the result and reason |
 | `activate_membership(membership_id, ...)` | Edge Function (webhook / staff cash) | Sets `status = active` and extends `valid_until = max(now, valid_until) + 1 calendar month` (end of day Asia/Manila) |
@@ -170,11 +207,11 @@ Records staff actions on member data. Written only by functions.
 | Table | Member | Staff / Owner (own gym) | Clients (anon key) cannot |
 |-------|--------|-------------------------|---------------------------|
 | `profiles` | Read own; update safe fields (name, unverified phone) | Limited view of their gym's members | Change `phone_verified`, consent fields via arbitrary writes |
-| `gyms` | Read the gym they have a membership with | Read own gym; owner can update | Create gyms |
+| `gyms` | Read joined gym unless revoked | Read own gym; owner can update | Create gyms |
 | `gym_staff` | None | Read own row | **Any write** |
-| `membership_plans` | Read active plans of their gym | Read; **owner** writes | |
+| `membership_plans` | Read active plans of their gym unless revoked | Read; **owner** writes | |
 | `memberships` | Read own; create own `pending` row only via `join_gym` | Read gym's; status changes only via functions | Set `active`, `valid_until`, or `visits_remaining` directly |
-| `payments` | Read own | Read gym's (limited) | **Any write** |
+| `payments` | Read own summaries | Read gym's summaries | **Any write** |
 | `nfc_tags` | None | Read; **owner** writes via function | Read `token_hash` |
 | `check_ins` | Read own | Read gym's; live via Realtime | **Any write** |
 | `audit_log` | None | Owner can read gym's | **Any write** |
@@ -189,3 +226,69 @@ Stored in SQLite on the member's phone, encrypted:
 `workout_sessions`, `exercises`, `sets`, `personal_records`, `settings`.
 
 These tables are intentionally absent from Supabase so the gym can never access them.
+## Phase 0 local experiment
+
+`supabase/spike/setup.sql` is local test infrastructure outside the migration
+chain. It creates `nfc_spike.check_ins` with a random receipt UUID, gym and
+tag UUIDs, and a server timestamp. RLS defaults to deny. Clients cannot access
+the table or invoke `public.record_spike`. Only the Edge Function uses the
+service role to call that RPC. See [device test steps](nfc-spike.md).
+
+The dummy endpoint accepts synthetic IDs with the local anon key. It never
+receives the tag token from the app, authenticates no member and grants no
+access. Keep this function local and replace it before deployment. The Phase 1
+attendance schema and generated web types remain separate.
+
+## Local demo data
+
+`supabase/seed.sql` supplies fictional Philippine gyms and passwordless test
+identities for the local stack. Use the reserved email addresses below with
+local Supabase Auth and its local mail catcher when email login is implemented.
+There are no shared passwords, personal phone numbers or consent records.
+
+| Gym | Location | Join code | Test accounts |
+|---|---|---|---|
+| Silog Strength Club | Quezon City | `SILOG01` | Mika Reyes (owner, `mika@gymtara.example`), Nico Santos (staff, `nico@gymtara.example`) |
+| Alon Fitness | Pasig City | `ALON02` | Bea Cruz (owner, `bea@gymtara.example`) |
+
+The rates below are fictional. The seed stores amounts in integer centavos.
+
+| Gym | Monthly unlimited | Visit pass |
+|---|---:|---:|
+| Silog Strength Club | ₱850 | ₱350 for 5 visits |
+| Alon Fitness | ₱1,200 | ₱800 for 10 visits |
+
+| Member | Membership | Simulated payment |
+|---|---|---|
+| Lina Garcia (`lina@gymtara.example`) | Silog monthly, active for one calendar month from initial seeding | ₱850 cash recorded by Nico |
+| Enzo Lim (`enzo@gymtara.example`) | Alon pass, 8 of 10 visits left | ₱800 PayMongo paid |
+| Sam Flores (`sam@gymtara.example`) | Silog 5-visit pass, pending | ₱350 PayMongo pending |
+
+The local seed creates two inactive dummy tags with discarded random tokens.
+It includes one manual entry for Lina and two billable entries on separate
+Manila days for Enzo. Four audit entries cover the three manual check-ins
+and the simulated cash payment. Rerunning the seed preserves existing rows,
+balances and expiry dates. No payment provider is contacted.
+
+The Phase 0 app still writes only to `nfc_spike.check_ins`. The physical
+sticker has no registration in `public.nfc_tags`. Use a new token when
+registering a tag in Phase 3.
+
+Jules Ramos (`jules@gymtara.example`) starts with no staff role or membership.
+Silog uses the gym UUID from the existing NFC sticker. Tag registration and
+membership checks remain separate. Alon provides a second gym for isolation
+tests. The local seed skips existing fixture IDs on reruns.
+
+The core migration creates a profile when an Auth user is added. Clients can
+edit their own name and unverified phone. Staff can read their assigned gym. Owners can edit it and manage its plans.
+Pending and active members can read their gym and its active plans. Revoked
+members retain their own membership and payment history. The generated web types exclude the local spike RPC.
+
+From the repository root, apply pending migrations and seed a running local
+stack without clearing existing data. Keep the seed local.
+
+```sh
+supabase migration up --local
+docker exec -i supabase_db_GymTara psql -1 -v ON_ERROR_STOP=1 -U postgres < supabase/seed.sql
+supabase test db
+```
