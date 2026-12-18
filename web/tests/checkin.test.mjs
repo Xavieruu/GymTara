@@ -29,3 +29,12 @@ test('uses verified identity, sends only a digest to RPC and preserves denial',a
   const digest=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input.token))).toString('hex')
   assert.deepEqual(JSON.parse(calls[1].options.body),{person:user,club:input.gym_id,tag:input.tag_id,digest,method:'nfc'})
 })
+test('QR fallback preserves the method on the same check-in RPC',async t=>{
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if (url.endsWith('/auth/v1/user')) return Response.json({id:user})
+    assert.equal(JSON.parse(options.body).method,'qr')
+    return Response.json({ok:true,status:'duplicate'})
+  })
+  const res=await checkIn(request({...input,source:'qr'}),config)
+  assert.equal((await res.json()).status,'duplicate')
+})

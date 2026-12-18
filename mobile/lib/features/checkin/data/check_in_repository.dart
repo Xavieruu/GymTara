@@ -66,6 +66,19 @@ class CheckInRepository {
       _pending = null;
     }
     if (_cancelled) return issue('cancelled');
+    return _submit(memberId, payload, 'nfc', checking);
+  }
+
+  Future<TapResult> qr(String memberId, String value) =>
+      _submit(memberId, TagPayload.parse(value), 'qr', () {});
+
+  Future<TapResult> _submit(
+    String memberId,
+    TagPayload? payload,
+    String source,
+    void Function() checking,
+  ) async {
+    TapResult issue(String status) => (status: status, visits: null);
     if (payload == null ||
         !RegExp(r'^[A-Za-z0-9_-]{32,128}$').hasMatch(payload.token)) {
       return issue('invalid_tag');
@@ -80,7 +93,7 @@ class CheckInRepository {
               'gym_id': payload.gymId,
               'tag_id': payload.tagId,
               'token': payload.token,
-              'source': 'nfc',
+              'source': source,
             },
           )
           .timeout(const Duration(seconds: 12));

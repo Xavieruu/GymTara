@@ -1,8 +1,9 @@
+import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTags } from './useTags'
 import './tags.css'
 
-type Action = { label: string, id?: string }
+type Action = { label: string, id?: string, qrGym?: string }
 
 export default function TagsPage({ owner }: {owner: boolean}) {
   const { tags, save } = useTags()
@@ -22,6 +23,7 @@ export default function TagsPage({ owner }: {owner: boolean}) {
           <li key={tag.id}>
             <div><strong>{tag.label}</strong><p>Tag ending in {tag.id.slice(-8)}</p></div>
             <span className={tag.is_active ? 'enabled' : ''}>{tag.is_active ? 'Active' : 'Inactive'}</span>
+            {owner && tag.is_active && <button className="qr-link" onClick={()=>setAction({...tag,qrGym:tag.gym_id})}>Show QR</button>}
             {owner && tag.is_active && <button onClick={() => setAction(tag)}>Deactivate</button>}
           </li>
         ))}</ul>}
@@ -71,12 +73,20 @@ function TagDialog({action, save, close}: {action: Action, save: ReturnType<type
 
   return (
     <dialog className="tag-dialog" ref={dialog} aria-labelledby="tag-title"
-      onCancel={e => { e.preventDefault(); if (!busy && !payload) close() }}>
-      {payload ? <>
+      onCancel={e => { e.preventDefault(); if (!busy && (!payload || action.qrGym)) close() }}>
+      {action.qrGym ? <>
+        <h2 id="tag-title">{action.label}</h2>
+        <p>Paste the original NFC text for this tag. The QR is generated in this browser. The gym verifies the token at check-in.</p>
+        <label>Tag text<input autoComplete="off" type="password" value={payload} onChange={e=>setPayload(e.target.value.trim())}/></label>
+        {payload && (payload.startsWith('gymtara:v1:'+action.qrGym+':'+action.id+':') && /^[a-zA-Z0-9_-]{32,128}$/.test(payload.split(':').slice(4).join(':'))
+          ? <EntranceQR value={payload}/> : <p role="alert">Use the full text from this tag.</p>)}
+        <button className="primary" onClick={close}>Done</button>
+      </> : payload ? <>
         <h2 id="tag-title">Write your sticker</h2>
         <p>Save this as one NDEF text record. This is the only time the full text is shown. Keep it private.</p>
         <textarea value={payload} readOnly aria-label="NFC tag text" rows={6} onFocus={e => e.target.select()} />
         <button className="primary" onClick={copy}>{copied ? 'Copied' : 'Copy tag text'}</button>
+        <EntranceQR value={payload}/>
         <button className="back" onClick={close}>Done</button>
       </> : <form onSubmit={submit}>
         <h2 id="tag-title">{action.id ? 'Deactivate this tag?' : 'Add an entrance tag'}</h2>
@@ -88,4 +98,21 @@ function TagDialog({action, save, close}: {action: Action, save: ReturnType<type
       {error && <p role="alert">{error}</p>}
     </dialog>
   )
+}
+
+function EntranceQR({value}:{value:string}) {
+  function download(){
+    const svg=document.getElementById('entrance-qr')
+    if(!svg)return
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}))
+    link.download='gymtara-entrance.svg'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+  }
+  return <div className="entrance-qr">
+    <QRCodeSVG value={value} id="entrance-qr" size={320} marginSize={4} level="M" title="GymTara entrance QR"/>
+    <button onClick={download}>Download QR for printing</button>
+    <p>Keep this code at the entrance. A photo can be reused.</p>
+  </div>
 }

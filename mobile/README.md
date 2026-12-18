@@ -43,7 +43,7 @@ flutter run --dart-define-from-file=env.json
   start the workout and use **Complete set** to begin a countdown. Switch tabs or
   check in without losing the timer. Finishing, signing out or terminating the app
   clears it. No workout data is sent to the gym or saved to disk.
-- **Check in** opens the NFC reader from any tab and returns you to that tab.
+- **Check in** opens the NFC reader from any tab. Choose **Scan QR code** to use the camera instead. Both methods return you to the same tab.
 - **Progress** groups attendance by Manila date. Choose a month, then select a date
   to filter visits. Repeat check-ins count separately but add only one visited day.
 - **Profile** shows your identity, editable username, membership status, plan, balance or expiry,

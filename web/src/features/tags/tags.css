@@ -11,3 +11,9 @@
 .tag-dialog textarea { width: 100%; font: .9rem/1.6 monospace; background: #f0f4ff; margin-top: 1rem; padding: .75rem; border-radius: .65rem; }
 .tag-dialog .primary { margin-top: 1rem; width: 100%; }
 .tag-dialog .back { min-height: 44px; }
+.tags li .qr-link { color:var(--blue) }
+.entrance-qr { text-align:center; margin-top:1rem; border-top:1px solid var(--line) }
+.entrance-qr svg { width:min(100%,320px); height:auto; margin:auto }
+.entrance-qr button { min-height:44px }
+.entrance-qr p { font-size:.88rem; margin:0 }
+.tag-dialog label { display:block; margin-top:1rem; font-weight:600 }

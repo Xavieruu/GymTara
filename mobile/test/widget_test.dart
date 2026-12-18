@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsAction;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymtara/app/app.dart';
@@ -17,7 +18,13 @@ import 'package:gymtara/features/checkin/providers/check_in_provider.dart';
 
 class FakeCheckIn implements CheckInRepository {
   String status = 'checked_in';
-  int scans = 0;
+  int scans = 0, codes = 0;
+  @override
+  Future<TapResult> qr(String memberId, String value) async {
+    codes++;
+    return (status: status, visits: 4);
+  }
+
   @override
   Future<TapResult> scan(String memberId, void Function() checking) async {
     scans++;
@@ -155,6 +162,28 @@ void main() {
     membership.snapshot = {'status': 'active', 'visits': 4};
     await tap(t, 'Done');
     expect(find.text('4 visits left'), findsOneWidget);
+  });
+
+  testWidgets('phones without NFC get the QR fallback', (t) async {
+    auth.accepted = true;
+    membership.snapshot = {'status': 'active', 'visits': 2};
+    checkIn.status = 'unsupported';
+    await launch(t, auth.member);
+    await tap(t, 'Check in');
+    expect(find.text('Scan QR code'), findsOneWidget);
+    checkIn.status = 'checked_in';
+    await tap(t, 'Scan QR code');
+    final detect = t
+        .widget<MobileScanner>(find.byType(MobileScanner))
+        .onDetect!;
+    const frame = BarcodeCapture(
+      barcodes: [Barcode(format: BarcodeFormat.qrCode, rawValue: 'demo')],
+    );
+    detect(frame);
+    detect(frame);
+    await t.pumpAndSettle();
+    expect(checkIn.codes, 1);
+    expect(find.text('Checked in'), findsOneWidget);
   });
 
   testWidgets('invalid sticker can be retried and a duplicate is clear', (

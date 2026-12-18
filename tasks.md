@@ -69,7 +69,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Tests: expired, pending, invalid gym ID, invalid token, duplicate within 60 seconds, second tap same day
 - [x] Mobile: "Tap to check in" screen with NFC session handling
 - [x] Mobile: results for NFC checks, duplicate taps, denials and connection failures
-- [ ] Mobile: QR fallback scanner
+- [x] Mobile: QR fallback scanner
 - [x] Web: live attendance list via Realtime
 - [x] Web: manual check-in (staff, audit logged)
 - [ ] Manual device test pass (see [NFC test steps](docs/nfc-check-in.md))

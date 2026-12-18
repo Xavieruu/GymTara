@@ -55,3 +55,17 @@ flutter run --dart-define-from-file=env.json
 
 The normal app calls `check-in`. The [Phase 0 test](nfc-spike.md) uses
 `spike-check-in` and separate receipts. It never creates member attendance.
+
+## QR fallback
+
+In **NFC tags** the owner can download a printable QR when creating a tag.
+For an existing active tag choose **Show QR** and paste the original NDEF
+text. The browser checks the IDs and generates the image locally. The server
+checks the secret at entry. If the text was lost, read it from the sticker.
+Keep the QR at the desk. Anyone with a photo can copy this static credential.
+Deactivating a tag disables its QR too.
+
+On Android choose **Check in → Scan QR code**, allow camera access and point
+at the entrance QR. The first QR sighting submits automatically. QR and NFC
+share membership, duplicate and daily debit rules. Verify the method in
+Attendance and try a second scan within 60 seconds to check duplicate handling.

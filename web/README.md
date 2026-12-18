@@ -54,7 +54,7 @@ Select a member in the report to see their lifetime history, 12 visits per page.
 The report shows separate member, time, date, method and billing columns.
 It listens for new entries through Realtime, refreshes every 30 seconds as
 a fallback and supports manual refresh. See [NFC tags](../docs/nfc-check-in.md)
-for owner registration and deactivation.
+for owner registration, downloadable QR codes and deactivation.
 
 In Members, select a username or Review for payments and check-ins. Owners can
 use Add member with an existing verified, onboarded username. This creates a

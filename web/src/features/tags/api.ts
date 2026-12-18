@@ -2,7 +2,7 @@ import { supabase } from '../../lib/supabase'
 
 export async function listTags() {
   const { data, error } = await supabase().from('nfc_tags')
-    .select('id,label,is_active,created_at').order('is_active', { ascending: false })
+    .select('id,gym_id,label,is_active,created_at').order('is_active', { ascending: false })
     .order('created_at', { ascending: false })
   if (error) throw error
   return data
