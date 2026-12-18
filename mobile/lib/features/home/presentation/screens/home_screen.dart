@@ -271,7 +271,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             index: tab,
             children: [
               dashboard,
-              const WorkoutScreen(),
+              WorkoutScreen(member: id, visible: tab == 1),
               const SizedBox.shrink(),
               ProgressScreen(
                 key: ValueKey(calendarReset),

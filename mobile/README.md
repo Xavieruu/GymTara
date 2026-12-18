@@ -39,10 +39,14 @@ flutter run --dart-define-from-file=env.json
 ## Member navigation
 
 - **Home** shows the digital pass, this week's visits with today highlighted and recent check-ins.
-- **Workouts** keeps a session timer and set count in memory. Choose a rest interval,
-  start the workout and use **Complete set** to begin a countdown. Switch tabs or
-  check in without losing the timer. Finishing, signing out or terminating the app
-  clears it. No workout data is sent to the gym or saved to disk.
+- **Workouts** starts a timer. Choose a rest interval, then tap **Complete set**.
+  Enter an exercise, reps, optional weight in kg and optional notes. **Log set**
+  starts the rest timer. The next set suggests the last exercise, reps and weight.
+  Tap a set to edit it or open its menu to remove it. Switching tabs keeps the timer running.
+  **Finish workout → Finish** saves sessions with at least one set. Expand an entry under
+  **Workout history** to see the sets. Closing the app or signing out clears unfinished sets.
+  Finished sessions stay encrypted on this phone for the same account. Uninstalling the app
+  or clearing its data removes the history. There is no cloud backup.
 - **Check in** opens the NFC reader from any tab. Choose **Scan QR code** to use the camera instead. Both methods return you to the same tab.
 - **Progress** groups attendance by Manila date. Choose a month, then select a date
   to filter visits. Repeat check-ins count separately but add only one visited day.
@@ -90,3 +94,10 @@ From mobile/ run `flutter analyze`, `flutter test` and
 `flutter test --dart-define=GOOGLE_AUTH_ENABLED=true`. The Google tests
 simulate a provider error. They do not prove a live Google login.
 From the repository root run `supabase test db` after loading the local seed.
+
+## Workout storage test
+
+On a disposable Android emulator, run `flutter run -d <emulator-id> -t tool/check_workouts.dart`.
+The test writes two synthetic sets, closes and reopens the database, checks a second
+account and inspects the encrypted file for a readable SQLite header or plaintext notes.
+Look for `Workout smoke test passed`. Rebuild the normal app before using GymTara.

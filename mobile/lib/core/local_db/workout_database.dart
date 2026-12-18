@@ -1,0 +1,58 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
+
+// Serialize key creation and open/close across provider lifetimes, including
+// a sign-out followed by an immediate sign-in while a save is in progress.
+class WorkoutDatabase {
+  static Future<void> _queue = Future.value();
+  static const _storage = FlutterSecureStorage();
+
+  static Future<T> run<T>(String member, Future<T> Function(Database) use) {
+    final task = _queue.then((_) => _run(member, use));
+    _queue = task.then<void>((_) {}, onError: (Object _) {});
+    return task;
+  }
+
+  static Future<T> _run<T>(
+    String member,
+    Future<T> Function(Database) use,
+  ) async {
+    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(member)) {
+      throw ArgumentError('Invalid account');
+    }
+    final name = 'gymtara.workouts.$member';
+    final path = '${await getDatabasesPath()}/$name.db';
+    var key = await _storage.read(key: name);
+    if (key == null) {
+      if (await databaseExists(path)) throw StateError('Missing local key');
+      final random = Random.secure();
+      key = base64UrlEncode(List.generate(32, (_) => random.nextInt(256)));
+      await _storage.write(key: name, value: key);
+    }
+    if (key.isEmpty) throw StateError('Missing local key');
+    final db = await openDatabase(
+      path,
+      password: key,
+      version: 1,
+      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+      onCreate: (db, _) async {
+        await db.execute(
+          'CREATE TABLE workout_sessions (started INTEGER PRIMARY KEY, seconds INTEGER NOT NULL CHECK(seconds>=0))',
+        );
+        await db.execute('''CREATE TABLE sets (
+          session INTEGER NOT NULL REFERENCES workout_sessions(started) ON DELETE CASCADE,
+          position INTEGER NOT NULL, exercise TEXT NOT NULL, reps INTEGER NOT NULL CHECK(reps>0),
+          kg REAL NOT NULL CHECK(kg>=0), notes TEXT NOT NULL,
+          PRIMARY KEY(session,position))''');
+      },
+    );
+    try {
+      return await use(db);
+    } finally {
+      await db.close();
+    }
+  }
+}

@@ -80,11 +80,11 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Profile with username editing, membership, receipts and sign-out
 
 ## Phase 4: Local workout tracking
-- [ ] Local SQLite schema with encryption (`core/local_db/`)
-- [ ] Workout logging UI (exercise, sets, reps, weight, notes)
-- [ ] Workout history list
-- [ ] CI/grep check: nothing under `features/workouts/` references Supabase or HTTP
-- [ ] Tests for local workout logic
+- [x] Local SQLite schema with encryption (`core/local_db/`)
+- [x] Workout logging UI (exercise, sets, reps, weight, notes)
+- [x] Workout history list
+- [x] Flutter source check: nothing under `features/workouts/` references Supabase or HTTP
+- [x] Tests for local workout logic
 
 ## Phase 5: Privacy and hardening
 - [ ] Privacy notice text in `docs/privacy-notice.md` and shown in the app

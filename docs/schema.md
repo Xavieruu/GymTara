@@ -245,8 +245,10 @@ Staff identity is always determined by looking up `gym_staff`, never by a column
 
 ## Local-only data (NOT in this database)
 
-Stored in SQLite on the member's phone, encrypted:
-`workout_sessions`, `exercises`, `sets`, `personal_records`, `settings`.
+Each member has a local SQLCipher database with a random key in platform secure storage.
+`workout_sessions` stores the start instant (microseconds since epoch) and elapsed seconds.
+`sets` stores the session reference, position, exercise name, reps, kilograms and notes.
+Zero kg represents bodyweight. Both tables are written together when the member finishes.
 
 These tables are intentionally absent from Supabase so the gym can never access them.
 ## Phase 0 local experiment

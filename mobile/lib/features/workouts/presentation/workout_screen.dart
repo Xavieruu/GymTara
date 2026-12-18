@@ -5,11 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/member_ui.dart';
+import '../data/workout.dart';
+import '../providers/workout_providers.dart';
+import 'set_editor.dart';
+import 'history.dart';
 
 final workoutClock = Provider<DateTime Function()>((ref) => DateTime.now);
 
 class WorkoutScreen extends ConsumerStatefulWidget {
-  const WorkoutScreen({super.key});
+  const WorkoutScreen({super.key, required this.member, required this.visible});
+  final bool visible;
+  final String member;
   @override
   ConsumerState<WorkoutScreen> createState() => _WorkoutState();
 }
@@ -17,7 +23,10 @@ class WorkoutScreen extends ConsumerStatefulWidget {
 class _WorkoutState extends ConsumerState<WorkoutScreen> {
   DateTime? start, restUntil;
   Timer? timer;
-  int sets = 0, rest = 90;
+  int rest = 90;
+  final lifts = <Lift>[];
+  int get sets => lifts.length;
+  bool saving = false, failed = false;
   Duration elapsed = Duration.zero;
   int left = 0;
 
@@ -25,11 +34,6 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   void dispose() {
     timer?.cancel();
     super.dispose();
-  }
-
-  String display(int seconds) {
-    String two(int value) => value.toString().padLeft(2, '0');
-    return '${two(seconds ~/ 60)}:${two(seconds % 60)}';
   }
 
   void tick() {
@@ -50,13 +54,39 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
+  Future<void> edit([int? index]) async {
+    final lift = await showModalBottomSheet<Lift>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => SetEditor(
+        number: (index ?? sets) + 1,
+        editing: index != null,
+        previous: index == null ? lifts.lastOrNull : lifts[index],
+      ),
+    );
+    if (!mounted || lift == null) return;
+    setState(() {
+      if (index != null) {
+        lifts[index] = lift;
+        return;
+      }
+      lifts.add(lift);
+      left = rest;
+      restUntil = ref.read(workoutClock)().add(Duration(seconds: rest));
+    });
+  }
+
   Future<void> finish() async {
     final done = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Finish workout?'),
         content: Text(
-          '${display(elapsed.inSeconds)} elapsed · $sets sets. Finishing clears these counters.',
+          sets == 0
+              ? 'There are no sets to save. End the timer?'
+              : 'Save $sets ${sets == 1 ? 'set' : 'sets'} to your history on this phone?',
         ),
         actions: [
           TextButton(
@@ -71,11 +101,34 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       ),
     );
     if (!mounted || done != true) return;
+    if (sets > 0) {
+      setState(() {
+        saving = true;
+        failed = false;
+      });
+      try {
+        await ref
+            .read(workoutRepository)
+            .save(widget.member, Workout(start!, elapsed.inSeconds, lifts));
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            saving = false;
+            failed = true;
+          });
+        }
+        return;
+      }
+      if (!mounted) return;
+      ref.invalidate(workoutHistory(widget.member));
+    }
     timer?.cancel();
     setState(() {
+      failed = false;
+      saving = false;
       start = null;
       restUntil = null;
-      sets = 0;
+      lifts.clear();
       left = 0;
       elapsed = Duration.zero;
     });
@@ -86,12 +139,9 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     final running = start != null;
     return MemberScroll(
       children: [
-        const Text('Workout timer', style: heading),
+        const Text('Workout log', style: heading),
         const SizedBox(height: 8),
-        const Text(
-          'Complete a set to start your rest countdown.',
-          style: caption,
-        ),
+        const Text('Log a set to start your rest countdown.', style: caption),
         const SizedBox(height: 22),
         Container(
           padding: const EdgeInsets.all(24),
@@ -107,7 +157,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
               ),
               const SizedBox(height: 18),
               SizedBox.square(
-                dimension: 200,
+                dimension: running ? 140 : 184,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -191,22 +241,45 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
             )
           else
             FilledButton(
-              onPressed: () => setState(() {
-                sets++;
-                left = rest;
-                restUntil = ref
-                    .read(workoutClock)()
-                    .add(Duration(seconds: rest));
-              }),
+              onPressed: saving ? null : () => edit(),
               child: const Text('Complete set'),
             ),
-          TextButton(onPressed: finish, child: const Text('Finish workout')),
+          if (failed)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                'Couldn’t save. Your sets are still here. Try finishing again.',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          TextButton(
+            onPressed: saving ? null : finish,
+            child: Text(saving ? 'Saving…' : 'Finish workout'),
+          ),
+          if (lifts.isNotEmpty) ...[
+            const Text('This session', style: section),
+            const SizedBox(height: 8),
+            Surface(
+              child: Column(
+                children: [
+                  for (final (index, lift) in lifts.indexed)
+                    LiftLine(
+                      index + 1,
+                      lift,
+                      edit: saving ? null : () => edit(index),
+                      remove: () => setState(() => lifts.removeAt(index)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Text(
+            'Finish to save. Closing the app or signing out clears unfinished sets.',
+            style: caption,
+          ),
         ],
-        const SizedBox(height: 12),
-        const Text(
-          'This timer stays on your phone. Closing the app or signing out clears the session.',
-          style: caption,
-        ),
+        if (!running && widget.visible) WorkoutHistory(widget.member),
       ],
     );
   }

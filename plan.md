@@ -190,7 +190,7 @@ Notes:
 - Only owners can edit plans, tags, and `gym_staff`.
 - Clients cannot insert into `check_ins`, `payments`, `memberships` (beyond creating their own `pending` row via a function), `gym_staff`, or `audit_log`. Only Edge Functions (service role) can.
 
-**Local (phone) tables, SQLite:** `workout_sessions`, `exercises`, `sets`, `personal_records`, `settings`.
+**Local (phone) tables, SQLCipher:** `workout_sessions` and `sets`. Each set stores its exercise name. Personal records and settings are planned.
 
 ---
 

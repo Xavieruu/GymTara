@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymtara/app/app.dart';
 import 'package:gymtara/features/workouts/presentation/workout_screen.dart';
+import 'package:gymtara/features/workouts/data/workout_repository.dart';
+import 'package:gymtara/features/workouts/providers/workout_providers.dart';
+import 'package:gymtara/features/workouts/data/workout.dart';
 import 'package:gymtara/core/config/env.dart';
 import 'package:gymtara/features/auth/data/auth_repository.dart';
 import 'package:gymtara/features/auth/providers/auth_providers.dart';
@@ -15,6 +18,19 @@ import 'package:gymtara/features/home/providers/membership_providers.dart';
 
 import 'package:gymtara/features/checkin/data/check_in_repository.dart';
 import 'package:gymtara/features/checkin/providers/check_in_provider.dart';
+
+class FakeWorkouts implements WorkoutRepository {
+  final saved = <String, List<Workout>>{};
+  bool fail = false;
+  @override
+  Future<void> save(String member, Workout workout) async {
+    if (fail) throw StateError('storage unavailable');
+    (saved[member] ??= []).insert(0, workout);
+  }
+
+  @override
+  Future<List<Workout>> history(String member) async => saved[member] ?? [];
+}
 
 class FakeCheckIn implements CheckInRepository {
   String status = 'checked_in';
@@ -121,10 +137,12 @@ class TestAuth implements AuthRepository {
 void main() {
   late TestAuth auth;
   late FakeCheckIn checkIn;
+  late FakeWorkouts workouts;
   late TestMembership membership;
   setUp(() {
     auth = TestAuth();
     checkIn = FakeCheckIn();
+    workouts = FakeWorkouts();
     membership = TestMembership();
   });
   Future<void> launch(WidgetTester t, Member? user) async {
@@ -133,6 +151,7 @@ void main() {
         overrides: [
           authProvider.overrideWithValue(auth),
           checkInProvider.overrideWithValue(checkIn),
+          workoutRepository.overrideWithValue(workouts),
           workoutClock.overrideWithValue(t.binding.clock.now),
           membershipProvider.overrideWithValue(membership),
         ],
@@ -215,6 +234,12 @@ void main() {
     await tap(t, 'Workouts');
     await tap(t, 'Start workout');
     await tap(t, 'Complete set');
+    final fields = find.byType(TextFormField);
+    await t.enterText(fields.at(0), 'Split squat');
+    await t.enterText(fields.at(1), '10');
+    await t.enterText(fields.at(2), '22.5');
+    await t.enterText(fields.at(3), 'Slow tempo');
+    await tap(t, 'Log set');
     await t.pump(const Duration(seconds: 2));
     expect(find.text('01:28'), findsOneWidget);
     await tap(t, 'Progress');
@@ -224,8 +249,23 @@ void main() {
     await tap(t, 'Done');
     await tap(t, 'Workouts');
     expect(find.text('1 set completed'), findsOneWidget);
+    workouts.fail = true;
     await tap(t, 'Finish workout');
     await tap(t, 'Finish');
+    expect(find.textContaining('Couldn’t save.'), findsOneWidget);
+    expect(find.text('Split squat'), findsOneWidget);
+    workouts.fail = false;
+    await tap(t, 'Finish workout');
+    await tap(t, 'Finish');
+    expect(
+      workouts.saved[auth.member.id]!.single.sets.single.notes,
+      'Slow tempo',
+    );
+    await t.ensureVisible(find.byType(ExpansionTile).last);
+    await t.tap(find.byType(ExpansionTile).last);
+    await t.pumpAndSettle();
+    expect(find.text('Split squat'), findsOneWidget);
+    expect(find.textContaining('10 reps · 22.5 kg'), findsOneWidget);
     expect(find.text('Start workout'), findsOneWidget);
   });
 
@@ -247,6 +287,37 @@ void main() {
       expect(find.text('This week'), findsOneWidget);
     },
   );
+
+  testWidgets('editing and deleting sets changes the saved session', (t) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    await tap(t, 'Start workout');
+    await tap(t, 'Complete set');
+    await tap(t, 'Log set');
+    expect(find.textContaining('Enter an exercise'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    await t.enterText(fields.first, 'Squat');
+    await t.enterText(fields.at(1), '8');
+    await tap(t, 'Log set');
+    await tap(t, 'Skip rest');
+    await tap(t, 'Complete set');
+    await tap(t, 'Log set');
+    await t.ensureVisible(find.byTooltip('Set 2 options'));
+    await t.tap(find.byTooltip('Set 2 options'));
+    await t.pumpAndSettle();
+    await tap(t, 'Remove set');
+    await tap(t, 'Squat');
+    await t.enterText(fields.at(1), '9');
+    await tap(t, 'Save changes');
+    await tap(t, 'Finish workout');
+    await tap(t, 'Finish');
+    expect(workouts.saved[auth.member.id]!.single.sets.single.reps, 9);
+    auth.events.add((id: 'other', email: 'other@gymtara.example'));
+    await t.pumpAndSettle();
+    await tap(t, 'Workouts');
+    expect(find.textContaining('Finish your first workout'), findsOneWidget);
+  });
 
   testWidgets('signing out clears a running workout', (t) async {
     auth.accepted = true;
@@ -499,6 +570,7 @@ void main() {
           overrides: [
             authProvider.overrideWithValue(auth),
             checkInProvider.overrideWithValue(checkIn),
+            workoutRepository.overrideWithValue(workouts),
             workoutClock.overrideWithValue(t.binding.clock.now),
             membershipProvider.overrideWithValue(membership),
           ],
