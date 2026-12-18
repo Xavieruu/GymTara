@@ -1,0 +1,42 @@
+.plans .primary, .plan-dialog .primary { width: auto; margin: 0; padding: .8rem 1.15rem; }
+.plans [role=status] { color: #14644c; padding-bottom: 1rem; }
+.plans li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem 6rem auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.plans li:last-child { padding-bottom: 0; }
+.plan-details { overflow-wrap: anywhere; }
+.plan-details strong { font-size: 1.1rem; }
+.plan-details p { font-size: .92rem; }
+.price { font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.status { justify-self: start; font-size: .85rem; font-weight: 650; background: #edf0f5; color: #51617a; border-radius: 1rem; padding: .3rem .8rem; }
+.status.active { background: #ddf7eb; color: #086144; }
+.plans li button { padding: .6rem .4rem; }
+.plan-dialog {
+  width: min(92%, 460px); max-height: 92dvh; margin: auto; background: white;
+  color: inherit; border-radius: 1.25rem; padding: clamp(1.2rem, 4vw, 2rem);
+}
+.plan-dialog::backdrop { background: #0b183b80; }
+.plan-dialog form { max-width: none; }
+.plan-dialog .section-heading { margin-bottom: .75rem; }
+.plan-dialog .dismiss { color: var(--quiet); font-size: 1.7rem; line-height: 1; width: 40px; height: 40px; }
+.plan-dialog label { margin-top: 1rem; }
+.plan-dialog select { width: 100%; display: block; margin-top: .6rem; font-weight: 400; border-radius: .75rem; border: 1px solid #adb9d2; padding: .85rem; }
+.plan-dialog select:disabled { background: #eef1f8; opacity: 1; color: var(--quiet); }
+.plan-dialog .availability { display: flex; align-items: center; gap: .65rem; cursor: pointer; }
+.availability input { width: 1.15rem; height: 1.15rem; margin: 0; padding: 0; accent-color: var(--blue); }
+.dialog-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 1.65rem; }
+.dialog-actions .primary:only-child { width: 100%; }
+.dialog-actions .danger { background: #ad1936; }
+.dialog-actions .remove { color: #ad1936; }
+@media (max-width: 660px) {
+  .plans li { grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; }
+  .plan-details { grid-column: 1; grid-row: 1; }
+  .plans li button { grid-column: 2; grid-row: 1; justify-self: end; }
+  .status { grid-row: 2; grid-column: 2; justify-self: end; }
+  .price { grid-row: 2; grid-column: 1; }
+}

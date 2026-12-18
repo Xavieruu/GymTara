@@ -115,11 +115,11 @@ web/
         │   └── api.ts
         ├── members/
         │   ├── pages/MembersPage.tsx
-        │   ├── pages/MemberDetailPage.tsx    # Uses get-member-detail (audited)
+        │   ├── pages/MemberDialog.tsx        # Audited history and cash confirmation
         │   ├── components/
         │   └── api.ts
         ├── plans/
-        ├── payments/                          # Record cash payment, payment list
+        ├── payments/                          # Planned online payment tools
         ├── tags/                              # Register and deactivate NFC tags
         └── reports/                           # Phase 2
 ```
@@ -173,7 +173,7 @@ mobile/
         │   └── presentation/
         │       ├── screens/ (login_screen.dart, otp_screen.dart, consent_screen.dart)
         │       └── widgets/
-        ├── onboarding/            # Join gym by code/QR
+        ├── onboarding/            # Start membership at the single gym
         ├── membership/
         │   ├── data/membership_repository.dart
         │   ├── domain/membership.dart        # Model + expiry helpers

@@ -31,7 +31,7 @@ export default function LoginPage() {
           <h1>{verifying ? 'Check your email' : 'Staff sign in'}</h1>
           <p>{verifying
             ? <>Enter the six-digit code sent to <strong>{email}</strong>. It expires in 10 minutes.</>
-            : 'Use the email linked to your staff or owner account to access your gym.'}</p>
+            : 'Use your staff or owner email to access the front desk dashboard.'}</p>
           {verifying ? (
             <label key="code">Verification code
               <input autoFocus name="code" type="text" inputMode="numeric" autoComplete="one-time-code"

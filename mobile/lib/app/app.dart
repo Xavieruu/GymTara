@@ -25,6 +25,7 @@ class MyApp extends ConsumerWidget {
             minimumSize: const Size(0, 54),
             shape: shape,
             textStyle: const TextStyle(
+              fontFamily: 'Roboto',
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),

@@ -4,7 +4,9 @@ import '../../../core/config/env.dart';
 
 const noticeVersion = 'v1';
 typedef Member = ({String id, String email});
-typedef MemberProfile = ({String? name, bool accepted});
+typedef MemberProfile = ({String? name, String? username, bool accepted});
+
+class UsernameTaken implements Exception {}
 
 class AuthRepository {
   AuthRepository(this._client);
@@ -19,12 +21,15 @@ class AuthRepository {
   Future<MemberProfile> profile(String id) async {
     final row = await _client
         .from('profiles')
-        .select('full_name, age_confirmed_at, consent_at, consent_version')
+        .select(
+          'full_name, username, age_confirmed_at, consent_at, consent_version',
+        )
         .eq('id', id)
         .single()
         .timeout(const Duration(seconds: 12));
     return (
       name: row['full_name'] as String?,
+      username: row['username'] as String?,
       accepted:
           row['age_confirmed_at'] != null &&
           row['consent_at'] != null &&
@@ -58,15 +63,27 @@ class AuthRepository {
     }
   }
 
-  Future<void> accept(bool adult, bool consent) async {
-    await _client.rpc(
-      'accept_onboarding',
-      params: {
-        'confirmed_18': adult,
-        'accepted': consent,
-        'notice_version': noticeVersion,
-      },
-    );
+  Future<void> saveProfile(
+    String username, {
+    bool? adult,
+    bool? consent,
+  }) async {
+    try {
+      await _client.rpc(
+        'save_member_profile',
+        params: {
+          'requested_username': username,
+          if (adult != null || consent != null) ...{
+            'confirmed_18': adult,
+            'accepted': consent,
+            'notice_version': noticeVersion,
+          },
+        },
+      );
+    } on PostgrestException catch (e) {
+      if (e.code == '23505') throw UsernameTaken();
+      rethrow;
+    }
   }
 
   Future<void> signOut() => _auth.signOut(scope: SignOutScope.local);

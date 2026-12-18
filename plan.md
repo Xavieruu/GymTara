@@ -12,7 +12,7 @@ A solo side project: a **mobile app for gym members** and a **web dashboard for 
 |---|------------|-----------------|
 | A1 | Development and testing happen on an **Android phone first**. iPhone is a later check. | If iPhone is needed early, plan for an Apple Developer account (see section 14). |
 | A2 | **No custom domain** for the MVP. The tap does not auto-launch the app; the member opens the app and presses "Tap to check in." | With a domain, add app links (Phase 6) so a tap can launch the app directly. |
-| A3 | The MVP uses one primary demo gym. A second fictional gym in the local seed tests access isolation. | Multi-gym self-service onboarding becomes its own phase. |
+| A3 | GymTara serves **Silog Strength Club** only. | One location, one dashboard and direct enrollment. |
 | A4 | Members are **18+** in the MVP. | Under-18 members need parental consent flow (section 10.6). |
 | A5 | Payments are **sandbox only**, plus a **cash at the front desk** option recorded by staff. | Going live needs provider business verification. |
 
@@ -85,9 +85,9 @@ Roles live in a **separate `gym_staff` table**, not on the user's profile (see s
 
 ### 5.1 Sign up, joining the gym, and verification
 1. Member signs up with **Google** or **email + password**.
-2. Email registration requires an 18+ declaration and verification by six-digit email code. Google sign-in uses the provider-confirmed email when configured.
-3. The signed-in member confirms they are **18 or older** and accepts the [privacy notice](docs/privacy-notice.md). The server records the current version and acceptance time.
-4. Member **joins the gym** by scanning the gym's join QR (shown in the dashboard or printed at the front desk) or entering a short gym code. This creates a `pending` membership linked to that gym.
+2. Email registration uses a six-digit verification code. Google sign-in uses the provider-confirmed email when configured.
+3. The verified member chooses a unique username, confirms once that they are **18 or older** and accepts the [privacy notice](docs/privacy-notice.md). The server records the current version and acceptance time.
+4. In Phase 2, the member chooses **Start membership**. The server creates or returns their pending membership at Silog without a code or gym selection.
 5. Member picks a plan and pays (sandbox) or pays cash at the front desk.
 6. Membership becomes `active`; the member can now tap in.
 
@@ -96,8 +96,7 @@ Roles live in a **separate `gym_staff` table**, not on the user's profile (see s
 ### Staff dashboard access
 
 Existing staff and owner accounts request a one-time email code. The web app
-checks the signed-in user's assignments in `gym_staff` and restricts gym
-routes to those IDs. The local demo shows the ten most recent attendance
+checks the signed-in user's role in `gym_staff` before opening `/dashboard`. The local demo shows the ten most recent attendance
 entries with manual refresh. Realtime updates are planned for Phase 3.
 
 ### 5.2 Tap-to-check-in
@@ -170,11 +169,11 @@ Server-side tables (nothing about workouts). Money is stored as **integer centav
 
 | Table | Key columns |
 |-------|-------------|
-| `gyms` | `id`, `name`, `address`, `join_code`, `created_at` |
+| `gyms` | `id`, `name`, `address`, `created_at` |
 | `gym_staff` | `gym_id`, `user_id`, `role` (`staff` / `owner`), `created_at`. Unique on (`gym_id`, `user_id`) |
-| `profiles` | `id` (= auth user id), `full_name`, `phone`, `phone_verified`, `age_confirmed_at`, `consent_version`, `consent_at`, `created_at`. **No role and no gym_id here.** |
+| `profiles` | `id` (= auth user id), `username`, `full_name`, `phone`, `phone_verified`, `age_confirmed_at`, `consent_version`, `consent_at`, `created_at`. **No role and no gym_id here.** |
 | `membership_plans` | `id`, `gym_id`, `name`, `type` (`monthly` / `per_visit`), `price_centavos`, `visits_included`, `is_active` |
-| `memberships` | `id`, `member_id`, `gym_id`, `plan_id`, `status` (`pending` / `active` / `revoked`), `valid_until`, `visits_remaining`. Members are linked to gyms **only through this table** (so multi-gym works later) |
+| `memberships` | `id`, `member_id`, `gym_id`, `plan_id`, `status` (`pending` / `active` / `revoked`), `valid_until`, `visits_remaining`. Each member has at most one membership |
 | `payments` | `id`, `membership_id`, `provider` (`paymongo` / `cash`), `provider_ref`, `amount_centavos`, `status`, `paid_at`, `recorded_by` (staff id for cash) |
 | `nfc_tags` | `id`, `gym_id`, `label` (e.g. "Main entrance"), `token_hash`, `is_active`, `created_at` |
 | `check_ins` | `id`, `member_id`, `gym_id`, `tag_id`, `checked_in_at`, `source` (`nfc` / `qr` / `manual`), `counts_as_visit` |
@@ -187,7 +186,7 @@ Notes:
 **Row Level Security (RLS) rules, summarized:**
 - A member can read only **their own** profile, memberships, payments, and check-ins. Members can update only safe profile fields (name, phone before verification).
 - Staff/owner (via `gym_staff`) can read memberships and check-ins **only for their own gym**.
-- Staff dashboard list views use a **limited view** (name, membership status, last check-in). Sensitive fields (phone, email, payment details) are only available through the audited function in section 10.4.
+- Staff dashboard list views use a **limited view** (username, name, member code, membership status, last check-in). Sensitive fields (phone, email, payment details) are only available through the audited function in section 10.4.
 - Only owners can edit plans, tags, and `gym_staff`.
 - Clients cannot insert into `check_ins`, `payments`, `memberships` (beyond creating their own `pending` row via a function), `gym_staff`, or `audit_log`. Only Edge Functions (service role) can.
 
@@ -229,11 +228,11 @@ gymtara:v1:<gym_id>:<tag_id>:<token>
 The static token only proves "this came from a tag the gym registered," not "the person is physically at the gym." Real proof of presence needs rotating codes (QR) or NTAG 424 DNA. For a student prototype, the static tag plus account check is acceptable as long as this is documented.
 
 ### 9.3 Gym and tag setup
-- **Gym creation (MVP):** local development uses fictional gyms and owners from `supabase/seed.sql`. No self-service onboarding.
+- **Gym creation (MVP):** local development uses Silog Strength Club and its owner from `supabase/seed.sql`. No self-service onboarding.
 - **Tag registration:** the owner clicks **Add tag** in the dashboard. The function generates `tag_id` and `token`, stores the hash, and shows the payload string once.
 - **Writing the physical tag:** write that string to the NTAG215 with a free NFC writing app on Android (e.g. NFC Tools), or a hidden developer screen in the Flutter app using `nfc_manager`. (Web NFC only works on Android Chrome and is not relied on.)
 - **Lock the tag** after writing so nobody can overwrite it.
-- **Join QR and gym code:** shown in the dashboard for member onboarding.
+- **Enrollment** uses no QR code. QR is reserved for check-in fallback.
 
 ---
 
@@ -276,7 +275,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 - **Retention policy:** define how long attendance and payment records are kept, then delete or anonymize.
 - **Access control and audit:** staff access limited to their gym, with audit logging (section 10.4).
 - **Breach readiness:** a short incident-response checklist (who to notify, what to document).
-- **Minors:** gyms often have members under 18. The MVP uses an **18+ confirmation** at signup (`age_confirmed_at`). Supporting minors later would need parent/guardian consent and extra safeguards. Have this reviewed if the app ever goes beyond a school project; this plan is not legal advice.
+- **Minors:** gyms often have members under 18. The MVP uses an **18+ confirmation** after verification (`age_confirmed_at`). Supporting minors later would need parent/guardian consent and extra safeguards. Have this reviewed if the app ever goes beyond a school project; this plan is not legal advice.
 
 ---
 
@@ -287,7 +286,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 | Membership expired | Deny. Message: "Your membership expired on <date>. Renew in the app." Include a Renew button |
 | Membership pending (unpaid) | Deny. "Complete payment to activate." |
 | Per-visit pass has 0 visits left | Deny. "No visits left. Buy a new pass." |
-| Tag belongs to a different gym | Deny. "This tag is for another gym." |
+| Unexpected gym ID in payload | Deny. "Invalid tag. Ask the front desk." |
 | Tag unknown, inactive, or token invalid | Deny. "Invalid tag. Ask the front desk." No details leaked |
 | Membership revoked / account suspended | Deny. "Contact the gym." |
 | Second tap the same day | Allow and log with `counts_as_visit = false`. No extra charge |
@@ -303,7 +302,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 
 ### MVP (build first, trimmed)
 - Member signup/login (Google or email), age confirmation and consent, phone OTP (or email OTP fallback)
-- Join gym via code/QR
+- Start membership directly at Silog
 - **One monthly plan**, sandbox payment, plus staff-recorded cash payment
 - NFC tap check-in and QR fallback
 - Membership status screen (active, expiry, days left)
@@ -322,7 +321,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 - Offline queue with "unverified" flags
 - Optional "busy now" estimate based on check-ins in the last 90 minutes (there is no check-out, so this is only an approximation)
 - App links with a custom domain so a tap launches the app
-- Guest/day passes, encrypted cloud backup, multi-gym accounts, under-18 members with guardian consent
+- Guest/day passes, encrypted cloud backup, under-18 members with guardian consent
 
 ---
 
@@ -358,7 +357,7 @@ gymtara/
 - Keys per environment, stored as secrets. Test-mode PayMongo keys in dev and demo.
 
 ### Testing
-- **RLS tests:** SQL/pgTAP scripts proving a member cannot read another member's data, staff cannot read another gym's data, and nobody can write to `gym_staff`, `check_ins`, or `payments` from the client.
+- **RLS tests:** SQL/pgTAP scripts proving a member cannot read another member's data, staff cannot browse private profiles, and nobody can write to `gym_staff`, `check_ins`, or `payments` from the client.
 - **Edge Function tests:** unit tests (Deno) for `check-in` rules (expired, wrong gym, duplicate, per-visit day rule), and webhook idempotency.
 - **Flutter:** widget tests for the check-in result screens; unit tests for local workout logic.
 - **Manual device checklist:** NFC on/off, no internet, expired membership, wrong-gym tag, payment return deep link, QR fallback.
@@ -376,7 +375,7 @@ gymtara/
 |-------|-------|---------|
 | 0 | Setup and **NFC spike** | Supabase project, repo, both apps boot. **Spike:** write a tag, read it in Flutter, call a dummy function, see a row in `check_ins` (the riskiest part, so prove it first) |
 | 1 | Auth and data model | Signup/login, phone/email verification, consent and age gate, `gym_staff`, RLS basics and tests |
-| 2 | Plans and payments | Plans CRUD (web), join gym flow, sandbox payment with return deep link, webhook, cash payment, membership activation |
+| 2 | Plans and payments | Plans CRUD (web), direct enrollment, sandbox payment with return deep link, webhook, cash payment, membership activation |
 | 3 | NFC check-in | Tag registration and writing, `check-in` RPC and function, QR fallback, live attendance on web, edge-case messages |
 | 4 | Local tracking | SQLite schema, workout logging UI, history |
 | 5 | Privacy and hardening | Data export/delete, audit log, RLS review, rate limits, retention policy |

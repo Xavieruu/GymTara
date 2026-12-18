@@ -21,9 +21,9 @@ export async function verifyCode(email: string, token: string) {
   if (error) throw error
 }
 
-export async function loadGyms(userId: string) {
+export async function loadStaffAccess(userId: string) {
   const { data, error } = await supabase().from('gym_staff')
-    .select('gym_id,user_id,role,gyms(name)').eq('user_id', userId).order('gym_id')
+    .select('user_id,role,gyms(name)').eq('user_id', userId).maybeSingle()
   if (error) throw error
   return staffAccess(userId, data)
 }

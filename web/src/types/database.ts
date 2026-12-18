@@ -176,7 +176,6 @@ export type Database = {
                     "address": string | null;
                     "created_at": string;
                     "id": string;
-                    "join_code": string;
                     "name": string;
                 };
                 ComputedFields: never;
@@ -184,14 +183,12 @@ export type Database = {
                     "address"?: string | null;
                     "created_at"?: string;
                     "id"?: string;
-                    "join_code": string;
                     "name": string;
                 };
                 Update: {
                     "address"?: string | null;
                     "created_at"?: string;
                     "id"?: string;
-                    "join_code"?: string;
                     "name"?: string;
                 };
                 Relationships: [
@@ -242,6 +239,7 @@ export type Database = {
             };
             "memberships": {
                 Row: {
+                    "cash_revision": number;
                     "gym_id": string;
                     "id": string;
                     "member_id": string;
@@ -252,6 +250,7 @@ export type Database = {
                 };
                 ComputedFields: never;
                 Insert: {
+                    "cash_revision"?: number;
                     "gym_id": string;
                     "id"?: string;
                     "member_id": string;
@@ -261,6 +260,7 @@ export type Database = {
                     "visits_remaining"?: number | null;
                 };
                 Update: {
+                    "cash_revision"?: number;
                     "gym_id"?: string;
                     "id"?: string;
                     "member_id"?: string;
@@ -403,6 +403,7 @@ export type Database = {
                     "id": string;
                     "phone": string | null;
                     "phone_verified": boolean;
+                    "username": string | null;
                 };
                 ComputedFields: never;
                 Insert: {
@@ -414,6 +415,7 @@ export type Database = {
                     "id": string;
                     "phone"?: string | null;
                     "phone_verified"?: boolean;
+                    "username"?: string | null;
                 };
                 Update: {
                     "age_confirmed_at"?: string | null;
@@ -424,6 +426,7 @@ export type Database = {
                     "id"?: string;
                     "phone"?: string | null;
                     "phone_verified"?: boolean;
+                    "username"?: string | null;
                 };
                 Relationships: [
                 ];
@@ -439,6 +442,58 @@ export type Database = {
                     "confirmed_18": boolean;
                     "notice_version": string;
                 };
+                Returns: undefined;
+            };
+            "get_member_detail": {
+                Args: {
+                    "target": string;
+                };
+                Returns: Json;
+            };
+            "member_dashboard": {
+                Args: Record<PropertyKey, never>;
+                Returns: Json;
+            };
+            "member_home": {
+                Args: Record<PropertyKey, never>;
+                Returns: Json;
+            };
+            "record_cash": {
+                Args: {
+                    "confirmation": string;
+                    "target": string;
+                };
+                Returns: string;
+            };
+            "save_member_profile": {
+                Args: {
+                    "accepted"?: boolean;
+                    "confirmed_18"?: boolean;
+                    "notice_version"?: string;
+                    "requested_username": string;
+                };
+                Returns: undefined;
+            };
+            "select_membership_plan": {
+                Args: {
+                    "expected_price": number;
+                    "expected_visits": number;
+                    "requested_plan": string;
+                };
+                Returns: undefined;
+            };
+            "staff_members": {
+                Args: Record<PropertyKey, never>;
+                Returns: {
+                    "full_name": string;
+                    "last_visit": string;
+                    "membership_id": string;
+                    "status": string;
+                    "username": string;
+                }[];
+            };
+            "start_membership": {
+                Args: Record<PropertyKey, never>;
                 Returns: undefined;
             };
         };

@@ -1,7 +1,7 @@
 # GymTara member app
 
 The default entry point runs email registration, verification, privacy consent
-and member login against local Supabase. Use fictional accounts during development.
+and membership enrollment against local Supabase. Use fictional accounts during development.
 
 ## Run on Android
 
@@ -21,12 +21,36 @@ flutter run --dart-define-from-file=env.json
 ```
 
 4. Choose **Create account**. Use a new address such as `member01@gymtara.example`.
-   Confirm adulthood, then choose **Send code**. Open [the local inbox](http://127.0.0.1:54324)
+   Choose **Send code**. Open [the local inbox](http://127.0.0.1:54324)
    on the computer. The six-digit code expires in ten minutes. After interruption,
    choose **I have a verification code** and re-enter the email and code.
-5. Confirm both choices on the privacy screen. Close and reopen the app, then
+5. Choose a username after verification. Confirm your age once and accept the privacy notice. Close and reopen the app, then
    sign out and log in with the same email and password. Seeded accounts have
-   no password. This flow does not assign a gym or activate a membership.
+   no password.
+6. Tap **Start membership** to enroll at Silog. Choose an active plan and tap
+   **Save plan**. Home should show the plan and **Pending payment**. Restart
+   the app to verify the choice persists. **Change plan** is available until a
+   payment is in progress. Saving a plan never charges or grants access.
+7. To test a stale offer, open the picker and change the price in the owner
+   dashboard on another device. Saving the old offer should reload the list
+   and ask you to review it. Pull down on home to refresh membership and
+   recent attendance. NFC test receipts are separate from this history.
+
+## Username
+
+On Home, tap **Add username** or the current **@username** to edit it.
+Use 3–24 letters (A–Z), digits or underscores. Capitalization is preserved,
+and usernames differing only by case are treated as the same. Sign in with
+your email as before. Staff can find your username once you enroll.
+
+## Cash activation and renewal
+
+Show the member code on Home to the person using the [staff dashboard](../web/README.md#cash-payments).
+After they confirm a simulated payment, Home refreshes every 15 seconds while
+visible and on app resume. Pull down to check immediately. Expand **Payment
+history** to compare the amount, Manila time and receipt with the dashboard.
+A new visit pack adds to any remaining visits. Monthly renewals add a calendar
+month from the later of today or the existing expiry.
 
 USB reconnections need a fresh port forward. Remove it when done with
 `adb reverse --remove tcp:54321`. The [NFC experiment](../docs/nfc-spike.md)

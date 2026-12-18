@@ -1,7 +1,6 @@
 -- Local fixtures only. No real contacts, passwords, or consent records.
-insert into public.gyms (id, name, address, join_code) values
-  ('ae608191-14f5-48c6-ba3e-0caf44a80a0f', 'Silog Strength Club', 'Demo Arcade, Quezon City', 'SILOG01'),
-  ('b2000000-0000-4000-8000-000000000002', 'Alon Fitness', 'Sample Plaza, Pasig City', 'ALON02')
+insert into public.gyms (id, name, address) values
+  ('ae608191-14f5-48c6-ba3e-0caf44a80a0f', 'Silog Strength Club', 'Demo Arcade, Quezon City')
 on conflict (id) do nothing;
 
 -- The auth trigger creates the profile. Only assign roles for freshly inserted
@@ -13,14 +12,14 @@ declare
   mail text;
 begin
   for person in select * from (values
-    ('a1000000-0000-4000-8000-000000000001', 'mika', 'Mika Reyes', 'SILOG01', 'owner'),
-    ('a1000000-0000-4000-8000-000000000002', 'nico', 'Nico Santos', 'SILOG01', 'staff'),
-    ('a1000000-0000-4000-8000-000000000003', 'bea', 'Bea Cruz', 'ALON02', 'owner'),
-    ('a1000000-0000-4000-8000-000000000004', 'jules', 'Jules Ramos', null, null),
-    ('a2000000-0000-4000-8000-000000000001', 'lina', 'Lina Garcia', null, null),
-    ('a2000000-0000-4000-8000-000000000002', 'enzo', 'Enzo Lim', null, null),
-    ('a2000000-0000-4000-8000-000000000003', 'sam', 'Sam Flores', null, null)
-  ) as accounts(id, handle, full_name, code, staff_role)
+    ('a1000000-0000-4000-8000-000000000001', 'mika', 'Mika Reyes', 'owner'),
+    ('a1000000-0000-4000-8000-000000000002', 'nico', 'Nico Santos', 'staff'),
+    ('a1000000-0000-4000-8000-000000000003', 'bea', 'Bea Cruz', null),
+    ('a1000000-0000-4000-8000-000000000004', 'jules', 'Jules Ramos', null),
+    ('a2000000-0000-4000-8000-000000000001', 'lina', 'Lina Garcia', null),
+    ('a2000000-0000-4000-8000-000000000002', 'enzo', 'Enzo Lim', null),
+    ('a2000000-0000-4000-8000-000000000003', 'sam', 'Sam Flores', null)
+  ) as accounts(id, handle, full_name, staff_role)
   loop
     uid := person.id::uuid;
     mail := person.handle || '@gymtara.example';
@@ -39,7 +38,7 @@ begin
     update public.profiles set full_name = person.full_name where id = uid;
     if person.staff_role is not null then
       insert into public.gym_staff (gym_id, user_id, role)
-      values ((select id from public.gyms where join_code = person.code), uid, person.staff_role);
+      values ('ae608191-14f5-48c6-ba3e-0caf44a80a0f', uid, person.staff_role);
     end if;
   end loop;
 end $$;
@@ -48,8 +47,7 @@ end $$;
 insert into public.membership_plans (id, gym_id, name, type, price_centavos, visits_included) values
   ('c1000000-0000-4000-8000-000000000001', 'ae608191-14f5-48c6-ba3e-0caf44a80a0f', 'Monthly Unlimited', 'monthly', 85000, null),
   ('c1000000-0000-4000-8000-000000000002', 'ae608191-14f5-48c6-ba3e-0caf44a80a0f', '5-Visit Pass', 'per_visit', 35000, 5),
-  ('c1000000-0000-4000-8000-000000000003', 'b2000000-0000-4000-8000-000000000002', 'Monthly Unlimited', 'monthly', 120000, null),
-  ('c1000000-0000-4000-8000-000000000004', 'b2000000-0000-4000-8000-000000000002', '10-Visit Pass', 'per_visit', 80000, 10)
+  ('c1000000-0000-4000-8000-000000000004', 'ae608191-14f5-48c6-ba3e-0caf44a80a0f', '10-Visit Pass', 'per_visit', 80000, 10)
 on conflict (id) do nothing;
 
 insert into public.memberships (id, member_id, gym_id, plan_id, status, valid_until, visits_remaining)
@@ -77,8 +75,7 @@ insert into public.nfc_tags (id, gym_id, label, token_hash, is_active)
 select tag.id::uuid, tag.gym_id::uuid, tag.label,
   encode(sha256(gen_random_uuid()::text::bytea), 'hex'), false
 from (values
-  ('f1000000-0000-4000-8000-000000000001','ae608191-14f5-48c6-ba3e-0caf44a80a0f','Silog demo entrance'),
-  ('f1000000-0000-4000-8000-000000000002','b2000000-0000-4000-8000-000000000002','Alon demo entrance')
+  ('f1000000-0000-4000-8000-000000000001','ae608191-14f5-48c6-ba3e-0caf44a80a0f','Silog demo entrance')
 ) as tag(id, gym_id, label)
 on conflict (id) do nothing;
 
@@ -103,8 +100,8 @@ with events as (
     c.member_id, c.checked_in_at as happened_at
   from (values
     ('f2000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000002'),
-    ('f2000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000003'),
-    ('f2000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000003')
+    ('f2000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000002'),
+    ('f2000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000002')
   ) as actor(tap_id,id)
   join public.check_ins c on c.id = actor.tap_id::uuid
   union all

@@ -1,6 +1,6 @@
 # GymTara development privacy notice v1
 
-GymTara stores your account details, age confirmation and consent. If you join a gym, its staff can see your membership, payment summaries and attendance.
+GymTara stores your account details, age confirmation and consent. If you join Silog Strength Club, its staff can see your username, membership, payment summaries and attendance.
 
 Workout logs stay on your phone. If you decline, sign out below. Signing out keeps your account.
 

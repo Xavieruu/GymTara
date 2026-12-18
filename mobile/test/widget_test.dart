@@ -7,10 +7,36 @@ import 'package:gymtara/app/app.dart';
 import 'package:gymtara/core/config/env.dart';
 import 'package:gymtara/features/auth/data/auth_repository.dart';
 import 'package:gymtara/features/auth/providers/auth_providers.dart';
+import 'package:gymtara/features/home/data/membership_repository.dart';
+import 'package:gymtara/features/home/providers/membership_providers.dart';
+
+class TestMembership implements MembershipRepository {
+  Map<String, dynamic>? snapshot;
+  int starts = 0;
+  bool stale = false;
+  @override
+  Future<MemberHome> home() async => MemberHome(snapshot ?? {});
+  @override
+  Future<void> start() async {
+    starts++;
+    snapshot = {'status': 'pending'};
+  }
+
+  @override
+  Future<List<Plan>> plans() async => [
+    (id: 'pass', name: 'Five sessions', price: 35050, visits: 5),
+  ];
+  @override
+  Future<void> choose(Plan plan) async {
+    if (stale) throw Exception('private error');
+    snapshot = {'status': 'pending', 'plan': plan.name, 'plan_id': plan.id};
+  }
+}
 
 class TestAuth implements AuthRepository {
   final events = StreamController<Member?>();
   final member = (id: '1', email: 'user@gymtara.example');
+  String? username;
   bool accepted = false;
   bool offline = false;
   int registrations = 0;
@@ -21,7 +47,7 @@ class TestAuth implements AuthRepository {
   Future<MemberProfile> profile(String id) async {
     if (offline) throw Exception('offline');
     if (id == '1' && delayed != null) return delayed!.future;
-    return (name: null, accepted: accepted);
+    return (name: null, username: username, accepted: accepted);
   }
 
   @override
@@ -39,8 +65,14 @@ class TestAuth implements AuthRepository {
   }
 
   @override
-  Future<void> accept(bool adult, bool consent) async {
-    accepted = adult && consent;
+  Future<void> saveProfile(
+    String username, {
+    bool? adult,
+    bool? consent,
+  }) async {
+    if (username == 'taken') throw UsernameTaken();
+    this.username = username;
+    if (adult != null) accepted = adult && consent == true;
   }
 
   @override
@@ -53,13 +85,18 @@ class TestAuth implements AuthRepository {
 
 void main() {
   late TestAuth auth;
+  late TestMembership membership;
   setUp(() {
     auth = TestAuth();
+    membership = TestMembership();
   });
   Future<void> launch(WidgetTester t, Member? user) async {
     await t.pumpWidget(
       ProviderScope(
-        overrides: [authProvider.overrideWithValue(auth)],
+        overrides: [
+          authProvider.overrideWithValue(auth),
+          membershipProvider.overrideWithValue(membership),
+        ],
         child: const MyApp(),
       ),
     );
@@ -73,6 +110,117 @@ void main() {
     await t.tap(f);
     await t.pumpAndSettle();
   }
+
+  testWidgets('start once, choose a pass and return to pending home', (
+    t,
+  ) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Start membership');
+    expect(membership.starts, 1);
+    expect(find.text('₱350.50'), findsOneWidget);
+    await tap(t, 'Five sessions');
+    await tap(t, 'Save plan');
+    expect(find.text('Pending payment'), findsOneWidget);
+    expect(find.text('Five sessions'), findsOneWidget);
+    await tap(t, 'Change plan');
+    expect(membership.starts, 1);
+    auth.events.add(null);
+    await t.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Five sessions'), findsNothing);
+  });
+
+  testWidgets('failed save stays on plans and allows retry', (t) async {
+    auth.accepted = true;
+    membership.stale = true;
+    await launch(t, auth.member);
+    await tap(t, 'Start membership');
+    await tap(t, 'Five sessions');
+    await tap(t, 'Save plan');
+    expect(find.textContaining('Couldn’t save'), findsOneWidget);
+    expect(find.textContaining('private error'), findsNothing);
+    membership.stale = false;
+    await tap(t, 'Five sessions');
+    await tap(t, 'Save plan');
+    expect(find.text('Pending payment'), findsOneWidget);
+  });
+
+  testWidgets('pass balance and Manila attendance on a small phone', (t) async {
+    t.view.physicalSize = const Size(320, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    auth.accepted = true;
+    membership.snapshot = {
+      'status': 'active',
+      'visits': 8,
+      'attendance': [
+        {'checked_in_at': '2026-12-17T16:01:00Z', 'source': 'nfc'},
+      ],
+    };
+    await launch(t, auth.member);
+    expect(find.text('8 visits left'), findsOneWidget);
+    expect(find.textContaining('Dec 18'), findsOneWidget);
+    expect(find.text('Change plan'), findsNothing);
+  });
+
+  for (final (snapshot, label) in <(Map<String, dynamic>, String)>[
+    ({'status': 'active', 'days': 0, 'expiry': '2026-12-17'}, 'Expires today'),
+    ({'status': 'active', 'days': -1, 'expiry': '2026-12-16'}, 'Expired'),
+    ({'status': 'active', 'days': 12, 'expiry': '2026-12-29'}, '12 days left'),
+    ({'status': 'active', 'visits': 0}, 'No visits left'),
+    ({'status': 'pending', 'locked': true}, 'Payment in progress'),
+    ({'status': 'revoked'}, 'Access revoked'),
+  ]) {
+    testWidgets('membership status at large text — $label', (t) async {
+      t.view.physicalSize = const Size(320, 680);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      t.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      auth.accepted = true;
+      membership.snapshot = snapshot;
+      await launch(t, auth.member);
+      expect(find.text(label), findsOneWidget);
+      expect(find.text('Change plan'), findsNothing);
+      expect(find.text('Start membership'), findsNothing);
+    });
+  }
+
+  testWidgets('cash activation refreshes home and shows a Manila receipt', (
+    t,
+  ) async {
+    auth.accepted = true;
+    membership.snapshot = {
+      'status': 'pending',
+      'plan': 'Pass',
+      'plan_id': 'p',
+      'code': 'CAFE1234',
+    };
+    await launch(t, auth.member);
+    expect(find.textContaining('CAFE1234'), findsOneWidget);
+    membership.snapshot = {
+      'status': 'active',
+      'visits': 5,
+      'plan': 'Pass',
+      'code': 'CAFE1234',
+      'payments': [
+        {
+          'provider': 'cash',
+          'amount': 35025,
+          'status': 'paid',
+          'paid_at': '2026-12-17T16:30:00Z',
+        },
+      ],
+    };
+    await t.pump(const Duration(seconds: 16));
+    await t.pumpAndSettle();
+    expect(find.text('5 visits left'), findsOneWidget);
+    await tap(t, 'Payment history');
+    expect(find.text('₱350.25'), findsOneWidget);
+    expect(find.textContaining('Dec 18'), findsOneWidget);
+    expect(find.textContaining('Cash'), findsOneWidget);
+  });
 
   test('only accepts the exact OAuth callback with a result', () {
     expect(
@@ -114,9 +262,7 @@ void main() {
     await tap(t, 'Send code');
     expect(auth.registrations, 0);
     await t.enterText(fields.at(2), 'password1');
-    await tap(t, 'Send code');
-    expect(auth.registrations, 0);
-    await tap(t, 'I am 18 or older');
+    expect(find.text('I am 18 or older'), findsNothing);
     await tap(t, 'Send code');
     expect(auth.registrations, 1);
     await t.enterText(fields.last, '000000');
@@ -124,14 +270,35 @@ void main() {
     expect(find.textContaining('Invalid or expired'), findsOneWidget);
     await t.enterText(fields.last, '123456');
     await tap(t, 'Verify email');
+    expect(find.text('I am 18 or older'), findsOneWidget);
+    await t.enterText(find.byType(TextFormField), 'lina_fit');
     await tap(t, 'I am 18 or older');
     expect(t.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     await tap(t, 'I accept the privacy notice');
     await tap(t, 'Continue');
+    expect(find.text('@lina_fit'), findsOneWidget);
     expect(find.text(auth.member.email), findsOneWidget);
     await tap(t, 'Sign out');
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text(auth.member.email), findsNothing);
+  });
+
+  testWidgets('existing member adds a username without repeating consent', (
+    t,
+  ) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Add username');
+    expect(find.text('I am 18 or older'), findsNothing);
+    await t.enterText(find.byType(TextFormField), 'bad name');
+    await tap(t, 'Save username');
+    expect(find.textContaining('Use 3'), findsWidgets);
+    await t.enterText(find.byType(TextFormField), 'taken');
+    await tap(t, 'Save username');
+    expect(find.textContaining('already taken'), findsOneWidget);
+    await t.enterText(find.byType(TextFormField), 'gym_99');
+    await tap(t, 'Save username');
+    expect(find.text('@gym_99'), findsOneWidget);
   });
 
   testWidgets('restart without consent stays gated', (t) async {
@@ -147,7 +314,10 @@ void main() {
       auth.delayed = Completer();
       await t.pumpWidget(
         ProviderScope(
-          overrides: [authProvider.overrideWithValue(auth)],
+          overrides: [
+            authProvider.overrideWithValue(auth),
+            membershipProvider.overrideWithValue(membership),
+          ],
           child: const MyApp(),
         ),
       );
@@ -155,7 +325,7 @@ void main() {
       await t.pump();
       auth.events.add((id: '2', email: 'second@gymtara.example'));
       await t.pumpAndSettle();
-      auth.delayed!.complete((name: 'Old', accepted: false));
+      auth.delayed!.complete((name: 'Old', username: null, accepted: false));
       await t.pumpAndSettle();
       expect(find.text('second@gymtara.example'), findsOneWidget);
       expect(find.textContaining('Old'), findsNothing);

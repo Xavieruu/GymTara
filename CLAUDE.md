@@ -75,6 +75,12 @@ flutter analyze && flutter test        # must pass before finishing a task
 - **Edge Functions are thin:** validate input, call an RPC or provider, return a typed response. Atomic rules go in Postgres functions.
 - Prefer small, complete changes over large rewrites. Keep files focused.
 
+## Mobile and web UI/UX
+
+- Use `ui-ux-pro-max` and `frontend-design` when designing or revising GymTara screens. Consult the Flutter guidance for the member app and React guidance for the staff dashboard.
+- Keep branding, terminology and status meanings consistent. Prioritize one-handed actions and clear tap feedback on Android, and keyboard navigation and scannable information on the web.
+- Check contrast, focus, touch targets, text scaling and relevant loading, empty, error and success states. Review the rendered screens at phone and desktop sizes as appropriate.
+
 ## Workflow
 
 1. Open `tasks.md`; work on **one task at a time** from the current phase.
@@ -91,7 +97,7 @@ Ask instead of guessing, especially about: security and privacy behavior, paymen
 ## Assumptions currently in force
 
 - Android is the primary test device (iPhone later).
-- One primary demo gym plus a second fictional local gym for access tests. No self-service onboarding.
+- One gym only, Silog Strength Club. No gym selector, join codes or self-service gym creation. Keep the gym UUID for existing NFC payloads.
 - Members are 18+ (age confirmation at signup).
 - No custom domain: the member opens the app and presses "Tap to check in" (a tap does not launch the app).
 - Check-in is **online-only**; there is no offline queue in the MVP.

@@ -1,4 +1,4 @@
--- Uses the local demo gyms. Test-only attendance rolls back.
+-- Uses the local demo gym. Test-only attendance rolls back.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(34);
@@ -27,7 +27,7 @@ select throws_ok($$insert into public.audit_log (gym_id,actor_id,action,target_m
   '23514',null,'audit actor must work at the gym');
 select throws_ok($$insert into public.audit_log (gym_id,actor_id,action,target_member_id)
   values ('ae608191-14f5-48c6-ba3e-0caf44a80a0f','a1000000-0000-4000-8000-000000000002',
-  'view_member_detail','a2000000-0000-4000-8000-000000000002')$$,
+  'view_member_detail','a1000000-0000-4000-8000-000000000004')$$,
   '23503',null,'audit target must belong to the gym');
 
 select is((select count(*) from public.check_ins c join public.audit_log a using(id)
@@ -42,13 +42,13 @@ select is((select action from public.audit_log where id='e1000000-0000-4000-8000
 -- Two sides of midnight in Manila, within a single UTC date.
 set local role service_role;
 insert into public.nfc_tags (id,gym_id,label,token_hash) values
-  ('f0000000-0000-4000-8000-000000000099','b2000000-0000-4000-8000-000000000002',
+  ('f0000000-0000-4000-8000-000000000099','ae608191-14f5-48c6-ba3e-0caf44a80a0f',
    'Temporary',encode(sha256(gen_random_uuid()::text::bytea),'hex'));
 insert into public.audit_log (gym_id,actor_id,action,target_member_id) values
-  ('b2000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000003',
+  ('ae608191-14f5-48c6-ba3e-0caf44a80a0f','a1000000-0000-4000-8000-000000000001',
    'view_member_detail','a2000000-0000-4000-8000-000000000002');
 insert into public.check_ins (member_id,gym_id,tag_id,checked_in_at,source,counts_as_visit)
-select 'a2000000-0000-4000-8000-000000000002','b2000000-0000-4000-8000-000000000002',
+select 'a2000000-0000-4000-8000-000000000002','ae608191-14f5-48c6-ba3e-0caf44a80a0f',
   'f0000000-0000-4000-8000-000000000099', at_time, method, billable
 from (values
   ('2031-01-01 15:58+00'::timestamptz,'nfc',true),
@@ -59,19 +59,19 @@ reset role;
 select is((select count(*) from public.check_ins where tag_id='f0000000-0000-4000-8000-000000000099'
   and counts_as_visit),2::bigint,'one billable tap on each Manila day');
 select throws_ok($$insert into public.check_ins (member_id,gym_id,checked_in_at,source,counts_as_visit)
-  values ('a2000000-0000-4000-8000-000000000002','b2000000-0000-4000-8000-000000000002',
+  values ('a2000000-0000-4000-8000-000000000002','ae608191-14f5-48c6-ba3e-0caf44a80a0f',
   '2031-01-02 01:00+00','manual',true)$$,'23505',null,'second billable tap blocked across UTC midnight');
 select throws_ok($$insert into public.check_ins (member_id,gym_id,tag_id,source,counts_as_visit)
   values ('a2000000-0000-4000-8000-000000000001','ae608191-14f5-48c6-ba3e-0caf44a80a0f',
-  'f0000000-0000-4000-8000-000000000099','nfc',false)$$,'23503',null,'cross-gym tag blocked');
+  'f0000000-0000-4000-8000-000000000098','nfc',false)$$,'23503',null,'unknown tag blocked');
 select throws_ok($$insert into public.check_ins (member_id,gym_id,source,counts_as_visit)
-  values ('a2000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000002',
-  'manual',false)$$,'23503',null,'cross-gym membership blocked');
+  values ('a1000000-0000-4000-8000-000000000004','ae608191-14f5-48c6-ba3e-0caf44a80a0f',
+  'manual',false)$$,'23503',null,'nonmember check-in blocked');
 select throws_ok($$insert into public.check_ins (member_id,gym_id,source,counts_as_visit)
-  values ('a2000000-0000-4000-8000-000000000002','b2000000-0000-4000-8000-000000000002',
+  values ('a2000000-0000-4000-8000-000000000002','ae608191-14f5-48c6-ba3e-0caf44a80a0f',
   'qr',false)$$,'23514',null,'QR requires a tag');
 select throws_ok($$insert into public.check_ins (member_id,gym_id,tag_id,source,counts_as_visit)
-  values ('a2000000-0000-4000-8000-000000000002','b2000000-0000-4000-8000-000000000002',
+  values ('a2000000-0000-4000-8000-000000000002','ae608191-14f5-48c6-ba3e-0caf44a80a0f',
   'f0000000-0000-4000-8000-000000000099','manual',false)$$,'23514',null,'manual entry cannot use a tag');
 
 set local role authenticated;
@@ -90,9 +90,9 @@ select is((select array_agg(distinct gym_id) from public.nfc_tags),
   array['ae608191-14f5-48c6-ba3e-0caf44a80a0f'::uuid],'staff sees only own gym tags');
 select is((select count(*) from public.audit_log),0::bigint,'staff cannot access audit history');
 select throws_ok($$select token_hash from public.nfc_tags$$,'42501',null,'hash hidden from staff');
-set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
 select is((select array_agg(distinct gym_id) from public.audit_log),
-  array['b2000000-0000-4000-8000-000000000002'::uuid],'owner sees only own gym audits');
+  array['ae608191-14f5-48c6-ba3e-0caf44a80a0f'::uuid],'owner sees only own gym audits');
 select throws_ok($$select token_hash from public.nfc_tags$$,'42501',null,'hash hidden from owner');
 select throws_ok($$update public.nfc_tags set is_active=true$$,'42501',null,'owner cannot bypass tag function');
 select throws_ok($$delete from public.audit_log$$,'42501',null,'owner cannot erase audits');

@@ -1,8 +1,11 @@
 -- Run after local seed. Changes roll back, including simulated role actions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
-select is((select count(*) from public.gyms where join_code in ('SILOG01','ALON02')), 2::bigint, 'two demo gyms');
+select plan(19);
+select is((select count(*) from public.gyms), 1::bigint, 'single gym');
+select hasnt_column('public','gyms','join_code','no enrollment code required');
+select throws_ok($$insert into public.gyms (name) values ('Second location')$$,
+  '23505',null,'a second gym cannot be created');
 select is((select count(*) from public.profiles where id::text like 'a1000000-0000-4000-8000-00000000000_'), 4::bigint, 'four demo profiles');
 select is((select count(*) from pg_class where relnamespace = 'public'::regnamespace
   and relname in ('gyms','gym_staff','profiles') and relrowsecurity), 3::bigint, 'all tables have RLS');
@@ -19,13 +22,13 @@ select throws_ok($$update public.profiles set phone_verified=false$$,'42501',nul
 select throws_ok($$update public.profiles set phone='new'$$,'42501',null,'verified phone protected');
 select lives_ok($$update public.profiles set full_name='Edited'$$,'name editable');
 set local request.jwt.claim.sub = 'a1000000-0000-4000-8000-000000000002';
-select is((select join_code from public.gyms), 'SILOG01', 'staff sees only assigned gym');
+select is((select id from public.gyms), 'ae608191-14f5-48c6-ba3e-0caf44a80a0f'::uuid, 'staff sees only assigned gym');
 select is((select count(*) from public.gym_staff), 1::bigint, 'staff sees only own role');
 with changed as (update public.gyms set name='Bad' returning id)
 select is(count(*), 0::bigint, 'staff cannot edit gyms') from changed;
 set local request.jwt.claim.sub = 'a1000000-0000-4000-8000-000000000001';
-with changed as (update public.gyms set name='Edited' returning join_code)
-select is(array_agg(join_code), array['SILOG01'], 'owner edits only assigned gym') from changed;
+with changed as (update public.gyms set name='Edited' returning id)
+select is(array_agg(id), array['ae608191-14f5-48c6-ba3e-0caf44a80a0f'::uuid], 'owner edits only assigned gym') from changed;
 select is((select count(*) from public.profiles), 1::bigint, 'owner cannot browse member details');
 reset role;
 select * from finish();

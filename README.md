@@ -1,10 +1,10 @@
 # GymTara
 
-A personal gym management project using fictional local gyms. Flutter members
+A personal gym management project for one fictional gym, Silog Strength Club. Flutter members
 and React staff share a Supabase backend. Workout data stays on the phone.
 
-- [Android member app](mobile/README.md) — email registration, OTP verification, consent and login
-- [Staff dashboard](web/README.md) — owner and staff sign-in, assigned gym access and recent attendance
+- [Android member app](mobile/README.md) — email registration, OTP verification, consent, membership status, plan selection and payment history
+- [Staff dashboard](web/README.md) — owner and staff sign-in, attendance, plans, member search and [cash payments](web/README.md#cash-payments)
 - [Database and demo accounts](docs/schema.md#local-demo-data) — local migrations, seed and RLS tests
 - [NFC test app](docs/nfc-spike.md) — separate Android experiment with local receipts
 

@@ -36,12 +36,13 @@ Members are linked to gyms **only through `memberships`**. Staff are linked to g
 ## Tables
 
 ### `gyms`
+A unique index on a constant permits only one gym row. Its ID remains in NFC payloads and foreign keys. Enrollment requires no gym code.
+
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | uuid PK | |
 | `name` | text, not null | |
 | `address` | text | |
-| `join_code` | text, unique, not null | Short code/QR payload members use to join |
 | `created_at` | timestamptz | default `now()` |
 
 ### `gym_staff`
@@ -61,6 +62,7 @@ One row per user (member or staff). **No role and no gym column.**
 |--------|------|-------|
 | `id` | uuid PK, FK to `auth.users` | |
 | `full_name` | text | |
+| `username` | text | Unique ignoring case. Existing profiles may have no username. |
 | `phone` | text | |
 | `phone_verified` | boolean | default false |
 | `age_confirmed_at` | timestamptz | Member confirmed 18+ |
@@ -94,6 +96,7 @@ A member's relationship with a gym.
 | `status` | text | check in (`pending`, `active`, `revoked`) |
 | `valid_until` | timestamptz | End of day Asia/Manila; used for monthly plans |
 | `visits_remaining` | integer | Only for per-visit passes |
+| `cash_revision` | bigint | Increments with each successful cash payment |
 
 - **"Expired" is not a stored status.** A membership is expired when `valid_until < now()`.
 - MVP: unique on (`member_id`, `gym_id`) (one account, one gym).
@@ -109,7 +112,7 @@ A member's relationship with a gym.
 | `id` | uuid PK | |
 | `membership_id` | uuid FK to `memberships` | |
 | `provider` | text | check in (`paymongo`, `cash`) |
-| `provider_ref` | text | Provider payment/event id |
+| `provider_ref` | text | Provider payment/event ID or cash confirmation reference |
 | `amount_centavos` | integer | |
 | `status` | text | e.g. `pending`, `paid`, `failed`, `cancelled` |
 | `paid_at` | timestamptz | |
@@ -120,8 +123,8 @@ Unique on (`provider`, `provider_ref`) to make webhook handling **idempotent**. 
 Clients can select `id`, `membership_id`, `provider`, `amount_centavos`, `status`
 and `paid_at` for visible rows. Select these fields explicitly. The reference
 and recorder are server-only. Cash requires a recorder and PayMongo requires
-a reference. Only paid rows have a payment timestamp. The Phase 2 functions
-will verify staff authorization or webhook signatures before writing.
+a reference. Only paid rows have a payment timestamp. Cash payments use the current plan price. Staff must open an audited detail
+view to read another member's payment history. The PayMongo webhook is planned.
 
 ### `nfc_tags`
 | Column | Type | Notes |
@@ -185,18 +188,22 @@ Only the gym owner can read its audit log through the client.
 
 ## Server functions (RPCs)
 
-Only `accept_onboarding` is implemented for member accounts in this phase.
-The gym and payment operations below are planned. The mobile router reads
-the profile after acceptance. New server operations must independently
-enforce eligibility. An email code never sets `phone_verified`.
+Onboarding, enrollment, plan selection and the member home query are implemented.
+Staff detail and cash activation are implemented. Check-in and PayMongo activation are planned. An email code never sets `phone_verified`.
 
 | Function | Who may call | What it does |
 |----------|--------------|--------------|
 | `accept_onboarding(confirmed_18, accepted, notice_version)` | Authenticated user with confirmed email | Requires two true declarations and v1. Updates only the caller's profile with server timestamps. Repeated acceptance of the same version preserves both timestamps. |
-| `join_gym(join_code)` | Authenticated member | Creates a `pending` membership for the gym matching the code |
+| `save_member_profile(requested_username, confirmed_18, accepted, notice_version)` | Verified user | Saves a username and onboarding choices in one transaction. Members with current consent can pass only the username to edit it. |
+| `start_membership()` | Verified, onboarded member | Creates one pending membership at the single gym. Repeating the call preserves a pending choice. Active and revoked memberships cannot be restarted. |
+| `select_membership_plan(requested_plan, expected_price, expected_visits)` | Verified, onboarded member | Locks the pending membership and checks the current offer against the displayed centavos and visit count (null for monthly). Changes only the plan ID. A pending payment blocks changes. |
+| `member_home()` | Authenticated member | Returns null before enrollment. Otherwise returns the caller’s status, gym, available plan name, balance, Manila expiry and calendar days left, pending payment flag and last three check-ins under RLS. |
+| `member_dashboard()` | Authenticated member | Adds the member code and own payment history to the home snapshot. Codes and short receipts are display references only. |
+| `staff_members()` | Staff or owner | Lists membership IDs, usernames, names, computed status and last visit for the assigned gym. |
+| `record_cash(target, confirmation)` | Staff or owner through `staff-activate-membership` | Locks the membership and checks the caller, plan, current price and projected balance. Records payment, grant and audit atomically. Retrying a successful confirmation returns its original receipt. |
 | `perform_check_in(gym_id, tag_id, token, source)` | Edge Function (service role) | One transaction: verifies tag token hash, tag active and belongs to gym; membership `active` for this gym and not expired; 60-second debounce; for per-visit passes, decrements only on the first billable visit of the Manila day; inserts `check_ins`; returns the result and reason |
-| `activate_membership(membership_id, ...)` | Edge Function (webhook / staff cash) | Sets `status = active` and extends `valid_until = max(now, valid_until) + 1 calendar month` (end of day Asia/Manila) |
-| `get_member_detail(member_id)` | Edge Function for staff | Returns sensitive fields and writes an `audit_log` row |
+| `activate_membership(membership_id, ...)` | Planned webhook | Sets `status = active` and extends `valid_until = max(now, valid_until) + 1 calendar month` (end of day Asia/Manila) |
+| `get_member_detail(target)` | Staff or owner through `get-member-detail` | Takes a membership UUID, logs access and returns email, plan, history and a cash preview when eligible |
 
 **Visit day rule:** a visit's day is `(checked_in_at at time zone 'Asia/Manila')::date`. If a `counts_as_visit = true` row already exists for that member, gym, and day, new taps are logged with `counts_as_visit = false`.
 
@@ -210,8 +217,8 @@ enforce eligibility. An email code never sets `phone_verified`.
 | `gyms` | Read joined gym unless revoked | Read own gym; owner can update | Create gyms |
 | `gym_staff` | None | Read own row | **Any write** |
 | `membership_plans` | Read active plans of their gym unless revoked | Read; **owner** writes | |
-| `memberships` | Read own; create own `pending` row only via `join_gym` | Read gym's; status changes only via functions | Set `active`, `valid_until`, or `visits_remaining` directly |
-| `payments` | Read own summaries | Read gym's summaries | **Any write** |
+| `memberships` | Read own; create own `pending` row only via `start_membership` | Read gym's; status changes only via functions | Set `active`, `valid_until`, or `visits_remaining` directly |
+| `payments` | Read own summaries | Audited member detail only | **Any write** |
 | `nfc_tags` | None | Read; **owner** writes via function | Read `token_hash` |
 | `check_ins` | Read own | Read gym's; live via Realtime | **Any write** |
 | `audit_log` | None | Owner can read gym's | **Any write** |
@@ -241,30 +248,21 @@ attendance schema and generated web types remain separate.
 
 ## Local demo data
 
-`supabase/seed.sql` supplies fictional Philippine gyms and passwordless test
-identities for the local stack. Use the reserved email addresses below with
-local Supabase Auth and its local mail catcher when email login is implemented.
-There are no shared passwords, personal phone numbers or consent records.
+The local seed creates **Silog Strength Club** in Quezon City. Sign in with
+the local email inbox as Mika Reyes (owner, `mika@gymtara.example`) or Nico
+Santos (staff, `nico@gymtara.example`). Bea Cruz (`bea@gymtara.example`) has
+no staff access. Existing local demo history retains its original actors.
 
-| Gym | Location | Join code | Test accounts |
-|---|---|---|---|
-| Silog Strength Club | Quezon City | `SILOG01` | Mika Reyes (owner, `mika@gymtara.example`), Nico Santos (staff, `nico@gymtara.example`) |
-| Alon Fitness | Pasig City | `ALON02` | Bea Cruz (owner, `bea@gymtara.example`) |
-
-The rates below are fictional. The seed stores amounts in integer centavos.
-
-| Gym | Monthly unlimited | Visit pass |
-|---|---:|---:|
-| Silog Strength Club | ₱850 | ₱350 for 5 visits |
-| Alon Fitness | ₱1,200 | ₱800 for 10 visits |
+The fictional plans are ₱850 monthly, ₱350 for five visits and ₱800 for
+ten visits. The seed stores prices in integer centavos.
 
 | Member | Membership | Simulated payment |
 |---|---|---|
 | Lina Garcia (`lina@gymtara.example`) | Silog monthly, active for one calendar month from initial seeding | ₱850 cash recorded by Nico |
-| Enzo Lim (`enzo@gymtara.example`) | Alon pass, 8 of 10 visits left | ₱800 PayMongo paid |
+| Enzo Lim (`enzo@gymtara.example`) | Silog pass, 8 of 10 visits left | ₱800 PayMongo paid |
 | Sam Flores (`sam@gymtara.example`) | Silog 5-visit pass, pending | ₱350 PayMongo pending |
 
-The local seed creates two inactive dummy tags with discarded random tokens.
+The local seed creates one inactive dummy tag with a discarded random token.
 It includes one manual entry for Lina and two billable entries on separate
 Manila days for Enzo. Four audit entries cover the three manual check-ins
 and the simulated cash payment. Rerunning the seed preserves existing rows,
@@ -276,8 +274,7 @@ registering a tag in Phase 3.
 
 Jules Ramos (`jules@gymtara.example`) starts with no staff role or membership.
 Silog uses the gym UUID from the existing NFC sticker. Tag registration and
-membership checks remain separate. Alon provides a second gym for isolation
-tests. The local seed skips existing fixture IDs on reruns.
+membership checks remain separate. The local seed skips existing fixture IDs on reruns.
 
 The core migration creates a profile when an Auth user is added. Clients can
 edit their own name and unverified phone. Staff can read their assigned gym. Owners can edit it and manage its plans.

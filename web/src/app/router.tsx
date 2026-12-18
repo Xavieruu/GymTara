@@ -1,18 +1,14 @@
-import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { useLogout, useSession } from '../features/auth/hooks/useSession'
 import LoginPage from '../features/auth/pages/LoginPage'
 import AttendancePage from '../features/attendance/pages/AttendancePage'
-import type { StaffGym } from '../features/auth/access'
 
-function GuardedGym({ gyms }: { gyms: StaffGym[] }) {
-  const { gymId } = useParams()
-  const gym = gyms.find(item => item.id === gymId)
-  if (!gym) return <Navigate to={'/dashboard/' + gyms[0].id} replace />
-  return <AttendancePage gym={gym} gyms={gyms} />
-}
+const MembersPage = lazy(() => import('../features/members/pages/MembersPage'))
+const PlansPage = lazy(() => import('../features/plans/pages/PlansPage'))
 
 export default function Router() {
-  const { id, gyms } = useSession()
+  const { id, access } = useSession()
   const logout = useLogout()
   if (id === undefined) return <p className="message" role="status">Restoring session…</p>
   if (!id) return (
@@ -30,15 +26,30 @@ export default function Router() {
       </header>
       {logout.isError && <p role="alert" className="message">Sign-out failed. Check your connection and try again.</p>}
       {logout.isPending ? <p className="message" role="status">Signing out…</p>
-        : gyms.isPending ? <p className="message" role="status">Checking gym access…</p>
-        : gyms.isError ? <main className="message"><h1>Couldn’t check access</h1>
-            <button onClick={() => gyms.refetch()}>Retry</button></main>
-        : !gyms.data.length ? <main className="message"><h1>Staff access required</h1>
+        : access.isPending ? <p className="message" role="status">Checking gym access…</p>
+        : access.isError ? <main className="message"><h1>Couldn’t check access</h1>
+            <button onClick={() => access.refetch()}>Retry</button></main>
+        : !access.data ? <main className="message"><h1>Staff access required</h1>
             <p>This account has no staff assignment. Sign out to use a different account.</p></main>
-        : <Routes>
-            <Route path="/dashboard/:gymId" element={<GuardedGym gyms={gyms.data} />} />
-            <Route path="*" element={<Navigate to={'/dashboard/' + gyms.data[0].id} replace />} />
-          </Routes>}
+        : <main className="overview">
+            <div className="gym">
+              <h1>{access.data.name}</h1>
+              <span>{access.data.role === 'owner' ? 'Owner' : 'Staff'}</span>
+            </div>
+            <nav aria-label="Dashboard">
+              <NavLink to="/dashboard">Attendance</NavLink>
+              <NavLink to="/members">Members</NavLink>
+              <NavLink to="/plans">Plans</NavLink>
+            </nav>
+            <Suspense fallback={<p role="status">Loading…</p>}>
+              <Routes>
+                <Route path="/dashboard" element={<AttendancePage />} />
+                <Route path="/members" element={<MembersPage />} />
+                <Route path="/plans" element={<PlansPage owner={access.data.role === 'owner'} />} />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Routes>
+            </Suspense>
+          </main>}
     </>
   )
 }

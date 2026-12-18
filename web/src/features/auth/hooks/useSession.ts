@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { loadGyms, observeSession, sendCode, signOut, verifyCode } from '../api'
+import { loadStaffAccess, observeSession, sendCode, signOut, verifyCode } from '../api'
 
 export function useSession() {
   const [id, setId] = useState<string | null>()
@@ -15,14 +15,14 @@ export function useSession() {
       }
     })
   }, [cache])
-  const gyms = useQuery({
-    queryKey: ['assignments', id],
+  const access = useQuery({
+    queryKey: ['staff-access', id],
     enabled: Boolean(id),
-    queryFn: () => loadGyms(id!),
+    queryFn: () => loadStaffAccess(id!),
     retry: false,
     refetchInterval: 60_000,
   })
-  return { id, gyms }
+  return { id, access }
 }
 
 export function useLogin() {

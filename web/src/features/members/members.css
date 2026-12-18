@@ -1,0 +1,30 @@
+.member-search { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.4rem; }
+.member-search input { margin: 0; padding: .8rem 1rem; flex: 3 1 14rem; min-width: 0; }
+.member-search select { border: 1px solid #adb9d2; border-radius: .75rem; padding: .75rem; flex: 1 1 10rem; }
+.directory > ul li { display: grid; align-items: center; gap: 1rem; grid-template-columns: minmax(0,1fr) 7rem 13rem auto; }
+.directory li { border-top: 1px solid var(--line); padding: 1.05rem 0; overflow-wrap: anywhere; }
+.directory small { display: block; color: var(--quiet); letter-spacing: .07em; font-variant-numeric: tabular-nums; }
+.directory button { min-height: 44px; }
+.directory li p { font-size: .916rem; }
+.member-state { text-transform: capitalize; border-radius: 1rem; padding: .22rem .75rem; font-size: .86rem; justify-self: start; background: #eef1f8; color: #46516b; font-weight: 650; }
+.member-state.active, .cash-success { color: #086144; background: #ddf7eb; }
+.member-state.pending { color: #854606; background: #fff0ce; }
+.member-state.revoked { color: #a91e35; background: #fff0f1; }
+.member-dialog { width: min(94%,500px); max-height: 92dvh; margin: auto; color: inherit; padding: clamp(1.15rem,4vw,2rem); border-radius: 1.4rem; overscroll-behavior: contain; }
+.member-dialog::backdrop { background: #0b183b91; }
+.member-dialog h2 { overflow-wrap: anywhere; }
+.member-dialog .section-heading div { flex: 1; min-width: 0; }
+.member-dialog .section-heading p { font-size: .86rem; }
+.cash-ticket { background: linear-gradient(120deg,#142e92,#234bd7); color: white; padding: 1.25rem; border-radius: 1rem; overflow-wrap: anywhere; }
+.cash-ticket p { color: #eff4ff; }
+.cash-price, .member-dialog li { display: flex; gap: .75rem; justify-content: space-between; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
+.cash-price { border-top: 1px dashed #ffffff80; margin-top: 1rem; padding-top: .65rem; }
+.cash-price strong { font-size: 1.6rem; letter-spacing: -.035em; }
+.cash-reason, .cash-confirm, .cash-success { margin: 1rem 0; }
+.cash-success { padding: .85rem; border-radius: .8rem; font-weight: 650; }
+.member-dialog h3 { font-size: 1.1rem; font-weight: 750; margin: 1.6rem 0 .6rem; }
+@media(max-width: 740px) {
+  .directory > ul li { grid-template-columns: minmax(0,1fr) auto; gap: .3rem .6rem; }
+  .member-state { justify-self: end; }
+  .directory li button { text-align: right; }
+}

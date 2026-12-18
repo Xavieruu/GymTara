@@ -17,7 +17,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
   final form = GlobalKey<FormState>();
   final email = TextEditingController();
   final password = TextEditingController();
-  bool busy = false, adult = false, hidden = true;
+  bool busy = false, hidden = true;
   String? error;
   @override
   void dispose() {
@@ -29,10 +29,6 @@ class _LoginState extends ConsumerState<LoginScreen> {
   Future<void> submit({bool google = false}) async {
     if (busy) return;
     if (!google && !form.currentState!.validate()) return;
-    if (widget.register && !adult) {
-      setState(() => error = 'Confirm you are at least 18 to register.');
-      return;
-    }
     FocusScope.of(context).unfocus();
     setState(() {
       busy = true;
@@ -74,7 +70,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
       child: MemberPage(
         title: signup ? 'Create your account' : 'Welcome back',
         subtitle: signup
-            ? 'Use your email to set up a GymTara member account.'
+            ? 'GymTara is for adults 18 and older. Verify your email to continue.'
             : 'Sign in to your GymTara member account.',
         children: [
           TextFormField(
@@ -138,13 +134,6 @@ class _LoginState extends ConsumerState<LoginScreen> {
               ),
               validator: (v) =>
                   v != password.text ? 'Passwords must match.' : null,
-            ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: adult,
-              onChanged: busy ? null : (v) => setState(() => adult = v!),
-              title: const Text('I am 18 or older'),
             ),
           ],
           const SizedBox(height: 20),

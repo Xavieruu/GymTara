@@ -34,7 +34,7 @@ p { color: var(--quiet); line-height: 1.6; overflow-wrap: anywhere; }
 form { width: 100%; max-width: 400px; }
 form h1 + p { margin-top: 1rem; font-size: 1.07rem; }
 form label { display: block; margin: 2.1rem 0 0; font-size: .94rem; font-weight: 650; }
-input, select {
+input {
   background: white; border: 1px solid #adb9d2; padding: .95rem 1rem; border-radius: .75rem;
   display: block; margin-top: .6rem; width: 100%; font-size: 1rem; font-weight: 400;
 }
@@ -49,11 +49,13 @@ input[name=code] { letter-spacing: .38em; font-variant-numeric: tabular-nums; }
 .local { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; display: flex; justify-content: space-between; gap: 1rem; color: var(--quiet); font-size: .91rem; }
 header { display: flex; align-items: center; justify-content: space-between; background: white; padding: 1rem 6%; border-bottom: 1px solid var(--line); }
 .overview, .message { width: min(90%, 960px); margin: clamp(2rem,6vw,5rem) auto; }
-.overview select { width: auto; margin-bottom: 1.5rem; }
 .message p, .message button { margin-top: 1rem; }
 .gym, .section-heading { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
 .gym span { border-radius: 2rem; background: #dee7ff; color: #183cb9; padding: .4rem .95rem; font-weight: 650; }
-.attendance { margin-top: 2rem; padding: clamp(1rem,3vw,2.3rem); border-radius: 1rem; background: white; border: 1px solid var(--line); }
+nav { display: flex; gap: 1.8rem; margin: 1.7rem 0; border-bottom: 1px solid var(--line); }
+nav a { color: var(--quiet); padding: .65rem .15rem; border-bottom: 3px solid transparent; }
+nav a.active { color: var(--blue); border-color: currentColor; }
+.panel { padding: clamp(1rem,3vw,2.3rem); border-radius: 1rem; background: white; border: 1px solid var(--line); }
 .section-heading { justify-content: space-between; margin-bottom: 1.4rem; }
 .section-heading p { margin-top: .45rem; font-size: .92rem; }
 table { width: 100%; text-align: left; }
