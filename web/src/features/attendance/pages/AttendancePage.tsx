@@ -1,34 +1,135 @@
+import { useState } from 'react'
 import { useAttendance } from '../hooks/useAttendance'
+import { periods, range, today, type Period } from '../report'
+import { memberName, memberCode, type Member } from '../../members/member'
+import MemberDialog from '../../members/pages/MemberDialog'
+import { Visits } from '../../members/pages/Visits'
+import '../attendance.css'
 
-const manila = new Intl.DateTimeFormat('en-PH', {
-  timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric',
-  hour: 'numeric', minute: '2-digit',
-})
+export default function AttendancePage({ owner }: { owner: boolean }) {
+  const [period, setPeriod] = useState<Period>('week')
+  const [anchor, setAnchor] = useState('')
+  const [page, setPage] = useState(0)
+  const [selected, select] = useState<Member | null>(null)
+  const now = today()
+  const interval = range(period, anchor || now)
+  const attendance = useAttendance(period, interval.start, page)
+  const report = attendance.data
+  const values = interval.labels.map((_, i) => report?.buckets[i + (period === 'day' ? 0 : 1)] ?? 0)
+  const peak = Math.max(1, ...values)
+  function go(date: string) {
+    setAnchor(date && range(period, date).next <= now ? date : '')
+    setPage(0)
+  }
 
-export default function AttendancePage() {
-  const attendance = useAttendance()
   return (
-    <section className="panel">
+    <section className="attendance">
       <div className="section-heading">
-        <div><h2>Recent check-ins</h2><p>Latest 10 entries in Manila time</p></div>
-        <button disabled={attendance.isFetching} onClick={() => attendance.refetch()}>
-          {attendance.isFetching ? 'Loading…' : 'Refresh'}
-        </button>
+        <div>
+          <h2>Walk-ins</h2>
+          <p>All recorded check-ins · Manila time</p>
+        </div>
+        <div className="switcher" role="group" aria-label="Report period">
+          {Object.entries(periods).map(([key, label]) => (
+            <button
+              key={key}
+              aria-pressed={key === period}
+              onClick={() => {
+                setPeriod(key as Period)
+                setPage(0)
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
-      {attendance.isError ? <p role="alert">Couldn’t load attendance. Try refreshing.</p>
-        : attendance.data?.length === 0 ? <p>No check-ins yet.</p>
-        : attendance.data && (
-          <table>
-            <thead><tr><th>Check-in time</th><th>Method</th><th>Billable visit</th></tr></thead>
-            <tbody>{attendance.data.map(row => (
-              <tr key={row.id}>
-                <td>{manila.format(new Date(row.checked_in_at))}</td>
-                <td>{row.source === 'manual' ? 'Manual' : row.source.toUpperCase()}</td>
-                <td>{row.counts_as_visit ? 'Yes' : 'No'}</td>
-              </tr>
-            ))}</tbody>
-          </table>
+      <div className="panel report">
+        <div className="range">
+          <button aria-label="Previous period" onClick={() => go(interval.previous)}>
+            ‹
+          </button>
+          <strong>{interval.title}</strong>
+          <button aria-label="Next period" disabled={interval.next > now} onClick={() => go(interval.next)}>
+            ›
+          </button>
+          <button onClick={() => go('')}>Today</button>
+          <button className="reload" disabled={attendance.isFetching} onClick={() => attendance.refetch()}>
+            Refresh
+          </button>
+        </div>
+        {attendance.isError ? (
+          <p role="alert">
+            Couldn’t load attendance. <button onClick={() => attendance.refetch()}>Retry</button>
+          </p>
+        ) : !report ? (
+          <p role="status">Loading attendance…</p>
+        ) : (
+          <>
+            <dl className="totals">
+              <div>
+                <dt>Check-ins</dt>
+                <dd>{report.total}</dd>
+              </div>
+              <div>
+                <dt>Unique visitors</dt>
+                <dd>{report.people}</dd>
+              </div>
+              <div>
+                <dt>Billable visits</dt>
+                <dd>{report.billable}</dd>
+              </div>
+            </dl>
+            {!report.total ? (
+              <p className="empty-plot">No walk-ins during this period.</p>
+            ) : (
+              <div className={'plot ' + period} aria-label="Check-ins by interval" role="group">
+                {interval.labels.map((label, i) => (
+                  <div
+                    key={label}
+                    tabIndex={0}
+                    role="img"
+                    aria-label={label + ' · ' + values[i] + ' check-ins'}
+                  >
+                    <span>
+                      {label} · {values[i]}
+                    </span>
+                    <div style={{ height: (values[i] / peak) * 100 + '%' }}>
+                      <b>{values[i] || ''}</b>
+                    </div>
+                    <small>{label}</small>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
+      </div>
+      {report && report.total > 0 && !attendance.isError && (
+        <div className="panel ledger">
+          <div className="section-heading">
+            <h2>Check-ins</h2>
+            <p>Newest first · Manila time</p>
+          </div>
+          <Visits
+            entries={report.entries}
+            total={report.total}
+            page={page}
+            setPage={setPage}
+            identity={(row) => (
+              <button className="person" onClick={() => select({ ...row, last_visit: row.checked_in_at })}>
+                {memberName(row)}
+                <small>
+                  {row.username && row.full_name && row.full_name + ' · '}#{memberCode(row.membership_id)}
+                </small>
+              </button>
+            )}
+          />
+        </div>
+      )}
+      {selected && (
+        <MemberDialog member={selected} owner={owner} initial="Check-ins" close={() => select(null)} />
+      )}
     </section>
   )
 }

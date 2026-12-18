@@ -239,6 +239,7 @@ export type Database = {
             };
             "memberships": {
                 Row: {
+                    "archived_from": string | null;
                     "cash_revision": number;
                     "gym_id": string;
                     "id": string;
@@ -250,6 +251,7 @@ export type Database = {
                 };
                 ComputedFields: never;
                 Insert: {
+                    "archived_from"?: string | null;
                     "cash_revision"?: number;
                     "gym_id": string;
                     "id"?: string;
@@ -260,6 +262,7 @@ export type Database = {
                     "visits_remaining"?: number | null;
                 };
                 Update: {
+                    "archived_from"?: string | null;
                     "cash_revision"?: number;
                     "gym_id"?: string;
                     "id"?: string;
@@ -350,6 +353,10 @@ export type Database = {
             "payments": {
                 Row: {
                     "amount_centavos": number;
+                    "checkout_plan_id": string | null;
+                    "checkout_started_at": string | null;
+                    "checkout_url": string | null;
+                    "checkout_visits": number | null;
                     "id": string;
                     "membership_id": string;
                     "paid_at": string | null;
@@ -361,6 +368,10 @@ export type Database = {
                 ComputedFields: never;
                 Insert: {
                     "amount_centavos": number;
+                    "checkout_plan_id"?: string | null;
+                    "checkout_started_at"?: string | null;
+                    "checkout_url"?: string | null;
+                    "checkout_visits"?: number | null;
                     "id"?: string;
                     "membership_id": string;
                     "paid_at"?: string | null;
@@ -371,6 +382,10 @@ export type Database = {
                 };
                 Update: {
                     "amount_centavos"?: number;
+                    "checkout_plan_id"?: string | null;
+                    "checkout_started_at"?: string | null;
+                    "checkout_url"?: string | null;
+                    "checkout_visits"?: number | null;
                     "id"?: string;
                     "membership_id"?: string;
                     "paid_at"?: string | null;
@@ -380,6 +395,17 @@ export type Database = {
                     "status"?: string;
                 };
                 Relationships: [
+                    {
+                        foreignKeyName: "payments_checkout_plan_id_fkey";
+                        columns: [
+                            "checkout_plan_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "membership_plans";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
                     {
                         foreignKeyName: "payments_membership_id_fkey";
                         columns: [
@@ -444,8 +470,44 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            "attendance_report": {
+                Args: {
+                    "anchor": string;
+                    "page_number"?: number;
+                    "period": string;
+                };
+                Returns: Json;
+            };
+            "deactivate_nfc_tag": {
+                Args: {
+                    "target": string;
+                };
+                Returns: undefined;
+            };
             "get_member_detail": {
                 Args: {
+                    "target": string;
+                };
+                Returns: Json;
+            };
+            "manage_member": {
+                Args: {
+                    "action_name": string;
+                    "display_name"?: string;
+                    "handle"?: string;
+                    "target"?: string;
+                };
+                Returns: string;
+            };
+            "manual_check_in": {
+                Args: {
+                    "target": string;
+                };
+                Returns: Json;
+            };
+            "member_attendance": {
+                Args: {
+                    "page_number"?: number;
                     "target": string;
                 };
                 Returns: Json;
@@ -458,12 +520,45 @@ export type Database = {
                 Args: Record<PropertyKey, never>;
                 Returns: Json;
             };
+            "perform_check_in": {
+                Args: {
+                    "club": string;
+                    "digest": string;
+                    "method": string;
+                    "person": string;
+                    "tag": string;
+                };
+                Returns: Json;
+            };
+            "recent_attendance": {
+                Args: Record<PropertyKey, never>;
+                Returns: {
+                    "checked_in_at": string;
+                    "counts_as_visit": boolean;
+                    "display_name": string;
+                    "id": string;
+                    "source": string;
+                }[];
+            };
             "record_cash": {
                 Args: {
                     "confirmation": string;
                     "target": string;
                 };
                 Returns: string;
+            };
+            "register_nfc_tag": {
+                Args: {
+                    "tag_label": string;
+                };
+                Returns: string;
+            };
+            "reserve_checkout": {
+                Args: {
+                    "buyer": string;
+                    "requested_plan": string;
+                };
+                Returns: Json;
             };
             "save_member_profile": {
                 Args: {
@@ -479,6 +574,14 @@ export type Database = {
                     "expected_price": number;
                     "expected_visits": number;
                     "requested_plan": string;
+                };
+                Returns: undefined;
+            };
+            "set_checkout_result": {
+                Args: {
+                    "hosted_url": string;
+                    "payment": string;
+                    "session_ref": string;
                 };
                 Returns: undefined;
             };

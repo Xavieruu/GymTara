@@ -1,17 +1,45 @@
+import 'dart:ui' show SemanticsAction;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymtara/app/app.dart';
+import 'package:gymtara/features/workouts/presentation/workout_screen.dart';
 import 'package:gymtara/core/config/env.dart';
 import 'package:gymtara/features/auth/data/auth_repository.dart';
 import 'package:gymtara/features/auth/providers/auth_providers.dart';
 import 'package:gymtara/features/home/data/membership_repository.dart';
 import 'package:gymtara/features/home/providers/membership_providers.dart';
 
+import 'package:gymtara/features/checkin/data/check_in_repository.dart';
+import 'package:gymtara/features/checkin/providers/check_in_provider.dart';
+
+class FakeCheckIn implements CheckInRepository {
+  String status = 'checked_in';
+  int scans = 0;
+  @override
+  Future<TapResult> scan(String memberId, void Function() checking) async {
+    scans++;
+    checking();
+    return (status: status, visits: 4);
+  }
+
+  @override
+  void cancel() {}
+}
+
 class TestMembership implements MembershipRepository {
   Map<String, dynamic>? snapshot;
+  List<Attendance> history = [];
+  @override
+  Future<List<Attendance>> visits(
+    String memberId,
+    DateTime start,
+    DateTime end,
+  ) async => history
+      .where((v) => !v.manilaTime.isBefore(start) && v.manilaTime.isBefore(end))
+      .toList();
   int starts = 0;
   bool stale = false;
   @override
@@ -85,9 +113,11 @@ class TestAuth implements AuthRepository {
 
 void main() {
   late TestAuth auth;
+  late FakeCheckIn checkIn;
   late TestMembership membership;
   setUp(() {
     auth = TestAuth();
+    checkIn = FakeCheckIn();
     membership = TestMembership();
   });
   Future<void> launch(WidgetTester t, Member? user) async {
@@ -95,6 +125,8 @@ void main() {
       ProviderScope(
         overrides: [
           authProvider.overrideWithValue(auth),
+          checkInProvider.overrideWithValue(checkIn),
+          workoutClock.overrideWithValue(t.binding.clock.now),
           membershipProvider.overrideWithValue(membership),
         ],
         child: const MyApp(),
@@ -110,6 +142,122 @@ void main() {
     await t.tap(f);
     await t.pumpAndSettle();
   }
+
+  testWidgets('tap opens a single session and refreshes home after a debit', (
+    t,
+  ) async {
+    auth.accepted = true;
+    membership.snapshot = {'status': 'active', 'visits': 5};
+    await launch(t, auth.member);
+    await tap(t, 'Tap to check in');
+    expect(find.text('Checked in'), findsOneWidget);
+    expect(checkIn.scans, 1);
+    membership.snapshot = {'status': 'active', 'visits': 4};
+    await tap(t, 'Done');
+    expect(find.text('4 visits left'), findsOneWidget);
+  });
+
+  testWidgets('invalid sticker can be retried and a duplicate is clear', (
+    t,
+  ) async {
+    auth.accepted = true;
+    membership.snapshot = {'status': 'active', 'visits': 0};
+    checkIn.status = 'invalid_tag';
+    await launch(t, auth.member);
+    await tap(t, 'Tap to check in');
+    expect(find.text('Invalid tag'), findsOneWidget);
+    checkIn.status = 'duplicate';
+    await tap(t, 'Try again');
+    expect(find.text('Already checked in'), findsOneWidget);
+    expect(checkIn.scans, 2);
+  });
+
+  testWidgets('tabs preserve the workout and center action checks in', (
+    t,
+  ) async {
+    auth.accepted = true;
+    membership.snapshot = {'status': 'active', 'visits': 5};
+    await launch(t, auth.member);
+    expect(find.text('This week'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^[A-Z]{3}, [A-Z]{3} [0-9]')),
+      findsNothing,
+    );
+    await tap(t, 'Workouts');
+    await tap(t, 'Start workout');
+    await tap(t, 'Complete set');
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('01:28'), findsOneWidget);
+    await tap(t, 'Progress');
+    expect(find.text('Attendance'), findsOneWidget);
+    await tap(t, 'Check in');
+    expect(find.text('Checked in'), findsOneWidget);
+    await tap(t, 'Done');
+    await tap(t, 'Workouts');
+    expect(find.text('1 set completed'), findsOneWidget);
+    await tap(t, 'Finish workout');
+    await tap(t, 'Finish');
+    expect(find.text('Start workout'), findsOneWidget);
+  });
+
+  testWidgets(
+    'navigation has accessible actions and Android back returns home',
+    (t) async {
+      t.view.physicalSize = const Size(320, 640);
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      auth.accepted = true;
+      await launch(t, auth.member);
+      final item = t.getSemantics(find.bySemanticsLabel('Progress'));
+      expect(item.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      await tap(t, 'Progress');
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('This week'), findsOneWidget);
+    },
+  );
+
+  testWidgets('signing out clears a running workout', (t) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    await tap(t, 'Start workout');
+    await tap(t, 'Profile');
+    await tap(t, 'Sign out');
+    auth.events.add((id: 'other', email: 'other@gymtara.example'));
+    await t.pumpAndSettle();
+    await tap(t, 'Workouts');
+    expect(find.text('Start workout'), findsOneWidget);
+  });
+
+  testWidgets('inactive accounts get guidance and never start a scan', (
+    t,
+  ) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Check in');
+    expect(checkIn.scans, 0);
+    expect(find.text('Start membership'), findsOneWidget);
+  });
+
+  testWidgets('progress counts unique Manila days and lists repeat visits', (
+    t,
+  ) async {
+    auth.accepted = true;
+    final day = DateTime.now().toUtc().add(const Duration(hours: 8));
+    membership.history = [
+      for (int i = 0; i < 2; i++) (manilaTime: day, source: 'nfc'),
+    ];
+    await launch(t, auth.member);
+    await tap(t, 'Progress');
+    expect(find.text('1 day visited'), findsOneWidget);
+    expect(find.text('2 check-ins'), findsOneWidget);
+    await t.tap(find.byTooltip('Previous month'));
+    await t.pumpAndSettle();
+    expect(find.text('0 days visited'), findsOneWidget);
+  });
 
   testWidgets('start once, choose a pass and return to pending home', (
     t,
@@ -216,6 +364,9 @@ void main() {
     await t.pump(const Duration(seconds: 16));
     await t.pumpAndSettle();
     expect(find.text('5 visits left'), findsOneWidget);
+    await tap(t, 'Profile');
+    expect(find.text('5 visits left'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
     await tap(t, 'Payment history');
     expect(find.text('₱350.25'), findsOneWidget);
     expect(find.textContaining('Dec 18'), findsOneWidget);
@@ -276,6 +427,7 @@ void main() {
     expect(t.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     await tap(t, 'I accept the privacy notice');
     await tap(t, 'Continue');
+    await tap(t, 'Profile');
     expect(find.text('@lina_fit'), findsOneWidget);
     expect(find.text(auth.member.email), findsOneWidget);
     await tap(t, 'Sign out');
@@ -288,6 +440,7 @@ void main() {
   ) async {
     auth.accepted = true;
     await launch(t, auth.member);
+    await tap(t, 'Profile');
     await tap(t, 'Add username');
     expect(find.text('I am 18 or older'), findsNothing);
     await t.enterText(find.byType(TextFormField), 'bad name');
@@ -316,6 +469,8 @@ void main() {
         ProviderScope(
           overrides: [
             authProvider.overrideWithValue(auth),
+            checkInProvider.overrideWithValue(checkIn),
+            workoutClock.overrideWithValue(t.binding.clock.now),
             membershipProvider.overrideWithValue(membership),
           ],
           child: const MyApp(),
@@ -327,6 +482,7 @@ void main() {
       await t.pumpAndSettle();
       auth.delayed!.complete((name: 'Old', username: null, accepted: false));
       await t.pumpAndSettle();
+      await tap(t, 'Profile');
       expect(find.text('second@gymtara.example'), findsOneWidget);
       expect(find.textContaining('Old'), findsNothing);
     },
@@ -339,6 +495,7 @@ void main() {
     expect(find.text(auth.member.email), findsNothing);
     auth.offline = false;
     await tap(t, 'Retry');
+    await tap(t, 'Profile');
     expect(find.text(auth.member.email), findsOneWidget);
     auth.events.add(null);
     await t.pumpAndSettle();

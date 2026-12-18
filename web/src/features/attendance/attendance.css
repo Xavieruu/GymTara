@@ -1,0 +1,44 @@
+.attendance h2, .directory h2 { font-size:1.65rem }
+.report { padding-block:1.1rem 1.5rem; margin-bottom:1rem; }
+.range { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap }
+.range button { min-width:44px; min-height:44px; border:1px solid var(--line); border-radius:.75rem; padding-inline:.6rem }
+.range button[aria-label] { font-size:1.65rem; line-height:1 }
+.range button:disabled, .pager button:disabled { opacity:.35; cursor:default }
+.range strong { font-size:1.1rem; letter-spacing:-.025em }
+.range .reload { margin-left:auto; border:0 }
+.totals { display:grid; grid-template-columns:repeat(3,1fr); margin:1.25rem 0; font-variant-numeric:tabular-nums }
+.totals div+div { border-left:1px solid var(--line); padding-left:clamp(.65rem,3vw,3rem) }
+.totals dt { font-size:.9rem; font-weight:600; color:var(--quiet) }
+.totals dd { font-size:clamp(1.65rem,3vw,2.35rem); font-weight:800; letter-spacing:-.04em }
+.totals div:first-child dd { color:var(--blue) }
+.plot { display:flex; height:128px; padding-top:24px; margin-bottom:2.2rem; border-bottom:1px solid #ccd7ec;
+  background:repeating-linear-gradient(to top,transparent,transparent 39px,#ecf0f8 39px,#ecf0f8 40px) }
+.plot > div { position:relative; flex:1; display:flex; justify-content:center; align-items:end; color:var(--quiet); min-width:0 }
+.plot > div > div { position:relative; width:68%; max-width:72px; border-radius:6px 6px 0 0; background:linear-gradient(#4067ed,#1f43c5) }
+.plot > div:is(:hover,:focus) > div { background:#109674 }
+.plot b, .plot small, .plot span { position:absolute; left:50%; translate:-50% 0; font-size:.82rem; white-space:nowrap }
+.plot b { bottom:100%; color:#16399f; padding-bottom:.2rem }
+.plot small { top:calc(100% + .5rem) }
+.plot span { display:none; top:-1.75rem; background:#122042; color:white; padding:.32rem .65rem; border-radius:.5rem; z-index:1 }
+.plot > div:is(:focus,:hover) span { display:block }
+.plot > div:first-child span { left:0; translate:none }
+.plot > div:last-child span { left:auto; right:0; translate:none }
+.day > div:not(:nth-child(3n+1)) small { display:none }
+.ledger .section-heading { margin-bottom:.8rem }
+@media(max-width:900px) {
+ .month b,.day b { display:none }
+ .month > div:not(:nth-child(5n+1)) small { display:none }
+}
+@media(max-width:600px) {
+ .year > div:nth-child(even) small,.day > div:not(:nth-child(6n+1)) small { display:none }
+ .range { gap:.25rem }
+ .range strong { font-size:.88rem; text-align:center; flex:1 }
+ .range button:last-child { font-size:.82rem }
+ .totals dt { font-size:.79rem; min-height:2.65rem }
+ .plot b,.plot small { font-size:.73rem }
+}
+
+.empty-plot { text-align:center; padding:2.5rem 0; background:#f7faff; border-radius:1rem }
+@media(max-width:600px) {
+ .range .reload { flex-basis:100%; text-align:right }
+}

@@ -32,7 +32,7 @@ needed with `supabase start`. Run the following in one terminal and leave it ope
 ```sh
 docker exec -i supabase_db_GymTara psql -U postgres -v ON_ERROR_STOP=1 < supabase/spike/setup.sql
 docker exec -i supabase_db_GymTara psql -U postgres -v ON_ERROR_STOP=1 < supabase/spike/test.sql
-supabase functions serve check-in --env-file supabase/spike/local.env.example
+supabase functions serve spike-check-in --env-file supabase/spike/local.env.example
 ```
 
 In a second terminal, run `bash supabase/spike/run.sh` with one authorized Android

@@ -5,6 +5,7 @@ import LoginPage from '../features/auth/pages/LoginPage'
 import AttendancePage from '../features/attendance/pages/AttendancePage'
 
 const MembersPage = lazy(() => import('../features/members/pages/MembersPage'))
+const TagsPage = lazy(() => import('../features/tags/TagsPage'))
 const PlansPage = lazy(() => import('../features/plans/pages/PlansPage'))
 
 export default function Router() {
@@ -40,12 +41,14 @@ export default function Router() {
               <NavLink to="/dashboard">Attendance</NavLink>
               <NavLink to="/members">Members</NavLink>
               <NavLink to="/plans">Plans</NavLink>
+              <NavLink to="/tags">NFC tags</NavLink>
             </nav>
             <Suspense fallback={<p role="status">Loading…</p>}>
               <Routes>
-                <Route path="/dashboard" element={<AttendancePage />} />
-                <Route path="/members" element={<MembersPage />} />
+                <Route path="/dashboard" element={<AttendancePage owner={access.data.role === 'owner'} />} />
+                <Route path="/members" element={<MembersPage owner={access.data.role === 'owner'} />} />
                 <Route path="/plans" element={<PlansPage owner={access.data.role === 'owner'} />} />
+                <Route path="/tags" element={<TagsPage owner={access.data.role === "owner"} />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </Suspense>

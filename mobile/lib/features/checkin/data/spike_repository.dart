@@ -18,7 +18,7 @@ Future<String> recordSpike(String gymId, String tagId) async {
 
 Future<String> _post(HttpClient client, String gymId, String tagId) async {
   final request = await client.postUrl(
-    Uri.parse('http://127.0.0.1:54321/functions/v1/check-in'),
+    Uri.parse('http://127.0.0.1:54321/functions/v1/spike-check-in'),
   );
   request.followRedirects = false;
   request.headers.contentType = ContentType.json;

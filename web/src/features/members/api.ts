@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase'
-import type { Member, Detail } from './member'
+import type { Member, Detail, Visit, EntryResult } from './member'
 
 export async function members(): Promise<Member[]> {
   const { data, error } = await supabase().rpc('staff_members')
@@ -13,8 +13,31 @@ export async function detail(target: string) {
   return data
 }
 
-export async function recordCash(body: {target: string, confirmation: string}) {
+export async function recordCash(body: { target: string; confirmation: string }) {
   const { data, error } = await supabase().functions.invoke<string>('staff-activate-membership', { body })
   if (error || !data) throw error ?? new Error('Missing receipt')
   return data
+}
+
+export async function visitHistory(target: string, page: number) {
+  const { data, error } = await supabase().rpc('member_attendance', { target, page_number: page })
+  if (error) throw error
+  return data as { total: number; days: number; latest: string | null; archived: boolean; entries: Visit[] }
+}
+
+type Change =
+  | { action_name: 'create'; handle: string; display_name?: string }
+  | { action_name: 'edit'; target: string; display_name: string }
+  | { action_name: 'restore' | 'archive'; target: string }
+
+export async function manage(change: Change) {
+  const { data, error } = await supabase().rpc('manage_member', change)
+  if (error) throw error
+  return data
+}
+
+export async function manualEntry(target: string) {
+  const { data, error } = await supabase().rpc('manual_check_in', { target })
+  if (error || !data) throw error ?? new Error('Missing check-in result')
+  return data as EntryResult
 }

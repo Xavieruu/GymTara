@@ -7,6 +7,7 @@ import '../features/auth/presentation/screens/otp_screen.dart';
 import '../features/auth/presentation/screens/consent_screen.dart';
 import '../features/auth/presentation/widgets/member_page.dart';
 import '../features/auth/providers/auth_providers.dart';
+import '../features/checkin/presentation/screens/check_in_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/home/presentation/screens/plans_screen.dart';
 
@@ -27,7 +28,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               : '/login',
         Gate.consent => '/consent',
         Gate.home =>
-          const ['/plans', '/username'].contains(location) ? location : '/home',
+          const ['/plans', '/username', '/check-in'].contains(location)
+              ? location
+              : '/home',
       };
       return location == target ? null : target;
     },
@@ -52,6 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ConsentScreen(editUsername: true),
       ),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/check-in', builder: (_, _) => const CheckInScreen()),
       GoRoute(path: '/plans', builder: (_, _) => const PlansScreen()),
       GoRoute(path: '/error', builder: (_, _) => const _RetryScreen()),
     ],

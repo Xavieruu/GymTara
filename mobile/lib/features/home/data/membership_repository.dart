@@ -61,6 +61,38 @@ class MembershipRepository {
     return MemberHome(row ?? <String, dynamic>{});
   }
 
+  // The calendar uses UTC date objects for Manila wall time, like MemberHome.
+  Future<List<Attendance>> visits(
+    String memberId,
+    DateTime start,
+    DateTime end,
+  ) async {
+    String instant(DateTime day) =>
+        day.subtract(const Duration(hours: 8)).toIso8601String();
+    final visits = <Attendance>[];
+    const pageSize = 500;
+    while (true) {
+      final rows = await _client
+          .from('check_ins')
+          .select('checked_in_at,source')
+          .eq('member_id', memberId)
+          .gte('checked_in_at', instant(start))
+          .lt('checked_in_at', instant(end))
+          .order('checked_in_at', ascending: false)
+          .order('id')
+          .range(visits.length, visits.length + pageSize - 1);
+      visits.addAll(
+        rows.map(
+          (row) => (
+            manilaTime: _manila(row['checked_in_at']),
+            source: row['source'] as String,
+          ),
+        ),
+      );
+      if (rows.length < pageSize) return visits;
+    }
+  }
+
   Future<void> start() async {
     await _client.rpc('start_membership');
   }

@@ -97,7 +97,7 @@ Roles live in a **separate `gym_staff` table**, not on the user's profile (see s
 
 Existing staff and owner accounts request a one-time email code. The web app
 checks the signed-in user's role in `gym_staff` before opening `/dashboard`. The local demo shows the ten most recent attendance
-entries with manual refresh. Realtime updates are planned for Phase 3.
+entries with Realtime updates and manual refresh.
 
 ### 5.2 Tap-to-check-in
 1. Member opens the app and presses **Tap to check in** (A2), then holds the phone to the NFC tag at the entrance.
@@ -173,7 +173,7 @@ Server-side tables (nothing about workouts). Money is stored as **integer centav
 | `gym_staff` | `gym_id`, `user_id`, `role` (`staff` / `owner`), `created_at`. Unique on (`gym_id`, `user_id`) |
 | `profiles` | `id` (= auth user id), `username`, `full_name`, `phone`, `phone_verified`, `age_confirmed_at`, `consent_version`, `consent_at`, `created_at`. **No role and no gym_id here.** |
 | `membership_plans` | `id`, `gym_id`, `name`, `type` (`monthly` / `per_visit`), `price_centavos`, `visits_included`, `is_active` |
-| `memberships` | `id`, `member_id`, `gym_id`, `plan_id`, `status` (`pending` / `active` / `revoked`), `valid_until`, `visits_remaining`. Each member has at most one membership |
+| `memberships` | `id`, `member_id`, `gym_id`, `plan_id`, `status` (`pending` / `active` / `revoked`), `valid_until`, `visits_remaining`, `archived_from`. Each member has at most one membership |
 | `payments` | `id`, `membership_id`, `provider` (`paymongo` / `cash`), `provider_ref`, `amount_centavos`, `status`, `paid_at`, `recorded_by` (staff id for cash) |
 | `nfc_tags` | `id`, `gym_id`, `label` (e.g. "Main entrance"), `token_hash`, `is_active`, `created_at` |
 | `check_ins` | `id`, `member_id`, `gym_id`, `tag_id`, `checked_in_at`, `source` (`nfc` / `qr` / `manual`), `counts_as_visit` |
@@ -307,7 +307,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 - NFC tap check-in and QR fallback
 - Membership status screen (active, expiry, days left)
 - Basic local workout logging (exercise, sets, reps, weight)
-- Admin web: login, live attendance list, member list (limited view), plan management, tag management
+- Admin web: login, live attendance reports, audited member history, owner enrollment and reversible archives, plan management, tag management
 
 ### Phase 2
 - Per-visit passes

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 anon=$(supabase status -o json | node -p 'JSON.parse(require("fs").readFileSync(0)).ANON_KEY')
-url=http://127.0.0.1:54321/functions/v1/check-in
+url=http://127.0.0.1:54321/functions/v1/spike-check-in
 post() {
   curl -sS -H "Authorization: Bearer $anon" -H "apikey: $anon" \
     -H 'Content-Type: application/json' -d "$1" "$url" "${@:2}"

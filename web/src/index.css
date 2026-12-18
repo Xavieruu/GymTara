@@ -48,11 +48,11 @@ input[name=code] { letter-spacing: .38em; font-variant-numeric: tabular-nums; }
 .back { display: block; margin: 1rem auto 0; font-size: .92rem; }
 .local { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; display: flex; justify-content: space-between; gap: 1rem; color: var(--quiet); font-size: .91rem; }
 header { display: flex; align-items: center; justify-content: space-between; background: white; padding: 1rem 6%; border-bottom: 1px solid var(--line); }
-.overview, .message { width: min(90%, 960px); margin: clamp(2rem,6vw,5rem) auto; }
+.overview, .message { width: min(93%, 1280px); margin: clamp(1.25rem,3vw,2.75rem) auto; }
 .message p, .message button { margin-top: 1rem; }
 .gym, .section-heading { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
 .gym span { border-radius: 2rem; background: #dee7ff; color: #183cb9; padding: .4rem .95rem; font-weight: 650; }
-nav { display: flex; gap: 1.8rem; margin: 1.7rem 0; border-bottom: 1px solid var(--line); }
+nav { display: flex; gap: 1.8rem; margin: 1.15rem 0; border-bottom: 1px solid var(--line); }
 nav a { color: var(--quiet); padding: .65rem .15rem; border-bottom: 3px solid transparent; }
 nav a.active { color: var(--blue); border-color: currentColor; }
 .panel { padding: clamp(1rem,3vw,2.3rem); border-radius: 1rem; background: white; border: 1px solid var(--line); }
@@ -69,3 +69,10 @@ th { font-size: .91rem; color: var(--quiet); }
   .form-wrap { padding: 3rem 6%; }
   td, th { font-size: .85rem; }
 }
+@media(max-width: 520px) {
+  .overview nav { gap: 0; justify-content: space-between; font-size: .88rem; flex-wrap: wrap; }
+  .attendance td, .attendance th { padding-right: .25rem; font-size: .79rem; }
+}
+.attendance td:first-child { overflow-wrap: anywhere; }
+.attendance small { display: block; color: var(--quiet); font-size: .89em; }
+nav a { white-space: nowrap; }

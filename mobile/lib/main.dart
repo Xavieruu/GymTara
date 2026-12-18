@@ -6,6 +6,8 @@ import 'core/config/env.dart';
 import 'core/supabase/supabase_client.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/providers/auth_providers.dart';
+import 'features/checkin/data/check_in_repository.dart';
+import 'features/checkin/providers/check_in_provider.dart';
 import 'features/home/data/membership_repository.dart';
 import 'features/home/providers/membership_providers.dart';
 
@@ -18,6 +20,7 @@ Future<void> main() async {
         ProviderScope(
           overrides: [
             authProvider.overrideWithValue(AuthRepository(client)),
+            checkInProvider.overrideWithValue(CheckInRepository(client)),
             membershipProvider.overrideWithValue(MembershipRepository(client)),
           ],
           child: const MyApp(),

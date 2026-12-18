@@ -24,6 +24,6 @@ final gateProvider = Provider<Gate>((ref) {
   if (member == null) return Gate.signedOut;
   final profile = ref.watch(profileProvider(member.id));
   if (profile.hasError) return Gate.error;
-  if (profile.isLoading) return Gate.loading;
+  if (profile.isLoading && !profile.hasValue) return Gate.loading;
   return profile.requireValue.accepted ? Gate.home : Gate.consent;
 });

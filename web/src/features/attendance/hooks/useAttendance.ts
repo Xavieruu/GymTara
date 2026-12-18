@@ -1,10 +1,23 @@
-import { useQuery } from '@tanstack/react-query'
-import { recentAttendance } from '../api'
+import { useEffect } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { attendanceReport, observeAttendance } from '../api'
 
-export function useAttendance() {
+import type { Period } from '../report'
+
+const queryKey = ['attendance']
+export function useAttendance(period: Period, anchor: string, page: number) {
+  const cache = useQueryClient()
+  useEffect(
+    () =>
+      observeAttendance(() => {
+        void cache.invalidateQueries({ queryKey })
+      }),
+    [cache],
+  )
   return useQuery({
-    queryKey: ['attendance'],
-    queryFn: recentAttendance,
+    queryKey: [...queryKey, period, anchor, page],
+    queryFn: () => attendanceReport(period, anchor, page),
     retry: false,
+    refetchInterval: 30000,
   })
 }

@@ -2,7 +2,9 @@
 
 Working checklist for GymTara. Pick **one task at a time**, finish it, check the box, then update this file.
 
-**Current phase: 2 (Plans and payments)**
+**Current phase: 3 (NFC check-in)**
+
+PayMongo is postponed. Cash activation is available for local testing.
 
 Phase 1 follow-up: live Google login is pending provider credentials.
 
@@ -48,7 +50,8 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] RPC/function: `start_membership()` creates a pending membership for the authenticated member at Silog
 - [x] Mobile: start membership directly after onboarding
 - [x] Mobile and RPC: choose an active plan, keep access pending and allow changes until payment starts
-- [ ] Edge Function: `create-payment` (PayMongo test mode, returns redirect URL)
+- [x] Edge Function: [`create-payment`](docs/sandbox-checkout.md) (test keys only, simulated provider verified)
+- [ ] Confirm hosted checkout and return URLs with the PayMongo sandbox
 - [ ] Mobile: payment flow with return deep link (`gymtara://payment-return`) and status polling
 - [ ] Edge Function: `payment-webhook` (verify signature, idempotent via `provider_ref`, activate/extend membership)
 - [x] Renewal logic: `max(now, valid_until) + 1 calendar month`, expiry at end of day Asia/Manila
@@ -59,17 +62,22 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [ ] Tests: webhook idempotency, failed/cancelled payments
 
 ## Phase 3: NFC check-in
-- [ ] Web: register NFC tag (generate `tag_id` + `token`, store hash, show payload once) and deactivate tag
-- [ ] Document tag writing and locking steps in `docs/`
-- [ ] Postgres function `perform_check_in` (single transaction; all rules from `plan.md` 5.2 and 5.5)
-- [ ] Edge Function `check-in` (thin wrapper around the RPC)
-- [ ] Tests: expired, pending, invalid gym ID, invalid token, duplicate within 60 seconds, second tap same day
-- [ ] Mobile: "Tap to check in" screen with NFC session handling
-- [ ] Mobile: result screens for every case in `plan.md` section 11
+- [x] Web: register NFC tag (generate `tag_id` + `token`, store hash, show payload once) and deactivate tag
+- [x] Document tag writing and locking steps in `docs/`
+- [x] Postgres function `perform_check_in` (single transaction; all rules from `plan.md` 5.2 and 5.5)
+- [x] Edge Function `check-in` (thin wrapper around the RPC)
+- [x] Tests: expired, pending, invalid gym ID, invalid token, duplicate within 60 seconds, second tap same day
+- [x] Mobile: "Tap to check in" screen with NFC session handling
+- [x] Mobile: results for NFC checks, duplicate taps, denials and connection failures
 - [ ] Mobile: QR fallback scanner
-- [ ] Web: live attendance list via Realtime
-- [ ] Web: manual check-in (staff, audit logged)
-- [ ] Manual device test pass (see `docs/test-checklist.md`)
+- [x] Web: live attendance list via Realtime
+- [x] Web: manual check-in (staff, audit logged)
+- [ ] Manual device test pass (see [NFC test steps](docs/nfc-check-in.md))
+
+### Member navigation
+- [x] [Member tabs](mobile/README.md#member-navigation), digital pass and center NFC action
+- [x] Progress calendar, weekly attendance and visit filters in Manila time
+- [x] Profile with username editing, membership, receipts and sign-out
 
 ## Phase 4: Local workout tracking
 - [ ] Local SQLite schema with encryption (`core/local_db/`)
@@ -89,8 +97,11 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 
 ## Phase 6: Polish and extras
 - [ ] Per-visit passes (one billable visit per day, Asia/Manila)
-- [ ] Progress charts, personal records, rest timer, streaks
-- [ ] Admin reports (attendance, peak hours, sandbox revenue)
+- [x] Session timer, set counter and adjustable rest countdown (in memory only)
+- [ ] Progress charts, personal records and streaks
+- [x] Attendance reports by day, week, month and year with per-member history
+- [x] Owner enrollment, name edits and reversible membership archives
+- [ ] Sandbox revenue reports
 - [ ] Expiry reminders (push notifications)
 - [ ] Optional: rotating QR at the front desk, app links with a domain
 - [ ] Demo script and final README

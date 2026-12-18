@@ -42,8 +42,39 @@ The demo shortcut and inbox link appear only in local development.
 
 The session survives refresh in this tab. Sign out before leaving a shared
 computer. Staff access is rechecked on window focus and every minute.
-The overview shows up to ten recent check-ins in Manila time with manual
-refresh. It does not retrieve names, phone numbers or payment details.
+
+## Attendance and members
+
+Attendance opens on the current Monday–Sunday week. Switch to Daily, Monthly or
+Yearly and use the arrows to browse earlier periods. Today returns to the current
+period. Manila time determines the boundaries. Walk-ins include every recorded
+check-in, including repeat visits. Unique visitors counts each member once per
+period. Billable visits count entries marked by the check-in rules.
+Select a member in the report to see their lifetime history, 12 visits per page.
+The report shows separate member, time, date, method and billing columns.
+It listens for new entries through Realtime, refreshes every 30 seconds as
+a fallback and supports manual refresh. See [NFC tags](../docs/nfc-check-in.md)
+for owner registration and deactivation.
+
+In Members, select a username or Review for payments and check-ins. Owners can
+use Add member with an existing verified, onboarded username. This creates a
+pending membership. The member still selects a plan on mobile. Under Manage,
+owners can edit the profile name or archive access after payments have settled.
+Find archived members under Revoked and choose Manage → Restore member to
+restore the previous status without extending the term or adding visits.
+Changes and individual detail views are audited.
+
+## Manual check-in
+
+When a member cannot tap, staff or owners can open **Members → Review → Check-ins**.
+Verify the member code and identity at the desk, select **Manual check-in**, then
+**Confirm check-in**. The dashboard needs a connection. If the response is lost,
+refresh visits and check the latest entry before trying again.
+
+The same 60-second duplicate window covers taps and desk entries. A visit pass
+uses at most one credit per Manila day. A later return that day is allowed even
+if the first visit used the last credit. The attendance report labels desk
+entries **Manual**. Each saved desk entry logs the staff account and member.
 
 ## Membership plans
 

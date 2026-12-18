@@ -36,19 +36,36 @@ flutter run --dart-define-from-file=env.json
    and ask you to review it. Pull down on home to refresh membership and
    recent attendance. NFC test receipts are separate from this history.
 
+## Member navigation
+
+- **Home** shows the digital pass, this week's visits with today highlighted and recent check-ins.
+- **Workouts** keeps a session timer and set count in memory. Choose a rest interval,
+  start the workout and use **Complete set** to begin a countdown. Switch tabs or
+  check in without losing the timer. Finishing, signing out or terminating the app
+  clears it. No workout data is sent to the gym or saved to disk.
+- **Check in** opens the NFC reader from any tab and returns you to that tab.
+- **Progress** groups attendance by Manila date. Choose a month, then select a date
+  to filter visits. Repeat check-ins count separately but add only one visited day.
+- **Profile** shows your identity, editable username, membership status, plan, balance or expiry,
+  member code, payment history and sign-out. Pull to refresh after a name change at the desk.
+  The initial on Home is a shortcut to Profile. Android Back returns to Home from another tab.
+
 ## Username
 
-On Home, tap **Add username** or the current **@username** to edit it.
+On Profile, tap **Add username** or the current **@username** to edit it.
 Use 3–24 letters (A–Z), digits or underscores. Capitalization is preserved,
 and usernames differing only by case are treated as the same. Sign in with
 your email as before. Staff can find your username once you enroll.
+
+## NFC attendance
+
+Use **Tap to check in** from Home with an active membership. See the [physical sticker test](../docs/nfc-check-in.md).
 
 ## Cash activation and renewal
 
 Show the member code on Home to the person using the [staff dashboard](../web/README.md#cash-payments).
 After they confirm a simulated payment, Home refreshes every 15 seconds while
-visible and on app resume. Pull down to check immediately. Expand **Payment
-history** to compare the amount, Manila time and receipt with the dashboard.
+visible and on app resume. Pull down to check immediately. Open **Profile** and expand **Payment history** to compare the amount, Manila time and receipt with the dashboard.
 A new visit pack adds to any remaining visits. Monthly renewals add a calendar
 month from the later of today or the existing expiry.
 

@@ -94,6 +94,7 @@ A member's relationship with a gym.
 | `gym_id` | uuid FK to `gyms` | |
 | `plan_id` | uuid FK to `membership_plans` | Nullable until a plan is chosen |
 | `status` | text | check in (`pending`, `active`, `revoked`) |
+| `archived_from` | text | Previous pending or active status for reversible owner archives only. Null otherwise. |
 | `valid_until` | timestamptz | End of day Asia/Manila; used for monthly plans |
 | `visits_remaining` | integer | Only for per-visit passes |
 | `cash_revision` | bigint | Increments with each successful cash payment |
@@ -117,6 +118,12 @@ A member's relationship with a gym.
 | `status` | text | e.g. `pending`, `paid`, `failed`, `cancelled` |
 | `paid_at` | timestamptz | |
 | `recorded_by` | uuid | Staff user id for cash payments |
+| `checkout_url` | text | Server-only hosted checkout link |
+| `checkout_started_at` | timestamptz | Reservation time for recovery before publication |
+| `checkout_plan_id` | uuid FK | Plan selected when checkout began |
+| `checkout_visits` | integer | Purchased visit count, null for monthly plans |
+
+At most one pending payment per membership. See [sandbox checkout](sandbox-checkout.md) for the reservation lifecycle.
 
 Unique on (`provider`, `provider_ref`) to make webhook handling **idempotent**. No card or e-wallet details are ever stored.
 
@@ -136,14 +143,14 @@ view to read another member's payment history. The PayMongo webhook is planned.
 | `is_active` | boolean | default true; deactivate lost/stolen tags |
 | `created_at` | timestamptz | |
 
-The server will hash the token bytes with SHA-256 before insertion. The column
+The server hashes the token bytes with SHA-256 before insertion. The column
 requires 64 lowercase hexadecimal characters. Staff and owners can select
 `id, gym_id, label, is_active, created_at` for their own gym. Select these
 columns explicitly because client access to the hash is denied.
 
 ### `check_ins`
 Attendance record. The service role can append records. The Phase 3 check-in
-function will verify the member, tag, expiry, and cooldown before insertion.
+function verifies the member, tag, expiry, and cooldown before insertion.
 
 | Column | Type | Notes |
 |--------|------|-------|
@@ -189,7 +196,7 @@ Only the gym owner can read its audit log through the client.
 ## Server functions (RPCs)
 
 Onboarding, enrollment, plan selection and the member home query are implemented.
-Staff detail and cash activation are implemented. Check-in and PayMongo activation are planned. An email code never sets `phone_verified`.
+Staff detail and cash activation are implemented. Online check-in is implemented. PayMongo activation is postponed. An email code never sets `phone_verified`.
 
 | Function | Who may call | What it does |
 |----------|--------------|--------------|
@@ -200,8 +207,17 @@ Staff detail and cash activation are implemented. Check-in and PayMongo activati
 | `member_home()` | Authenticated member | Returns null before enrollment. Otherwise returns the caller’s status, gym, available plan name, balance, Manila expiry and calendar days left, pending payment flag and last three check-ins under RLS. |
 | `member_dashboard()` | Authenticated member | Adds the member code and own payment history to the home snapshot. Codes and short receipts are display references only. |
 | `staff_members()` | Staff or owner | Lists membership IDs, usernames, names, computed status and last visit for the assigned gym. |
+| `reserve_checkout(buyer, requested_plan)` | Service role | Locks the pending membership, snapshots plan terms and returns a reservation or existing hosted checkout. |
+| `set_checkout_result(payment, session_ref, hosted_url)` | Service role | Attaches a checkout session or fails an unpublished reservation. Never grants access. |
 | `record_cash(target, confirmation)` | Staff or owner through `staff-activate-membership` | Locks the membership and checks the caller, plan, current price and projected balance. Records payment, grant and audit atomically. Retrying a successful confirmation returns its original receipt. |
-| `perform_check_in(gym_id, tag_id, token, source)` | Edge Function (service role) | One transaction: verifies tag token hash, tag active and belongs to gym; membership `active` for this gym and not expired; 60-second debounce; for per-visit passes, decrements only on the first billable visit of the Manila day; inserts `check_ins`; returns the result and reason |
+| `register_nfc_tag(tag_label)` | Owner | Generates the token and ID, stores a digest and returns one NDEF text payload. |
+| `deactivate_nfc_tag(target)` | Owner | Retires the tag and retains history. |
+| `attendance_report(period, anchor, page_number)` | Staff and owner | Manila calendar totals, distinct members, billable count, chart buckets and 12 visits per page starting at page zero. |
+| `member_attendance(target, page_number)` | Staff and owner | Audited membership history with lifetime count, distinct Manila dates and latest visit. |
+| `manage_member(action_name, target, handle, display_name)` | Owner | Audited pending enrollment, full name edit, archive or restore. Pending payments block archive. |
+| `recent_attendance()` | Staff and owner | Latest ten visits with limited display identity. |
+| `manual_check_in(target)` | Staff and owner | Validates membership UUID against the caller’s gym. Uses the same locked entry rules as NFC. Inserts an audit row in the same transaction for every new manual entry. |
+| `perform_check_in(person, club, tag, digest, method)` | Edge Function (service role) | One transaction: verifies tag token hash, tag active and belongs to gym; membership `active` for this gym and not expired; 60-second debounce; for per-visit passes, decrements only on the first billable visit of the Manila day; inserts `check_ins`; returns the result and reason |
 | `activate_membership(membership_id, ...)` | Planned webhook | Sets `status = active` and extends `valid_until = max(now, valid_until) + 1 calendar month` (end of day Asia/Manila) |
 | `get_member_detail(target)` | Staff or owner through `get-member-detail` | Takes a membership UUID, logs access and returns email, plan, history and a cash preview when eligible |
 
@@ -268,9 +284,8 @@ Manila days for Enzo. Four audit entries cover the three manual check-ins
 and the simulated cash payment. Rerunning the seed preserves existing rows,
 balances and expiry dates. No payment provider is contacted.
 
-The Phase 0 app still writes only to `nfc_spike.check_ins`. The physical
-sticker has no registration in `public.nfc_tags`. Use a new token when
-registering a tag in Phase 3.
+The Phase 0 app still writes only to `nfc_spike.check_ins`. The local physical
+sticker was registered separately using only its digest. See [NFC check-in](nfc-check-in.md).
 
 Jules Ramos (`jules@gymtara.example`) starts with no staff role or membership.
 Silog uses the gym UUID from the existing NFC sticker. Tag registration and
