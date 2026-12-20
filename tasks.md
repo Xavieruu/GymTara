@@ -110,9 +110,20 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 
 ## Notes and blockers
 
+- 2026-12-21, local check-in verification. Flutter analysis, Android debug build,
+  36 Flutter tests, web lint/build, 26 web tests and 248 database checks passed.
+  QR followed immediately by NFC retained one QR receipt and charged one visit
+  in the database tests. No phone was connected. Physical NFC, camera scanning
+  and live dashboard refresh remain unverified. Follow the [device steps](docs/nfc-check-in.md).
+
 - 2026-12-17, Android 14 emulator. Verified local email signup, rejected incorrect code, accepted inbox code, restored incomplete and complete onboarding, rejected wrong password, signed back in, recovered after a disconnected profile fetch, and confirmed logout survived restart. [Device instructions](mobile/README.md).
 - 2026-12-17, phone test. Developer confirmed email delivery and successful code verification. Local Supabase showed one new confirmed account with age confirmation and v1 consent. Session restoration and logout were tested on the emulator.
 - Web login verified with one owner, one staff account and denied non-staff accounts. The attendance preview uses manual refresh. Future gym operations must check onboarding server-side before granting access.
 (Add anything that blocked you, decisions needed, or follow-ups here.)
 
 - Flutter currently builds with `nfc_manager` 4.4.0 but warns that a future Flutter release will require the plugin to use built-in Kotlin. Check compatibility before upgrading Flutter.
+- Hosted prototype restored. Applied 14 migrations and the three-plan catalog,
+  deployed check-in, get-member-detail and staff-activate-membership, and
+  verified the hosted Auth settings. Default hosted email uses links.
+  First owner registration, verified role assignment and the mobile-data
+  entrance test remain pending. See [cloud setup](docs/cloud.md).
