@@ -74,7 +74,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
   @override
   Widget build(BuildContext context) => MemberPage(
     title: 'Check your inbox',
-    subtitle: 'Enter your six-digit email code within 10 minutes.',
+    subtitle: 'Open the confirmation link, then return here and sign in. If you received a six-digit code, enter it below within 10 minutes.',
     children: [
       TextFormField(
         controller: email,
