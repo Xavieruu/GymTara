@@ -50,6 +50,25 @@ select is(public.perform_check_in('a2000000-0000-4000-8000-000000000001',:'gym',
 set local role authenticated;
 set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
 select ok(exists(select from public.recent_attendance() where id=(:'result'::jsonb->>'id')::uuid and display_name='Jules Ramos'),'staff feed identifies member');
+-- QR can start a visit too. A subsequent NFC read must preserve the QR receipt.
+reset role;
+select 'a1000000-0000-4000-8000-000000000003' as qr_member \gset
+insert into public.memberships(member_id,gym_id,plan_id,status,visits_remaining)
+values (:'qr_member',:'gym','c1000000-0000-4000-8000-000000000002','active',2);
+set local role service_role;
+select public.perform_check_in(:'qr_member',:'gym',:'tag',:'digest','qr') as scan \gset
+select is(:'scan'::jsonb->>'status','checked_in','QR starts a visit');
+select public.perform_check_in(:'qr_member',:'gym',:'tag',:'digest','nfc') as tap \gset
+select is(:'tap'::jsonb->>'status','duplicate','NFC after QR is a duplicate');
+select is(:'tap'::jsonb->>'id',:'scan'::jsonb->>'id','NFC returns the QR receipt');
+select is((select visits_remaining from public.memberships where member_id=:'qr_member'),1,'QR then NFC costs one visit');
+select is((select count(*) from public.check_ins where member_id=:'qr_member'),1::bigint,'QR then NFC creates one entry');
+set local role authenticated;
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000002';
+select is((select source from public.recent_attendance() where id=(:'scan'::jsonb->>'id')::uuid),'qr','staff sees original QR method');
+select ok(exists(select from pg_publication_tables where pubname='supabase_realtime'
+  and schemaname='public' and tablename='check_ins'),'attendance is published for live updates');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
 select public.deactivate_nfc_tag(:'tag');
 set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000004';
 select is((select count(*) from public.recent_attendance()),0::bigint,'members cannot see staff feed');
