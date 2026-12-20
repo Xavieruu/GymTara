@@ -11,3 +11,5 @@ and React staff share a Supabase backend. Workout data stays on the phone.
 
 Use local development data only. The NFC experiment does not authorize access
 or record real attendance. See [the roadmap](plan.md) and [current tasks](tasks.md).
+
+[Hosted prototype setup and phone test](docs/cloud.md)
