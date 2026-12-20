@@ -30,7 +30,7 @@ export default function LoginPage() {
         <form onSubmit={submit}>
           <h1>{verifying ? 'Check your email' : 'Staff sign in'}</h1>
           <p>{verifying
-            ? <>Enter the six-digit code sent to <strong>{email}</strong>. It expires in 10 minutes.</>
+            ? <>Open the sign-in link sent to <strong>{email}</strong>. If you received a code instead, enter it below within 10 minutes.</>
             : 'Use your staff or owner email to access the front desk dashboard.'}</p>
           {verifying ? (
             <label key="code">Verification code
@@ -46,14 +46,14 @@ export default function LoginPage() {
           )}
           {login.isError && <p role="alert">{verifying
             ? 'Couldn’t verify the code. Check the digits or request a new code.'
-            : 'Couldn’t send a code. Check your address and connection, then retry after 30 seconds.'}</p>}
+            : 'Couldn’t send the email. Check your address and connection, then retry after a minute.'}</p>}
           <button className="primary" disabled={login.isPending}>
-            {login.isPending ? 'Please wait…' : verifying ? 'Verify and sign in' : 'Send sign-in code'}
+            {login.isPending ? 'Please wait…' : verifying ? 'Verify and sign in' : 'Send sign-in email'}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
           </button>
           {verifying && (
             <button type="button" className="back" disabled={login.isPending}
-              onClick={() => { login.reset(); setVerifying(false) }}>Change email or request another code</button>
+              onClick={() => { login.reset(); setVerifying(false) }}>Change email or resend</button>
           )}
           {local && <div className="local">
             <strong>Local demo</strong>
