@@ -4,6 +4,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val cloudBuild = providers.gradleProperty("gymtaraCloud").orNull == "true"
+
 android {
     namespace = "com.gymtara.gymtara"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +31,24 @@ android {
         versionName = flutter.versionName
     }
 
+    if (cloudBuild) {
+        val credentials = file(System.getProperty("user.home") + "/.config/gymtara")
+        signingConfigs.create("cloud") {
+            storeFile = credentials.resolve("cloud.p12")
+            storePassword = credentials.resolve("password").readText().trim()
+            keyAlias = "gymtara"
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (cloudBuild) {
+                applicationIdSuffix = ".cloud"
+                signingConfig = signingConfigs.getByName("cloud")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }
