@@ -1,0 +1,57 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+select is((select count(*) from pg_class where relnamespace='private'::regnamespace
+ and relname in ('staff_invitations','staff_events') and relrowsecurity),2::bigint,'RLS on both private tables');
+select ok(not has_table_privilege('authenticated','private.staff_invitations','select,insert,delete'),'no direct invitation access');
+select ok(not has_table_privilege('authenticated','private.staff_events','select,insert,delete'),'no direct event access');
+select ok(not has_function_privilege('anon','public.invite_staff(text)','execute'),'anonymous denied');
+set local role authenticated;
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000002';
+select throws_ok('select * from public.staff_roster()','42501',null,'staff cannot view roster');
+select throws_ok($$select public.invite_staff('new@example.com')$$,'42501',null,'staff cannot invite');
+select throws_ok($$select public.remove_staff_access(gen_random_uuid())$$,'42501',null,'staff cannot revoke');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
+select throws_ok($$select public.invite_staff('bad')$$,'22023',null,'invalid email');
+select throws_ok($$select public.invite_staff('mika@gymtara.example')$$,'P0001',null,'no existing owners');
+select throws_ok($$select public.invite_staff('lina@gymtara.example')$$,'P0001',null,'no enrolled customers');
+select throws_ok($$select public.remove_staff_access(entry_id,added_at) from public.staff_roster() where kind='owner'$$,'42501',null,'owner protected');
+select public.invite_staff(' Bea@GymTara.example ');
+select throws_ok($$select public.invite_staff('bea@gymtara.example')$$,'23505',null,'duplicate denied');
+select entry_id as invite from public.staff_roster() where email='bea@gymtara.example' and kind='pending' \gset
+select is(public.my_staff_invitation(),null::uuid,'invitation hidden from other identities');
+select throws_ok(format('select public.accept_staff_invitation(%L)',:'invite'),'42501',null,'cannot claim another email');
+select public.remove_staff_access(:'invite');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000003';
+select throws_ok(format('select public.accept_staff_invitation(%L)',:'invite'),'42501',null,'cancelled invitation blocked');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
+select public.invite_staff('bea@gymtara.example');
+reset role;
+update private.staff_invitations set expires_at=now() where email='bea@gymtara.example';
+set local role authenticated;
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000003';
+select is(public.my_staff_invitation(),null::uuid,'expired invitation blocked');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
+select public.invite_staff('bea@gymtara.example');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000003';
+select public.my_staff_invitation() as token \gset
+reset role;
+update auth.users set email_confirmed_at=null where id=auth.uid();
+set local role authenticated;
+select throws_ok(format('select public.accept_staff_invitation(%L)',:'token'),'42501',null,'unconfirmed address blocked');
+reset role;
+update auth.users set email_confirmed_at=now() where id=auth.uid();
+set local role authenticated;
+select public.accept_staff_invitation(:'token');
+select is((select role from public.gym_staff),'staff','only staff granted');
+select throws_ok(format('select public.accept_staff_invitation(%L)',:'token'),'42501',null,'no replay');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
+select entry_id as person,added_at as granted from public.staff_roster() where email='bea@gymtara.example' and kind='staff' \gset
+select throws_ok(format('select public.remove_staff_access(%L,now()-interval ''1 day'')',:'person'),'42501',null,'stale removal blocked');
+select public.remove_staff_access(:'person',:'granted');
+set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000003';
+select throws_ok('select * from public.staff_members()','42501',null,'existing session loses staff privileges');
+reset role;
+select ok(exists(select from private.staff_events where action='revoke' and target_id=:'person'),'revocation audited');
+select * from finish();
+rollback;

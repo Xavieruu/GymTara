@@ -470,6 +470,12 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            "accept_staff_invitation": {
+                Args: {
+                    "invitation": string;
+                };
+                Returns: undefined;
+            };
             "attendance_report": {
                 Args: {
                     "anchor": string;
@@ -489,6 +495,12 @@ export type Database = {
                     "target": string;
                 };
                 Returns: Json;
+            };
+            "invite_staff": {
+                Args: {
+                    "address": string;
+                };
+                Returns: undefined;
             };
             "manage_member": {
                 Args: {
@@ -519,6 +531,10 @@ export type Database = {
             "member_home": {
                 Args: Record<PropertyKey, never>;
                 Returns: Json;
+            };
+            "my_staff_invitation": {
+                Args: Record<PropertyKey, never>;
+                Returns: string;
             };
             "perform_check_in": {
                 Args: {
@@ -552,6 +568,13 @@ export type Database = {
                     "tag_label": string;
                 };
                 Returns: string;
+            };
+            "remove_staff_access": {
+                Args: {
+                    "entry": string;
+                    "granted_at"?: string;
+                };
+                Returns: undefined;
             };
             "reserve_checkout": {
                 Args: {
@@ -595,6 +618,16 @@ export type Database = {
                     "username": string;
                 }[];
             };
+            "staff_roster": {
+                Args: Record<PropertyKey, never>;
+                Returns: {
+                    "added_at": string;
+                    "email": string;
+                    "entry_id": string;
+                    "expires_at": string;
+                    "kind": string;
+                }[];
+            };
             "start_membership": {
                 Args: Record<PropertyKey, never>;
                 Returns: undefined;
@@ -608,7 +641,7 @@ export type Database = {
         };
     };
 };
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 export type Tables<DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"]) | {
     schema: keyof DatabaseWithoutInternals;
@@ -658,6 +691,9 @@ export type CompositeTypes<PublicCompositeTypeNameOrOptions extends keyof Defaul
     schema: keyof DatabaseWithoutInternals;
 } ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName] : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"] ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions] : never;
 export const Constants = {
+    "graphql_public": {
+        Enums: {}
+    },
     "public": {
         Enums: {}
     }
