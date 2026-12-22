@@ -33,6 +33,24 @@ UUID and email before assigning the owner role in gym_staff. Staff login
 does not create accounts. Register a hosted entrance tag and generate its
 QR from the dashboard. Keep the local sticker intact for development.
 
+## Google sign-in for Android members
+
+The browser flow uses Supabase OAuth with PKCE. Configure a **Web application**
+client in [Google Auth Platform](https://console.cloud.google.com/auth/clients).
+For a testing audience, add each test Google account under Audience.
+
+- Google authorized redirect URI is `https://dufivcyjczrxoiysudcr.supabase.co/auth/v1/callback`.
+- Enter the client ID and secret directly in the hosted Supabase Google
+  provider settings and enable the provider. Keep the secret out of the app.
+- Supabase Auth redirect URLs must include `com.gymtara.gymtara.cloud://auth-callback`.
+  The development app uses a different scheme to avoid intercepting returns.
+
+Install the signed update over the existing cloud build. Select **Continue
+with Google** on either entry screen. Use a separate test customer account.
+Check that the browser returns to the app, new members complete consent and
+username setup, and returning members resume their profile. Google sign-in
+does not grant staff access. No email verification code is required.
+
 ## Rebuild on this workstation
 
 The private directory ~/.config/gymtara holds cloud.json and web.env with
@@ -40,7 +58,9 @@ the project URL and publishable key. Back up cloud.p12 and password securely
 for future APK updates. Never upload that directory.
 
 ```sh
-(cd mobile && ORG_GRADLE_PROJECT_gymtaraCloud=true flutter build apk --release \
+(cd mobile && ORG_GRADLE_PROJECT_gymtaraCloud=true flutter build apk --release --build-number=2 \
+  --dart-define=GOOGLE_AUTH_ENABLED=true \
+  --dart-define=GYMTARA_AUTH_SCHEME=com.gymtara.gymtara.cloud \
   --dart-define-from-file="$HOME/.config/gymtara/cloud.json")
 (cd web && set -a && . "$HOME/.config/gymtara/web.env" && npm run build -- --outDir ../build/cloud-dashboard)
 cp web/vercel.json build/cloud-dashboard/

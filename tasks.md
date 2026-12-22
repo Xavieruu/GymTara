@@ -6,7 +6,7 @@ Working checklist for GymTara. Pick **one task at a time**, finish it, check the
 
 PayMongo is postponed. Cash activation is available for local testing.
 
-Phase 1 follow-up: live Google login is pending provider credentials.
+Phase 1 follow-up: hosted Android redirect allowlisted. [Google provider setup](docs/cloud.md#google-sign-in-for-android-members) and live login testing are pending.
 
 **Definition of done (every task):** works as described, lint/analyze/build/tests pass for the touched parts, no secrets committed, docs updated if behavior changed, privacy rules in `CLAUDE.md` still hold.
 

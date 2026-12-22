@@ -79,7 +79,9 @@ has a separate launcher and shares the Android application ID.
 
 ## Optional Google login
 
-Google login is disabled by default. Follow the [Supabase Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+For the signed Android app see [hosted Google sign-in](../docs/cloud.md#google-sign-in-for-android-members).
+
+Google login is disabled by default for local development. Follow the [Supabase Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 using a development OAuth client. Register the local Supabase callback
 `http://127.0.0.1:54321/auth/v1/callback` for that client. Keep
 GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the local Supabase environment,
