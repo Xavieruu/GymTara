@@ -131,3 +131,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - Staff dashboard password sign-in uses the same Supabase account as Android.
   Email links and codes remain available. Email quota errors offer password
   sign-in. Staff access still requires a gym assignment.
+
+- [x] Separate customer and staff access. Android checks assignments before
+  onboarding and home. The web dashboard directs customers to Android.
+  See [database restrictions](docs/schema.md#customer-and-staff-accounts).

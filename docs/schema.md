@@ -306,3 +306,17 @@ supabase migration up --local
 docker exec -i supabase_db_GymTara psql -1 -v ON_ERROR_STOP=1 -U postgres < supabase/seed.sql
 supabase test db
 ```
+
+## Customer and staff accounts
+
+Supabase Auth verifies identity for both apps. The Android client checks the
+signed-in user's own gym_staff rows before showing onboarding or member screens.
+A failed lookup requires retry. The dashboard requires an owner or staff row.
+
+Use a separate account for each role. Staff assignments take precedence over
+old membership records. The member directory omits those records and staff
+cannot read their own membership through member_home or member_dashboard.
+Database triggers reject member onboarding, membership changes, payments and
+visits for staff identities, and reject staff assignments for enrolled customers.
+These restrictions apply to the member receiving the service. Staff can still
+record payments and visits for customers. Existing history is preserved.
