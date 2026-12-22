@@ -490,6 +490,17 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            "delete_my_account": {
+                Args: {
+                    "confirmation": string;
+                    "expected_id": string;
+                };
+                Returns: string;
+            };
+            "export_my_data": {
+                Args: Record<PropertyKey, never>;
+                Returns: Json;
+            };
             "get_member_detail": {
                 Args: {
                     "target": string;
@@ -691,9 +702,6 @@ export type CompositeTypes<PublicCompositeTypeNameOrOptions extends keyof Defaul
     schema: keyof DatabaseWithoutInternals;
 } ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName] : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"] ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions] : never;
 export const Constants = {
-    "graphql_public": {
-        Enums: {}
-    },
     "public": {
         Enums: {}
     }
