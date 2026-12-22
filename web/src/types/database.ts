@@ -476,6 +476,13 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            "account_deletion": {
+                Args: {
+                    "confirmation": string;
+                    "expected_id": string;
+                };
+                Returns: string;
+            };
             "attendance_report": {
                 Args: {
                     "anchor": string;
@@ -490,12 +497,13 @@ export type Database = {
                 };
                 Returns: undefined;
             };
-            "delete_my_account": {
-                Args: {
-                    "confirmation": string;
-                    "expected_id": string;
-                };
-                Returns: string;
+            "deletion_requests": {
+                Args: Record<PropertyKey, never>;
+                Returns: {
+                    "account": string;
+                    "request_id": string;
+                    "requested_at": string;
+                }[];
             };
             "export_my_data": {
                 Args: Record<PropertyKey, never>;
@@ -593,6 +601,13 @@ export type Database = {
                     "requested_plan": string;
                 };
                 Returns: Json;
+            };
+            "review_deletion": {
+                Args: {
+                    "approve": boolean;
+                    "target": string;
+                };
+                Returns: undefined;
             };
             "save_member_profile": {
                 Args: {
