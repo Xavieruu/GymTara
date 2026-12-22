@@ -58,6 +58,7 @@ class AuthRepository {
         !await _auth.signInWithOAuth(
           OAuthProvider.google,
           redirectTo: Env.callback,
+          queryParams: const {'prompt': 'select_account'},
         )) {
       throw StateError('Google unavailable');
     }

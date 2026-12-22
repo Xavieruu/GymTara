@@ -148,7 +148,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
                   : 'Sign in',
             ),
           ),
-          if (!signup && Env.google) ...[
+          if (Env.google) ...[
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: busy ? null : () => submit(google: true),

@@ -129,7 +129,12 @@ class TestAuth implements AuthRepository {
   @override
   Future<void> signOut() async => events.add(null);
   @override
-  Future<void> google() async => throw Exception('cancelled');
+  Future<void> google() async {
+    if (!googleAvailable) throw Exception('cancelled');
+    events.add(member);
+  }
+
+  bool googleAvailable = false;
   @override
   Future<void> resend(String email) async {}
 }
@@ -474,14 +479,13 @@ void main() {
   });
 
   test('only accepts the exact OAuth callback with a result', () {
-    expect(
-      Env.isCallback(Uri.parse('gymtara://auth-callback?code=ok')),
-      isTrue,
-    );
+    expect(Env.isCallback(Uri.parse('${Env.callback}?code=ok')), isTrue);
     for (final link in [
       'gymtara://payment-return?code=x',
-      'gymtara://auth-callback',
-      'gymtara://auth-callback/fake?code=x',
+      Env.callback,
+      '${Env.callback}?code=',
+      '${Env.callback}/fake?code=x',
+      'other://auth-callback?code=x',
     ]) {
       expect(Env.isCallback(Uri.parse(link)), isFalse);
     }
@@ -615,6 +619,19 @@ void main() {
   });
 
   if (Env.google) {
+    testWidgets('Google signup skips the email code and requires consent', (
+      t,
+    ) async {
+      auth.googleAvailable = true;
+      await launch(t, null);
+      await tap(t, 'Create account');
+      await tap(t, 'Continue with Google');
+      expect(auth.registrations, 0);
+      expect(find.text('I am 18 or older'), findsOneWidget);
+      expect(find.text('I accept the privacy notice'), findsOneWidget);
+      expect(find.text('Verify email'), findsNothing);
+    });
+
     testWidgets('unavailable Google login leaves email usable', (t) async {
       await launch(t, null);
       await tap(t, 'Continue with Google');
