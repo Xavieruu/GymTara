@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { accept, invitation, manageStaff, roster } from './api'
+import { requests, reviewDeletion, accept, invitation, manageStaff, roster } from './api'
 
 export function useStaff() {
   const cache = useQueryClient()
@@ -19,4 +19,14 @@ export function useInvitation() {
     onSuccess: () => cache.invalidateQueries({ queryKey: ['staff-access'] }),
   })
   return { pending, join }
+}
+
+export function useDeletionReview() {
+  const cache = useQueryClient()
+  const queue = useQuery({ queryKey: ['deletion-requests'], queryFn: requests, refetchInterval: 30_000 })
+  const review = useMutation({
+    mutationFn: reviewDeletion,
+    onSettled: () => cache.invalidateQueries({ queryKey: ['deletion-requests'] }),
+  })
+  return { queue, review }
 }

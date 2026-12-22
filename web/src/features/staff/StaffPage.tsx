@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Entry } from './api'
-import { useStaff } from './hooks'
+import { useStaff, useDeletionReview } from './hooks'
 import './staff.css'
 
 const loginUrl = window.location.origin + '/login'
@@ -89,5 +89,30 @@ export default function StaffPage() {
           })}
         </section>
       })}
+    <DeletionReview />
+  </section>
+}
+
+function DeletionReview() {
+  const { queue, review } = useDeletionReview()
+  const [target, setTarget] = useState('')
+  return <section>
+    <div className="section-heading">
+      <h3>Account deletion requests</h3>
+      <button disabled={queue.isFetching || review.isPending} onClick={() => queue.refetch()}>Refresh requests</button>
+    </div>
+    <p>Check payment disputes and retention obligations before approval. The customer has seven days to confirm in the Android app. Approval alone keeps the account active.</p>
+    {review.isError && <p role="alert">Couldn’t save the decision. Refresh requests and check again.</p>}
+    {review.isSuccess && <p role="status">Decision saved. The customer can check it in Privacy &amp; data.</p>}
+    {queue.isPending ? <p>Loading requests…</p> : queue.isError ? <p role="alert">Couldn’t load requests.</p>
+      : !queue.data.length ? <p>No requests awaiting review.</p>
+      : queue.data.map(row => <div className="team-row" key={row.request_id}>
+        <div><strong>{row.account}</strong><p>Requested {date.format(new Date(row.requested_at))}</p></div>
+        {target === row.request_id ? <div className="team-confirm">
+          <button disabled={review.isPending} onClick={() => setTarget('')}>Cancel</button>
+          <button disabled={review.isPending} onClick={() => review.mutate({target, approve:false})}>Decline</button>
+          <button className="danger" disabled={review.isPending} onClick={() => review.mutate({target, approve:true})}>Approve deletion</button>
+        </div> : <button disabled={review.isPending} onClick={() => { review.reset(); setTarget(row.request_id) }}>Review</button>}
+      </div>)}
   </section>
 }

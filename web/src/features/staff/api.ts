@@ -35,3 +35,14 @@ export async function accept(invitation: string) {
   const { error } = await supabase().rpc('accept_staff_invitation', { invitation })
   if (error) throw error
 }
+
+export async function requests() {
+  const { data, error } = await supabase().rpc('deletion_requests')
+  if (error) throw error
+  return data
+}
+
+export async function reviewDeletion(decision: { target: string, approve: boolean }) {
+  const { error } = await supabase().rpc('review_deletion', decision)
+  if (error) throw error
+}
