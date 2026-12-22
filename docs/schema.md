@@ -334,3 +334,21 @@ the selected creation time can be revoked. Owners cannot be removed here.
 private.staff_invitations and private.staff_events have RLS enabled with
 no client policies or grants. Invite, accept, cancel and revoke operations
 write to staff_events. No invitation email is sent.
+
+## Customer privacy and scan limits
+
+`export_my_data()` and `account_deletion(expected_id, confirmation)` are
+authenticated invoker wrappers. Keep `customer_privacy` outside exposed API
+schemas. The customer can check status, request review or cancel. An owner
+lists and decides pending requests with `deletion_requests` and
+`review_deletion`. The private queue is scoped to Silog Strength Club.
+The customer must confirm DELETE within seven days of approval and ten
+minutes of signing in. Deletion uses a single transaction and cascades from Auth after
+dependent rows have been handled. `private.closed_account_totals` keeps
+monthly counts and payment amounts outside the dashboard. Individual
+dashboard history therefore changes on deletion. Never test removal on a
+live member. See [access review](security-review.md) and
+[incident response](incident-response.md).
+
+`private.entry_limits` serializes scans per Auth user before tag lookup.
+The limit applies across methods and gyms. Manual entry remains separate.

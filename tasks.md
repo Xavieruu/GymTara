@@ -87,13 +87,13 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Tests for local workout logic
 
 ## Phase 5: Privacy and hardening
-- [ ] Privacy notice text in `docs/privacy-notice.md` and shown in the app
+- [x] Privacy notice text in `docs/privacy-notice.md` and shown in the app
 - [x] `get-member-detail` function with audit logging; limited view for list screens
-- [ ] Member data export and account deletion
-- [ ] Retention policy documented (attendance, payments)
-- [ ] Rate limiting on `check-in` and OTP
-- [ ] Full RLS review; run the security checklist
-- [ ] Incident-response checklist in `docs/`
+- [x] Member data export and account deletion
+- [x] Retention policy documented (attendance, payments)
+- [x] Rate limiting on `check-in` and OTP
+- [x] Full RLS review; run the security checklist
+- [x] Incident-response checklist in `docs/`
 
 ## Phase 6: Polish and extras
 - [ ] Per-visit passes (one billable visit per day, Asia/Manila)

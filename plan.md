@@ -272,7 +272,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 - **Consent:** explicit consent screen at signup; store `consent_version` and `consent_at`.
 - **Data minimization:** collect only what's needed; no workout data on the server.
 - **Data subject rights:** members can view their data, correct it, **export it, and delete their account** (with legal retention limits for payment records).
-- **Retention policy:** define how long attendance and payment records are kept, then delete or anonymize.
+- **Retention policy:** review attendance after 12 months and payment and audit records after 24 months. Require manual review before purging and owner approval before customer deletion.
 - **Access control and audit:** staff access limited to their gym, with audit logging (section 10.4).
 - **Breach readiness:** a short incident-response checklist (who to notify, what to document).
 - **Minors:** gyms often have members under 18. The MVP uses an **18+ confirmation** after verification (`age_confirmed_at`). Supporting minors later would need parent/guardian consent and extra safeguards. Have this reviewed if the app ever goes beyond a school project; this plan is not legal advice.
@@ -392,7 +392,7 @@ gymtara/
 - **Local-only workouts** are lost if the phone is lost: optional encrypted backup in a later phase.
 - **Web local storage** is unreliable, so the web app is admin-only and holds no personal tracking data.
 - **Scope:** two apps, a backend, payments, and NFC is large for one person. The trimmed MVP is the first deliverable; everything else is optional.
-- To decide later: grace period after expiry, data retention periods, whether to buy a domain.
+- To decide later: grace period after expiry, whether to buy a domain.
 
 ---
 
