@@ -22,8 +22,8 @@ The catalog adds the gym and three plans. Keep supabase/seed.sql local.
 Enable email confirmation, set six-digit codes with a 600-second lifetime
 and set the site URL to https://gymtara.vercel.app. The default email
 provider sends links. Members open the confirmation link and return to
-Android to sign in with their password. Staff open the sign-in link in
-the browser they want to use for the dashboard. Local email uses codes.
+Android to sign in with their password. Staff can use their Android email and password on the dashboard.
+For passwordless access, open the sign-in link in the desired browser. Local email uses codes.
 For hosted codes, configure custom SMTP and apply confirmation.html and
 staff-login.html from supabase/templates to confirmation and magic link
 emails respectively. Verify delivery before inviting outside testers.

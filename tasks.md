@@ -127,3 +127,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
   verified the hosted Auth settings. Default hosted email uses links.
   First owner registration, verified role assignment and the mobile-data
   entrance test remain pending. See [cloud setup](docs/cloud.md).
+
+- Staff dashboard password sign-in uses the same Supabase account as Android.
+  Email links and codes remain available. Email quota errors offer password
+  sign-in. Staff access still requires a gym assignment.

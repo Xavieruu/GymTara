@@ -1,6 +1,8 @@
 # GymTara staff dashboard
 
-Staff and owners use a one-time email code. The login page does not create
+Staff and owners can use their GymTara email and password from Android.
+Password sign-in sends no email. **Use an email link or code instead**
+keeps the hosted sign-in link and local verification code available. The login page does not create
 accounts. Supabase Auth identifies the user, and the app checks their
 `gym_staff` role before opening `/dashboard` for Silog Strength Club. The database enforces access
 with RLS. An authenticated member without an assignment gets an access message.
@@ -27,8 +29,9 @@ npm ci
 npm run dev
 ```
 
-Open [the dashboard](http://127.0.0.1:5173). Select **Use demo owner** or enter
-one of the emails below, then select **Send sign-in code**. Open the
+Open [the dashboard](http://127.0.0.1:5173). Select **Use demo owner** or choose
+**Use an email link or code instead** and enter one of the emails below.
+Select **Send sign-in email**. Open the
 [local inbox](http://127.0.0.1:54324) and use the newest six-digit code for
 that address within ten minutes. Wait 30 seconds before requesting a new code.
 The demo shortcut and inbox link appear only in local development.
