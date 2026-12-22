@@ -26,6 +26,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           const ['/login', '/signup', '/verify'].contains(location)
               ? location
               : '/login',
+        Gate.staff => '/staff',
         Gate.consent => '/consent',
         Gate.home =>
           const ['/plans', '/username', '/check-in'].contains(location)
@@ -48,6 +49,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/verify',
         builder: (_, s) => OtpScreen(email: s.extra as String? ?? ''),
+      ),
+      GoRoute(
+        path: '/staff',
+        builder: (_, _) => const MemberPage(
+          title: 'Use the staff dashboard',
+          subtitle:
+              'This account belongs to an owner or staff member. '
+              'Sign in at gymtara.vercel.app to manage the gym. '
+              'To use the Android app, sign out and switch to a customer account.',
+          children: [SignOutButton()],
+        ),
       ),
       GoRoute(path: '/consent', builder: (_, _) => const ConsentScreen()),
       GoRoute(

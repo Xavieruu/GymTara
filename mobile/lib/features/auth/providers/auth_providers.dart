@@ -14,7 +14,7 @@ final profileProvider = FutureProvider.autoDispose
       retry: (_, _) => null,
     );
 
-enum Gate { loading, signedOut, consent, home, error }
+enum Gate { loading, signedOut, staff, consent, home, error }
 
 final gateProvider = Provider<Gate>((ref) {
   final session = ref.watch(sessionProvider);
@@ -23,6 +23,7 @@ final gateProvider = Provider<Gate>((ref) {
   final member = session.value;
   if (member == null) return Gate.signedOut;
   final profile = ref.watch(profileProvider(member.id));
+  if (profile.error is StaffAccount) return Gate.staff;
   if (profile.hasError) return Gate.error;
   if (profile.isLoading && !profile.hasValue) return Gate.loading;
   return profile.requireValue.accepted ? Gate.home : Gate.consent;

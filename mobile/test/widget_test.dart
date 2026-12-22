@@ -90,12 +90,14 @@ class TestAuth implements AuthRepository {
   String? username;
   bool accepted = false;
   bool offline = false;
+  bool staff = false;
   int registrations = 0;
   Completer<MemberProfile>? delayed;
   @override
   Stream<Member?> sessions() => events.stream;
   @override
   Future<MemberProfile> profile(String id) async {
+    if (staff) throw StaffAccount();
     if (offline) throw Exception('offline');
     if (id == '1' && delayed != null) return delayed!.future;
     return (name: null, username: username, accepted: accepted);
@@ -490,6 +492,26 @@ void main() {
       expect(Env.isCallback(Uri.parse(link)), isFalse);
     }
   });
+
+  for (final accepted in [false, true]) {
+    testWidgets('staff blocked before onboarding or home (consent $accepted)', (
+      t,
+    ) async {
+      auth.staff = true;
+      auth.accepted = accepted;
+      await launch(t, auth.member);
+      expect(find.text('Use the staff dashboard'), findsOneWidget);
+      expect(find.text('Before you join'), findsNothing);
+      expect(find.text('Profile'), findsNothing);
+      await tap(t, 'Sign out');
+      expect(find.text('Sign in'), findsOneWidget);
+      auth.staff = false;
+      auth.accepted = false;
+      auth.events.add((id: '2', email: 'customer@gymtara.example'));
+      await t.pumpAndSettle();
+      expect(find.text('Before you join'), findsOneWidget);
+    });
+  }
 
   testWidgets('login errors hide credentials and keep login usable', (t) async {
     await launch(t, null);

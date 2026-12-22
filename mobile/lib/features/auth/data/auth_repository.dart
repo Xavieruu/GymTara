@@ -6,6 +6,8 @@ const noticeVersion = 'v1';
 typedef Member = ({String id, String email});
 typedef MemberProfile = ({String? name, String? username, bool accepted});
 
+class StaffAccount implements Exception {}
+
 class UsernameTaken implements Exception {}
 
 class AuthRepository {
@@ -19,6 +21,15 @@ class AuthRepository {
   }).distinct();
 
   Future<MemberProfile> profile(String id) async {
+    // RLS exposes only the signed-in user's own assignments. Never infer
+    // customer access from a failed lookup or an untrusted OAuth claim.
+    final assignments = await _client
+        .from('gym_staff')
+        .select('user_id')
+        .eq('user_id', id)
+        .limit(1)
+        .timeout(const Duration(seconds: 12));
+    if (assignments.isNotEmpty) throw StaffAccount();
     final row = await _client
         .from('profiles')
         .select(
