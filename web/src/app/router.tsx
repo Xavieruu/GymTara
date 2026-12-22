@@ -31,7 +31,7 @@ export default function Router() {
         : access.isError ? <main className="message"><h1>Couldn’t check access</h1>
             <button onClick={() => access.refetch()}>Retry</button></main>
         : !access.data ? <main className="message"><h1>Staff access required</h1>
-            <p>This account has no staff assignment. Sign out to use a different account.</p></main>
+            <p>This dashboard is for gym owners and staff. Customers can sign in on the GymTara Android app. Sign out to use a different account.</p></main>
         : <main className="overview">
             <div className="gym">
               <h1>{access.data.name}</h1>
