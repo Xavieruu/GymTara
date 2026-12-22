@@ -216,6 +216,7 @@ class _CheckInState extends ConsumerState<CheckInScreen> {
         'NFC unavailable',
         'This phone needs NFC to tap. Ask the front desk for help.',
       ),
+      'rate_limited' => ('Too many scans', 'Wait one minute before scanning again.'),
       'signed_out' => ('Sign in again', 'Your session could not be verified.'),
       'cancelled' => ('Scan cancelled', 'Start a new scan when you’re ready.'),
       'timeout' => (

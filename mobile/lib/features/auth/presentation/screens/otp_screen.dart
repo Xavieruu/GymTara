@@ -49,7 +49,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
         await auth.resend(address);
         if (!mounted) return;
         code.clear();
-        seconds = 30;
+        seconds = 60;
         timer = Timer.periodic(const Duration(seconds: 1), (t) {
           setState(() => seconds--);
           if (seconds == 0) t.cancel();
@@ -63,7 +63,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => error = resend ? 'Please wait 30 seconds and retry.' : 'Invalid or expired code. Check your connection or request another code.',
+          () => error = resend ? 'Please wait 60 seconds and retry.' : 'Invalid or expired code. Check your connection or request another code.',
         );
       }
     } finally {

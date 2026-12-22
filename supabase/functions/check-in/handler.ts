@@ -29,7 +29,11 @@ export async function checkIn(req: Request, {url, anon, service}: Config) {
       body: JSON.stringify({person,club:body.gym_id,tag:body.tag_id,digest,method:body.source}),
     });
     if (!result.ok) return error(502);
-    return Response.json(await result.json(), {headers:{"Cache-Control":"no-store"}});
+    const entry = await result.json();
+    if (entry.status === "rate_limited") {
+      return Response.json(entry, {status:429, headers:{"Cache-Control":"no-store","Retry-After":"60"}});
+    }
+    return Response.json(entry, {headers:{"Cache-Control":"no-store"}});
   } catch {
     return error(502);
   }

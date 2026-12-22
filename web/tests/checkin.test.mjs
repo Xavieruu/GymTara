@@ -38,3 +38,11 @@ test('QR fallback preserves the method on the same check-in RPC',async t=>{
   const res=await checkIn(request({...input,source:'qr'}),config)
   assert.equal((await res.json()).status,'duplicate')
 })
+test('shared scan limit returns a non-cacheable retry delay',async t=>{
+  t.mock.method(globalThis,'fetch',async url=>Response.json(
+    url.endsWith('/user')?{id:user}:{ok:false,status:'rate_limited'}))
+  const res=await checkIn(request(input),config)
+  assert.equal(res.status,429)
+  assert.equal(res.headers.get('Retry-After'),'60')
+  assert.equal(res.headers.get('Cache-Control'),'no-store')
+})

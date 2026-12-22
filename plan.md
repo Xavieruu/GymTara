@@ -240,7 +240,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 
 ### 10.1 Authentication and sessions
 - Google OAuth and email sign-in via Supabase Auth.
-- Local email OTP expires after ten minutes with a 30-second resend interval. SMS remains optional.
+- Local email OTP expires after ten minutes with a 60-second resend interval. SMS remains optional.
 - Short-lived access tokens; refresh tokens kept in `flutter_secure_storage` (Keychain/Keystore) on mobile.
 - Role checks enforced in the database (RLS and `gym_staff`), not just in the UI.
 

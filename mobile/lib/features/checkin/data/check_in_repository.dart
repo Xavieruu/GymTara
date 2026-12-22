@@ -105,6 +105,7 @@ class CheckInRepository {
       }
       return (status: status, visits: data['visits_remaining'] as int?);
     } on FunctionException catch (e) {
+      if (e.status == 429) return issue('rate_limited');
       return issue(e.status == 401 ? 'signed_out' : 'unavailable');
     } catch (_) {
       return issue('unavailable');
