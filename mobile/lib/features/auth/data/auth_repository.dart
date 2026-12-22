@@ -98,5 +98,19 @@ class AuthRepository {
     }
   }
 
+  Future<Map<String, dynamic>> exportData(String member) async {
+    final data = await _client.rpc<Map<String, dynamic>>('export_my_data');
+    if (data['profile']['id'] != member || _auth.currentUser?.id != member) {
+      throw StateError('Account changed');
+    }
+    return data;
+  }
+
+  Future<String> accountDeletion(String member, String confirmation) async =>
+      await _client.rpc<String>('account_deletion', params: {
+        'expected_id': member,
+        'confirmation': confirmation,
+      });
+
   Future<void> signOut() => _auth.signOut(scope: SignOutScope.local);
 }

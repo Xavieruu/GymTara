@@ -1,3 +1,4 @@
+import '../../../profile/presentation/privacy_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -96,6 +97,7 @@ class _ConsentState extends ConsumerState<ConsentScreen> {
               style: TextStyle(fontSize: 16, height: 1.5),
             ),
             const SizedBox(height: 16),
+            PrivacyButton(id),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,

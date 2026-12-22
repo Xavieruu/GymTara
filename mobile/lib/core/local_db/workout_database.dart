@@ -16,14 +16,28 @@ class WorkoutDatabase {
     return task;
   }
 
+  static Future<void> erase(String member) {
+    final task = _queue.then((_) async {
+      final name = _name(member);
+      await _storage.delete(key: name);
+      await deleteDatabase('${await getDatabasesPath()}/$name.db');
+    });
+    _queue = task.then<void>((_) {}, onError: (Object _) {});
+    return task;
+  }
+
+  static String _name(String member) {
+    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(member)) {
+      throw ArgumentError('Invalid account');
+    }
+    return 'gymtara.workouts.$member';
+  }
+
   static Future<T> _run<T>(
     String member,
     Future<T> Function(Database) use,
   ) async {
-    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(member)) {
-      throw ArgumentError('Invalid account');
-    }
-    final name = 'gymtara.workouts.$member';
+    final name = _name(member);
     final path = '${await getDatabasesPath()}/$name.db';
     var key = await _storage.read(key: name);
     if (key == null) {

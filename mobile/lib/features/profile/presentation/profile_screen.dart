@@ -1,3 +1,4 @@
+import 'privacy_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -131,6 +132,7 @@ class ProfileScreen extends StatelessWidget {
           PaymentHistory(home!.payments),
         ],
         const SizedBox(height: 20),
+        PrivacyButton(member.id),
         const SignOutButton(),
       ],
     );

@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
 import 'dart:ui' show SemanticsAction;
 import 'dart:async';
 
@@ -129,6 +133,21 @@ class TestAuth implements AuthRepository {
   }
 
   @override
+  Future<Map<String, dynamic>> exportData(String member) async => {
+    'member': member,
+  };
+  String reviewStatus = 'none';
+  int removalAttempts = 0;
+  @override
+  Future<String> accountDeletion(String member, String confirmation) async {
+    if (confirmation == 'request') reviewStatus = 'pending';
+    if (confirmation == 'cancel') reviewStatus = 'none';
+    if (confirmation != 'DELETE') return reviewStatus;
+    removalAttempts++;
+    return 'reauthenticate';
+  }
+
+  @override
   Future<void> signOut() async => events.add(null);
   @override
   Future<void> google() async {
@@ -175,6 +194,70 @@ void main() {
     await t.tap(f);
     await t.pumpAndSettle();
   }
+
+  testWidgets('export is opt-in for workouts and handles picker cancellation', (
+    t,
+  ) async {
+    const channel = MethodChannel('gymtara/export');
+    final files = <Map<String, dynamic>>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      files.add(jsonDecode(call.arguments as String));
+      return files.length > 1;
+    });
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    await launch(t, auth.member);
+    await tap(t, 'Privacy & data');
+    await tap(t, 'Export my data');
+    expect(files.single.containsKey('workouts'), isFalse);
+    expect(find.text('Export cancelled.'), findsOneWidget);
+    expect(auth.removalAttempts, 0);
+    await tap(t, 'Include workouts from this device');
+    await tap(t, 'Export my data');
+    expect(files.last['workouts'], isEmpty);
+    expect(find.text('Export saved.'), findsOneWidget);
+  });
+
+  testWidgets('account deletion requires exact text and handles old sessions', (
+    t,
+  ) async {
+    await launch(t, auth.member);
+    await tap(t, 'Privacy & data');
+    await tap(t, 'Account deletion');
+    await tap(t, 'Request owner review');
+    expect(find.text('Delete permanently'), findsNothing);
+    await tap(t, 'Withdraw request');
+    expect(auth.removalAttempts, 0);
+    await tap(t, 'Cancel');
+    auth.reviewStatus = 'approved';
+    await tap(t, 'Privacy & data');
+    await tap(t, 'Account deletion');
+    final field = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await t.enterText(field, 'delete');
+    await t.pump();
+    expect(
+      t
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Delete permanently'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await t.enterText(field, 'DELETE');
+    await t.pump();
+    await tap(t, 'Delete permanently');
+    expect(auth.removalAttempts, 1);
+    expect(find.textContaining('try within 10 minutes'), findsOneWidget);
+  });
 
   testWidgets('tap opens a single session and refreshes home after a debit', (
     t,
