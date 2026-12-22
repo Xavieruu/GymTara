@@ -76,3 +76,6 @@ th { font-size: .91rem; color: var(--quiet); }
 .attendance td:first-child { overflow-wrap: anywhere; }
 .attendance small { display: block; color: var(--quiet); font-size: .89em; }
 nav a { white-space: nowrap; }
+
+.login .back { min-height: 44px; margin-top: .5rem; }
+.login label + label { margin-top: 1rem; }

@@ -1,22 +1,27 @@
 import { useState, type FormEvent } from 'react'
+import type { LoginMode } from '../login'
 import { useLogin } from '../hooks/useSession'
 
 const local = import.meta.env.DEV && import.meta.env.VITE_SUPABASE_URL === 'http://127.0.0.1:54321'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
-  const [verifying, setVerifying] = useState(false)
+  const [mode, setMode] = useState<LoginMode>('password')
+  const verifying = mode === 'code'
   const login = useLogin()
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function switchMode(next: LoginMode) {
+    login.reset()
+    setMode(next)
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (login.isPending) return
     const fields = new FormData(event.currentTarget)
     const address = email.trim()
     setEmail(address)
-    login.mutate({ email: address, code: verifying ? String(fields.get('code')) : undefined }, {
-      onSuccess: () => { if (!verifying) setVerifying(true) },
-    })
+    if (await login.submit(mode, address, fields) && mode === 'email') switchMode('code')
   }
 
   return (
@@ -31,7 +36,9 @@ export default function LoginPage() {
           <h1>{verifying ? 'Check your email' : 'Staff sign in'}</h1>
           <p>{verifying
             ? <>Open the sign-in link sent to <strong>{email}</strong>. If you received a code instead, enter it below within 10 minutes.</>
-            : 'Use your staff or owner email to access the front desk dashboard.'}</p>
+            : mode === 'password'
+              ? 'Use your GymTara email and password to access the front desk dashboard.'
+              : 'We’ll email a sign-in link or code to your staff or owner account.'}</p>
           {verifying ? (
             <label key="code">Verification code
               <input autoFocus name="code" type="text" inputMode="numeric" autoComplete="one-time-code"
@@ -44,22 +51,30 @@ export default function LoginPage() {
                 onChange={event => setEmail(event.target.value)} />
             </label>
           )}
-          {login.isError && <p role="alert">{verifying
-            ? 'Couldn’t verify the code. Check the digits or request a new code.'
-            : 'Couldn’t send the email. Check your address and connection, then retry after a minute.'}</p>}
+          {mode === 'password' && (
+            <label>Password
+              <input type="password" name="password" autoComplete="current-password"
+                required readOnly={login.isPending} />
+            </label>
+          )}
+          {login.error && <p role="alert">{login.error}</p>}
           <button className="primary" disabled={login.isPending}>
-            {login.isPending ? 'Please wait…' : verifying ? 'Verify and sign in' : 'Send sign-in email'}
+            {login.isPending ? 'Please wait…' : verifying ? 'Verify and sign in' : mode === 'password' ? 'Sign in' : 'Send sign-in email'}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+          <button type="button" className="back" disabled={login.isPending}
+            onClick={() => switchMode(mode === 'password' ? 'email' : 'password')}>
+            {mode === 'password' ? 'Use an email link or code instead' : 'Sign in with password'}
           </button>
           {verifying && (
             <button type="button" className="back" disabled={login.isPending}
-              onClick={() => { login.reset(); setVerifying(false) }}>Change email or resend</button>
+              onClick={() => switchMode('email')}>Change email or resend</button>
           )}
           {local && <div className="local">
             <strong>Local demo</strong>
             {verifying ? <a href="http://127.0.0.1:54324" target="_blank" rel="noreferrer">Open test inbox ↗</a>
               : <button type="button" disabled={login.isPending}
-                  onClick={() => setEmail('mika@gymtara.example')}>Use demo owner</button>}
+                  onClick={() => { setEmail('mika@gymtara.example'); switchMode('email') }}>Use demo owner</button>}
           </div>}
         </form>
       </div>

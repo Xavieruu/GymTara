@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { loadStaffAccess, observeSession, sendCode, signOut, verifyCode } from '../api'
+import { loadStaffAccess, observeSession, sendCode, signInWithPassword, signOut, verifyCode } from '../api'
+import { loginError, type LoginMode } from '../login'
 
 export function useSession() {
   const [id, setId] = useState<string | null>()
@@ -26,11 +27,27 @@ export function useSession() {
 }
 
 export function useLogin() {
-  return useMutation({
-    mutationFn: ({ email, code }: { email: string, code?: string }) =>
-      code ? verifyCode(email, code) : sendCode(email),
-    gcTime: 0,
-  })
+  // Keep credentials out of the shared mutation cache and offline retry queue.
+  const [isPending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(mode: LoginMode, email: string, fields: FormData) {
+    setPending(true)
+    setError('')
+    try {
+      if (mode === 'password') await signInWithPassword(email, String(fields.get('password')))
+      else if (mode === 'code') await verifyCode(email, String(fields.get('code')))
+      else await sendCode(email)
+      return true
+    } catch (err) {
+      setError(loginError(err, mode))
+      return false
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return { submit, isPending, error, reset: () => setError('') }
 }
 
 export function useLogout() {

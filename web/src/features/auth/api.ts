@@ -8,6 +8,11 @@ export function observeSession(update: (id: string | null) => void) {
   return () => data.subscription.unsubscribe()
 }
 
+export async function signInWithPassword(email: string, password: string) {
+  const { error } = await supabase().auth.signInWithPassword({ email, password })
+  if (error) throw error
+}
+
 export async function sendCode(email: string) {
   const { error } = await supabase().auth.signInWithOtp({
     email, options: { shouldCreateUser: false },
