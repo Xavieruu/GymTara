@@ -2,8 +2,7 @@
 
 Staff and owners can use their GymTara email and password from Android.
 Password sign-in sends no email. **Use an email link or code instead**
-keeps the hosted sign-in link and local verification code available. The login page does not create
-accounts. Supabase Auth identifies the user, and the app checks their
+keeps the hosted sign-in link and local verification code available. Google sign-in can create an Auth identity. Access requires an assignment or acceptance of an owner invitation. Supabase Auth identifies the user, and the app checks their
 `gym_staff` role before opening `/dashboard` for Silog Strength Club. The database enforces access
 with RLS. An authenticated member without an assignment gets an access message.
 
@@ -120,3 +119,22 @@ Use Node 24. Run `npm test`, `npm run lint` and `npm run build` in web/.
 Run `supabase test db` from the repository root after seeding. Test a wrong
 code, reload after login, check that legacy gym URLs redirect to /dashboard, and confirm sign-out
 returns to the login page. The local mailbox is for development only.
+
+
+## Staff management
+
+Open **Staff** as the owner. Enter a separate staff email, click **Add staff**
+and **Copy dashboard link**. Share the link with the intended person.
+GymTara sends no invitation email. Invitations expire after seven days.
+New staff use **Continue with Google** on the hosted login page with that exact
+email and choose **Accept staff invitation**. Existing verified accounts can
+also use their password. Use a separate identity from any customer profile.
+
+Owners can cancel an invitation or confirm **Revoke access**. The next
+protected request checks the current assignment. An open tab may still show
+previously loaded content until its next role check. Revocation retains
+the person's account and historical transactions.
+
+For local testing use the demo owner to invite bea@gymtara.example. Open a
+private browser window, sign in with the local inbox code and accept.
+Verify the Staff tab is absent. Revoke the assignment from the owner window.

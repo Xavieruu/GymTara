@@ -135,3 +135,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Separate customer and staff access. Android checks assignments before
   onboarding and home. The web dashboard directs customers to Android.
   See [database restrictions](docs/schema.md#customer-and-staff-accounts).
+
+- [x] Owner-only staff roster, verified email invitations, Google sign-in
+  on the hosted dashboard, cancellation, acceptance and audited revocation.
+  [Staff workflow](web/README.md#staff-management)

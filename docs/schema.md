@@ -320,3 +320,17 @@ Database triggers reject member onboarding, membership changes, payments and
 visits for staff identities, and reject staff assignments for enrolled customers.
 These restrictions apply to the member receiving the service. Staff can still
 record payments and visits for customers. Existing history is preserved.
+
+## Staff management
+
+Only owners can call staff_roster, invite_staff and remove_staff_access.
+The database derives the gym from gym_staff. Invitations are bound to the
+verified address and expire after seven days. my_staff_invitation returns
+only the caller's invitation. accept_staff_invitation consumes it and grants
+staff in one transaction. The inviter must still be an owner. Enrolled and
+onboarded customer identities cannot accept. Only staff assignments matching
+the selected creation time can be revoked. Owners cannot be removed here.
+
+private.staff_invitations and private.staff_events have RLS enabled with
+no client policies or grants. Invite, accept, cancel and revoke operations
+write to staff_events. No invitation email is sent.
