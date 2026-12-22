@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/(login|dashboard|members|plans|tags)", "destination": "/index.html" }
+    { "source": "/(login|dashboard|members|plans|tags|staff)", "destination": "/index.html" }
   ]
 }

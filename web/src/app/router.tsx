@@ -3,7 +3,9 @@ import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { useLogout, useSession } from '../features/auth/hooks/useSession'
 import LoginPage from '../features/auth/pages/LoginPage'
 import AttendancePage from '../features/attendance/pages/AttendancePage'
+import StaffAccess from '../features/staff/StaffAccess'
 
+const StaffPage = lazy(() => import('../features/staff/StaffPage'))
 const MembersPage = lazy(() => import('../features/members/pages/MembersPage'))
 const TagsPage = lazy(() => import('../features/tags/TagsPage'))
 const PlansPage = lazy(() => import('../features/plans/pages/PlansPage'))
@@ -30,8 +32,7 @@ export default function Router() {
         : access.isPending ? <p className="message" role="status">Checking gym access…</p>
         : access.isError ? <main className="message"><h1>Couldn’t check access</h1>
             <button onClick={() => access.refetch()}>Retry</button></main>
-        : !access.data ? <main className="message"><h1>Staff access required</h1>
-            <p>This dashboard is for gym owners and staff. Customers can sign in on the GymTara Android app. Sign out to use a different account.</p></main>
+        : !access.data ? <StaffAccess />
         : <main className="overview">
             <div className="gym">
               <h1>{access.data.name}</h1>
@@ -42,6 +43,7 @@ export default function Router() {
               <NavLink to="/members">Members</NavLink>
               <NavLink to="/plans">Plans</NavLink>
               <NavLink to="/tags">NFC tags</NavLink>
+            {access.data.role === 'owner' && <NavLink to="/staff">Staff</NavLink>}
             </nav>
             <Suspense fallback={<p role="status">Loading…</p>}>
               <Routes>
@@ -49,6 +51,7 @@ export default function Router() {
                 <Route path="/members" element={<MembersPage owner={access.data.role === 'owner'} />} />
                 <Route path="/plans" element={<PlansPage owner={access.data.role === 'owner'} />} />
                 <Route path="/tags" element={<TagsPage owner={access.data.role === "owner"} />} />
+                {access.data.role === 'owner' && <Route path="/staff" element={<StaffPage />} />}
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </Suspense>

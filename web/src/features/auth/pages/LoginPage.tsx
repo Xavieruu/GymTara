@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { LoginMode } from '../login'
-import { useLogin } from '../hooks/useSession'
+import { useGoogleLogin, useLogin } from '../hooks/useSession'
 
 const local = import.meta.env.DEV && import.meta.env.VITE_SUPABASE_URL === 'http://127.0.0.1:54321'
 
@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<LoginMode>('password')
   const verifying = mode === 'code'
   const login = useLogin()
+  const google = useGoogleLogin()
 
   function switchMode(next: LoginMode) {
     login.reset()
@@ -62,6 +63,11 @@ export default function LoginPage() {
             {login.isPending ? 'Please wait…' : verifying ? 'Verify and sign in' : mode === 'password' ? 'Sign in' : 'Send sign-in email'}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
           </button>
+          {!local && mode === 'password' && <>
+            <button className="back" type="button" disabled={google.isPending || login.isPending}
+              onClick={() => google.mutate()}>Continue with Google</button>
+            {google.isError && <p role="alert">Couldn’t start Google sign-in. Try again.</p>}
+          </>}
           <button type="button" className="back" disabled={login.isPending}
             onClick={() => switchMode(mode === 'password' ? 'email' : 'password')}>
             {mode === 'password' ? 'Use an email link or code instead' : 'Sign in with password'}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { loadStaffAccess, observeSession, sendCode, signInWithPassword, signOut, verifyCode } from '../api'
+import { loadStaffAccess, observeSession, sendCode, signInWithGoogle, signInWithPassword, signOut, verifyCode } from '../api'
 import { loginError, type LoginMode } from '../login'
 
 export function useSession() {
@@ -48,6 +48,10 @@ export function useLogin() {
   }
 
   return { submit, isPending, error, reset: () => setError('') }
+}
+
+export function useGoogleLogin() {
+  return useMutation({ mutationFn: signInWithGoogle, retry: false })
 }
 
 export function useLogout() {
