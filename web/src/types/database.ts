@@ -609,6 +609,12 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            "rotating_qr": {
+                Args: {
+                    "target": string;
+                };
+                Returns: string;
+            };
             "sandbox_revenue": {
                 Args: {
                     "report_year": number;
