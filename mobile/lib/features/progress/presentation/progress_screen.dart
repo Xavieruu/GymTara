@@ -5,6 +5,8 @@ import '../../../app/member_ui.dart';
 import '../../home/data/membership_repository.dart';
 import '../../home/providers/membership_providers.dart';
 
+import 'training_panel.dart';
+
 const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 class WeekStrip extends StatelessWidget {
@@ -196,9 +198,25 @@ class ProgressScreen extends ConsumerStatefulWidget {
 }
 
 class _ProgressState extends ConsumerState<ProgressScreen> {
+  bool training = false;
   DateTime? pastMonth, selected;
   @override
   Widget build(BuildContext context) {
+    final toggle = OutlinedButton.icon(
+      onPressed: () => setState(() => training = !training),
+      icon: Icon(training ? Icons.calendar_month : Icons.insights),
+      label: Text(training ? 'View attendance' : 'Workout progress'),
+    );
+    if (training) {
+      return MemberScroll(
+        children: [
+          const Text('Workout progress', style: heading),
+          toggle,
+          const SizedBox(height: 12),
+          TrainingPanel(id: widget.id, today: widget.today),
+        ],
+      );
+    }
     final now = DateTime.utc(widget.today.year, widget.today.month);
     final month = pastMonth ?? now;
     final provider = visitMonthProvider((memberId: widget.id, month: month));
@@ -220,6 +238,7 @@ class _ProgressState extends ConsumerState<ProgressScreen> {
       },
       children: [
         const Text('Attendance', style: heading),
+        toggle,
         const SizedBox(height: 6),
         const Text('Check-ins by day · Manila time', style: caption),
         const SizedBox(height: 18),

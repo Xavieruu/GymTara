@@ -103,3 +103,11 @@ On a disposable Android emulator, run `flutter run -d <emulator-id> -t tool/chec
 The test writes two synthetic sets, closes and reopens the database, checks a second
 account and inspects the encrypted file for a readable SQLite header or plaintext notes.
 Look for `Workout smoke test passed`. Rebuild the normal app before using GymTara.
+
+### Workout progress
+
+Open **Progress → Workout progress** to see eight Monday-based weeks of
+distinct Manila training days and consecutive days through today or yesterday.
+Personal records use the heaviest set, then most reps for a tie. Bodyweight
+sets compete on reps. Exercise names ignore case and extra whitespace.
+These figures use only saved workouts for the current account on this device.

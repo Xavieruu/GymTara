@@ -98,7 +98,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 ## Phase 6: Polish and extras
 - [x] Per-visit passes (one billable visit per day, Asia/Manila)
 - [x] Session timer, set counter and adjustable rest countdown (in memory only)
-- [ ] Progress charts, personal records and streaks
+- [x] Progress charts, personal records and streaks
 - [x] Attendance reports by day, week, month and year with per-member history
 - [x] Owner enrollment, name edits and reversible membership archives
 - [ ] Sandbox revenue reports
