@@ -18,7 +18,7 @@ Both connect to Supabase. The hosted setup works with the desktop turned off.
 
 | Role | Workflow |
 | --- | --- |
-| Customer | Sign in, choose a plan, view receipts and check in with NFC or QR. Log sets and view weekly training, streaks and personal records. Export personal data or request deletion from Profile. |
+| Customer | Sign in, choose a plan, view receipts and check in with NFC or QR. Browse 1,324 offline exercises, save routines, log sets and view weekly training, streaks and personal records. Export personal data or request deletion from Profile. |
 | Staff | Find a member, record cash, handle a manual check-in and follow live attendance. |
 | Owner | Manage staff, membership plans and tags. Show a rotating QR, review deletion requests and compare sandbox receipts by month. |
 

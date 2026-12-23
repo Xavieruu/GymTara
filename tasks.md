@@ -114,6 +114,12 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] [Prioritized review](docs/stabilization.md) and fixes for pass status, QR recovery, reminder scheduling, accessibility and workout progress
 - [ ] Complete the [physical-device and hosted checks](docs/test-checklist.md) before release
 
+## Phase 8: Workout experience
+- [x] Offline exercise library with muscle and equipment filters, search and English instructions
+- [x] Pick a library movement or enter a custom exercise when logging a set
+- [x] Save, reorder, edit, delete and start encrypted per-member routines
+- [x] Include routines in opt-in workout exports
+
 ## Notes and blockers
 
 - 2026-12-23, Phase 6. Passed 339 pgTAP checks, 46 Flutter tests and 30 web tests. Verified Android build 5 signing, emulator reminder scheduling, renewal and cancellation, and the live dashboard bundles. Physical camera and NFC checks on the new version are pending. [Demo walkthrough](docs/demo.md)

@@ -58,7 +58,7 @@ the project URL and publishable key. Back up cloud.p12 and password securely
 for future APK updates. Never upload that directory.
 
 ```sh
-(cd mobile && ORG_GRADLE_PROJECT_gymtaraCloud=true flutter build apk --release --build-number=6 \
+(cd mobile && ORG_GRADLE_PROJECT_gymtaraCloud=true flutter build apk --release --build-number=7 \
   --dart-define=GOOGLE_AUTH_ENABLED=true \
   --dart-define=GYMTARA_AUTH_SCHEME=com.gymtara.gymtara.cloud \
   --dart-define-from-file="$HOME/.config/gymtara/cloud.json")

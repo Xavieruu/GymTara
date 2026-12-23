@@ -402,3 +402,11 @@ gymtara/
 2. Create the Supabase project (local CLI plus one hosted) and write the first migration (tables from section 7 plus RLS).
 3. Buy 2 to 3 NTAG215 stickers and run the **Phase 0 NFC spike**.
 4. Scaffold `web/` and `mobile/`, confirm both sign in through Supabase, then continue down the roadmap.
+
+### Phase 8 workout library
+
+The customer app bundles English exercise metadata and instruction steps.
+It does not fetch media. The catalog is shared, while routine names,
+ordered exercise lists and logged sets are local to the signed-in member.
+The workout timer starts when a member starts a routine. Only explicitly
+logged sets become history. See the [mobile guide](mobile/README.md#exercise-data).

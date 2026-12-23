@@ -20,3 +20,11 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [ ] Enable reminders, renew and sync. Check actual delivery, denied permission and sign-out on the target phone.
 - [ ] With TalkBack and a desktop screen reader, distinguish similarly named tags and account requests. Test keyboard focus when opening, cancelling and closing dialogs.
 - [ ] Verify hosted role revocation and exports with separate test accounts. Rehearse backup restoration and review the [security checklist](security-review.md).
+
+## Exercise library and routines
+
+- [x] Load the catalog without a network connection and check all source IDs and English instructions.
+- [x] Search for an exercise, inspect steps and use the selection in a set.
+- [x] Create and launch a routine. Confirm no sets are counted until logged.
+- [x] Upgrade a disposable Android database. Check saved sessions, member isolation, editing, reordering and deletion.
+- [ ] On a physical phone, restart the app and check a saved routine, log sets and inspect the optional JSON export.
