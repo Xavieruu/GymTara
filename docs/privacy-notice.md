@@ -16,11 +16,11 @@ the development inbox. Use the Phase 5 privacy review before real enrollment.
 
 GymTara uses Supabase to sign you in and store your email, profile, age confirmation and consent. Silog Strength Club staff can see member details, attendance and payment summaries to manage access and handle corrections. Contact the front desk to correct or question a record.
 
-Review periods are 12 months for attendance and 24 months for payments and audit records. Reviews are manual. Workout logs stay on this device unless you export them.
+Review periods are 12 months for attendance and 24 months for payments and audit records. Reviews are manual. Workout logs and saved routines stay on this device unless you export them.
 
 Open **Privacy & data** on the consent screen or under **My profile**.
 The JSON export contains your profile, sign-in provider names, memberships,
-payment summaries, visits and audit actions. Workout logs are optional.
+payment summaries, visits and audit actions. Workout logs and saved routines are optional.
 Choose a private location. The file is unencrypted and cloud folders may sync it.
 
 **Account deletion** lets you request owner review or withdraw the request.
@@ -31,7 +31,7 @@ confirm within seven days. Final removal requires a session started within
 ten minutes and typing
 `DELETE`. Export first. Deletion ends access and unused visits, removes your
 GymTara login, profile, memberships, attendance, individual payment and audit
-history and attempts to erase workouts on this device. It does not issue refunds.
+history and attempts to erase workouts and routines on this device. It does not issue refunds.
 Pending payments need resolution first. Staff accounts require separate review.
 Monthly totals without direct identifiers remain in a restricted table.
 Clear app storage on other devices and delete copies you saved separately.

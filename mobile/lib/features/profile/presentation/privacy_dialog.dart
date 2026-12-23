@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/local_db/workout_database.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../workouts/providers/workout_providers.dart';
+import '../../workouts/providers/routine_providers.dart';
 
 class PrivacyButton extends StatelessWidget {
   const PrivacyButton(this.member, {super.key});
@@ -68,6 +69,9 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
       final data = await ref.read(authProvider).exportData(widget.member);
       if (!mounted) return;
       if (workouts) {
+        final saved = await ref.read(routineRepository).list(widget.member);
+        if (!mounted) return;
+        data['routines'] = saved.map((r)=>r.export).toList();
         final history = await ref
             .read(workoutRepository)
             .history(widget.member);
@@ -158,7 +162,7 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Review periods are 12 months for attendance and 24 months for payments and audit records. Reviews are manual. Workout logs stay on this device unless you export them.',
+              'Review periods are 12 months for attendance and 24 months for payments and audit records. Reviews are manual. Workout logs and routines stay on this device unless you export them.',
             ),
             const Divider(height: 28),
             const Text(
@@ -167,6 +171,7 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Include workouts from this device'),
+              subtitle: const Text('Includes saved routines.'),
               value: workouts,
               onChanged: busy ? null : (v) => setState(() => workouts = v!),
             ),
@@ -205,7 +210,7 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
               child: const Text('Withdraw request'),
             ),
             const Text(
-              'This permanently ends your membership, including unused visits. It removes your GymTara login, profile, attendance, payment history and workouts on this device. Monthly payment and audit totals remain. Other devices, backups, saved exports and your Google account are separate.',
+              'This permanently ends your membership, including unused visits. It removes your GymTara login, profile, attendance, payment history, workouts and routines on this device. Monthly payment and audit totals remain. Other devices, backups, saved exports and your Google account are separate.',
             ),
             const SizedBox(height: 12),
             const Text(

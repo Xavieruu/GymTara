@@ -33,6 +33,10 @@ class WorkoutDatabase {
     return 'gymtara.workouts.$member';
   }
 
+  static Future<void> _addRoutines(Database db) => db.execute(
+    "CREATE TABLE routines (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL CHECK(length(trim(name))>0), exercises TEXT NOT NULL)",
+  );
+
   static Future<T> _run<T>(
     String member,
     Future<T> Function(Database) use,
@@ -50,9 +54,13 @@ class WorkoutDatabase {
     final db = await openDatabase(
       path,
       password: key,
-      version: 1,
+      version: 2,
+      onUpgrade: (db, oldVersion, _) async {
+        if (oldVersion < 2) await _addRoutines(db);
+      },
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) async {
+        await _addRoutines(db);
         await db.execute(
           'CREATE TABLE workout_sessions (started INTEGER PRIMARY KEY, seconds INTEGER NOT NULL CHECK(seconds>=0))',
         );

@@ -9,6 +9,8 @@ import '../../../core/domain/workout.dart';
 import '../providers/workout_providers.dart';
 import 'set_editor.dart';
 import 'exercise_library.dart';
+import '../domain/routine.dart';
+import 'routines.dart';
 import 'history.dart';
 
 final workoutClock = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -25,6 +27,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   DateTime? start, restUntil;
   Timer? timer;
   int rest = 90;
+  Routine? routine;
   final lifts = <Lift>[];
   int get sets => lifts.length;
   bool saving = false, failed = false;
@@ -50,7 +53,8 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     });
   }
 
-  void begin() {
+  void begin([Routine? selected]) {
+    routine = selected;
     setState(() => start = ref.read(workoutClock)());
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
@@ -142,6 +146,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     setState(() {
       failed = false;
       saving = false;
+      routine = null;
       start = null;
       restUntil = null;
       lifts.clear();
@@ -260,6 +265,18 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
               onPressed: saving ? null : () => edit(),
               child: const Text('Complete set'),
             ),
+          if (routine case final plan?) ...[
+            const SizedBox(height: 12),
+            Text(plan.name, style: section),
+            const Text('Tap an exercise to log a set.', style: caption),
+            for (final exercise in plan.exercises)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(exercise),
+                trailing: const Icon(Icons.add_circle_outline, color: cobalt),
+                onTap: saving ? null : () => edit(null, exercise),
+              ),
+          ],
           if (failed)
             Semantics(
               liveRegion: true,
@@ -301,7 +318,10 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           icon: const Icon(Icons.menu_book_rounded),
           label: const Text('Exercise library'),
         ),
-        if (!running && widget.visible) WorkoutHistory(widget.member),
+        if (!running && widget.visible) ...[
+          Routines(member: widget.member, start: begin),
+          WorkoutHistory(widget.member),
+        ],
       ],
     );
   }

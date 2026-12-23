@@ -141,3 +141,21 @@ Choose **Workouts → Exercise library** to search by name, body area,
 muscle or equipment. Open a result for instructions and start a workout.
 During a session, use **Complete set → Browse exercises** or type a custom
 name. Enter your actual reps and weight before saving the set.
+
+### Saved routines
+
+Go to **Workouts → New routine**. Name the routine, add catalog entries
+or custom exercises, then use the arrows to change their order. Save and
+tap the routine to start. Tap a movement for each completed set and enter
+actual reps and weight. Starting a routine never adds sets automatically.
+The pencil edits a saved routine, including deletion. Saved sessions remain
+in history when you edit or delete a routine.
+
+Routines use version 2 of the encrypted member database. Upgrading adds
+a routines table without replacing sessions or sets. The optional workout
+export includes routine names and ordered exercises. A local database
+from version 2 requires a compatible build to read it.
+
+To exercise migration, isolation and CRUD on an emulator, run
+`flutter run -t tool/check_routines.dart`. This uses disposable non-UUID
+accounts and opens the local exercise catalog when the checks finish.

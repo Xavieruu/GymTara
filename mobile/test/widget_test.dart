@@ -1,3 +1,7 @@
+import 'package:gymtara/features/workouts/domain/routine.dart';
+import 'package:gymtara/features/workouts/data/routine_repository.dart';
+import 'package:gymtara/features/workouts/providers/routine_providers.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -22,6 +26,20 @@ import 'package:gymtara/features/home/providers/membership_providers.dart';
 
 import 'package:gymtara/features/checkin/data/check_in_repository.dart';
 import 'package:gymtara/features/checkin/providers/check_in_provider.dart';
+
+class FakeRoutines implements RoutineRepository {
+  final saved = <String, List<Routine>>{};
+  @override
+  Future<List<Routine>> list(String member) async => saved[member] ?? [];
+  @override
+  Future<void> save(String member, Routine routine) async {
+    (saved[member] ??= []).add(Routine(routine.name, routine.exercises, id: 1));
+  }
+
+  @override
+  Future<void> remove(String member, int id) async =>
+      saved[member]?.removeWhere((r) => r.id == id);
+}
 
 class FakeWorkouts implements WorkoutRepository {
   final saved = <String, List<Workout>>{};
@@ -177,6 +195,7 @@ void main() {
         overrides: [
           authProvider.overrideWithValue(auth),
           checkInProvider.overrideWithValue(checkIn),
+          routineRepository.overrideWithValue(FakeRoutines()),
           workoutRepository.overrideWithValue(workouts),
           workoutClock.overrideWithValue(t.binding.clock.now),
           membershipProvider.overrideWithValue(membership),
@@ -221,6 +240,8 @@ void main() {
     await tap(t, 'Include workouts from this device');
     await tap(t, 'Export my data');
     expect(files.last['workouts'], isEmpty);
+    expect(files.last['routines'], isEmpty);
+    expect(files.first.containsKey('routines'), isFalse);
     expect(find.text('Export saved.'), findsOneWidget);
   });
 
@@ -309,6 +330,34 @@ void main() {
     expect(find.text('Already checked in'), findsOneWidget);
     expect(checkIn.scans, 2);
   });
+
+  testWidgets(
+    'create a routine and start a workout without logging phantom sets',
+    (t) async {
+      auth.accepted = true;
+      await launch(t, auth.member);
+      await tap(t, 'Workouts');
+      await tap(t, 'New routine');
+      await tap(t, 'Save routine');
+      expect(find.textContaining('at least one exercise'), findsOneWidget);
+      await t.enterText(find.byType(TextFormField), 'Push day');
+      await tap(t, 'Add custom exercise');
+      await t.enterText(find.byType(TextField).last, 'Incline press');
+      await tap(t, 'Add');
+      await tap(t, 'Save routine');
+      await tap(t, 'Push day');
+      expect(find.text('0 sets completed'), findsOneWidget);
+      await tap(t, 'Incline press');
+      expect(
+        t.widget<TextField>(find.byType(TextField).first).controller!.text,
+        'Incline press',
+      );
+      await tap(t, 'Cancel');
+      await tap(t, 'Finish workout');
+      await tap(t, 'Finish');
+      expect(workouts.saved, isEmpty);
+    },
+  );
 
   testWidgets('tabs preserve the workout and center action checks in', (
     t,
@@ -680,6 +729,7 @@ void main() {
           overrides: [
             authProvider.overrideWithValue(auth),
             checkInProvider.overrideWithValue(checkIn),
+            routineRepository.overrideWithValue(FakeRoutines()),
             workoutRepository.overrideWithValue(workouts),
             workoutClock.overrideWithValue(t.binding.clock.now),
             membershipProvider.overrideWithValue(membership),
