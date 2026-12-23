@@ -44,7 +44,8 @@ flutter run --dart-define-from-file=env.json
   starts the rest timer. The next set suggests the last exercise, reps and weight.
   Tap a set to edit it or open its menu to remove it. Switching tabs keeps the timer running.
   **Finish workout → Finish** saves sessions with at least one set. Expand an entry under
-  **Workout history** to see the sets. Closing the app or signing out clears unfinished sets.
+  **Workout history** to see the sets. The summary shows duration, sets, reps, movements and total weight
+  lifted (reps × external kg, with bodyweight contributing zero).
   Finished sessions stay encrypted on this phone for the same account. Uninstalling the app
   or clearing its data removes the history. There is no cloud backup.
 - **Check in** opens the NFC reader from any tab. Choose **Scan QR code** to use the camera instead. Both methods return you to the same tab.
@@ -151,10 +152,31 @@ actual reps and weight. Starting a routine never adds sets automatically.
 The pencil edits a saved routine, including deletion. Saved sessions remain
 in history when you edit or delete a routine.
 
-Routines use version 2 of the encrypted member database. Upgrading adds
-a routines table without replacing sessions or sets. The optional workout
-export includes routine names and ordered exercises. A local database
-from version 2 requires a compatible build to read it.
+Choose **Routine templates** for a customizable Push, Pull, Legs, Upper body
+or Lower body routine. Each of the 11 movements in these templates has an
+original two-position sketch in the library alongside its written steps.
+The sketches show the motion only. Refer to the steps for grip and setup.
+
+Star a catalog entry to pin it under **Favorites**. **Recent** matches
+library entries against the last 20 distinct exercise names in saved workouts.
+In the set editor, the previous workout hint uses the last saved set for that
+name, ignoring case. Enter the reps and weight you actually completed.
+
+### Resume a workout
+
+GymTara saves the start time, routine, rest settings and logged sets to
+an encrypted draft after changes. Unsubmitted text stays in the editor.
+Reopen **Workouts** with the same account to resume or discard a draft.
+Elapsed time includes time away. Finishing with sets saves the session
+and clears its draft together. An empty session leaves no history.
+
+Build 8 upgrades the encrypted database to version 4. Version 3 adds
+favorites and version 4 adds the draft. Older builds cannot open that
+upgraded database. For a rollback, keep the current database helper and
+ship a compatible higher-numbered build. Avoid uninstalling or clearing data.
+**Profile → Privacy & data → Include workouts from this device** adds
+history, routines, favorite IDs and any draft to the exported JSON.
+Protect the file as private data. It is unencrypted and there is no import flow.
 
 To exercise migration, isolation and CRUD on an emulator, run
 `flutter run -t tool/check_routines.dart`. This uses disposable non-UUID

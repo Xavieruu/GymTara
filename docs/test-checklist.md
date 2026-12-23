@@ -28,3 +28,11 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [x] Create and launch a routine. Confirm no sets are counted until logged.
 - [x] Upgrade a disposable Android database. Check saved sessions, member isolation, editing, reordering and deletion.
 - [ ] On a physical phone, restart the app and check a saved routine, log sets and inspect the optional JSON export.
+
+## Build 8 workouts
+
+- [x] Verify template coverage, favorites, recent movements, last-set hints, summaries and opt-in export in Flutter tests.
+- [x] Restore a draft after restarting the widget tree and finish it once.
+- [x] Verify encrypted schema migration, separate member favorites and drafts, and draft removal after saving on an Android emulator.
+- [ ] On a phone, star a movement, save a template copy, log a set, close the app and resume under the same account. Confirm the clock includes time away.
+- [ ] Finish once, check summary totals, reopen the exercise and check previous performance. Verify that discarding another draft leaves history unchanged.

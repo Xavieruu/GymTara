@@ -97,7 +97,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 
 ## Phase 6: Polish and extras
 - [x] Per-visit passes (one billable visit per day, Asia/Manila)
-- [x] Session timer, set counter and adjustable rest countdown (in memory only)
+- [x] Session timer, set counter and adjustable rest countdown
 - [x] Progress charts, personal records and streaks
 - [x] Attendance reports by day, week, month and year with per-member history
 - [x] Owner enrollment, name edits and reversible membership archives
@@ -119,6 +119,15 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Pick a library movement or enter a custom exercise when logging a set
 - [x] Save, reorder, edit, delete and start encrypted per-member routines
 - [x] Include routines in opt-in workout exports
+
+## Phase 9: Workout enhancements
+- [x] Show the previous saved reps and weight while logging a matching exercise
+- [x] Summarize each finished workout with duration, sets, reps, exercise count and load
+- [x] Add five editable templates and original movement diagrams for all 11 template exercises
+- [x] Support favorites and recently logged movements in the offline library
+- [x] Resume or discard encrypted per-member drafts across restarts
+- [x] Include favorites and drafts in optional workout exports
+- [ ] Complete the Build 8 [physical phone checks](docs/test-checklist.md)
 
 ## Notes and blockers
 

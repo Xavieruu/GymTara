@@ -117,7 +117,7 @@ entries with Realtime updates and manual refresh.
 ### 5.3 Workout tracking (local only)
 - Member logs sessions: exercises, sets, reps, weight, notes.
 - Stored in **local SQLite on the phone**. Never sent to the gym's database.
-- Optional **encrypted backup/export** the member controls (file export, or their own cloud drive).
+- Members can opt into an unencrypted JSON export. Encrypted backup remains a future feature.
 - Progress charts, personal records, rest timer, and streaks are computed locally (Phase 2).
 
 ### 5.4 Payments (sandbox) and cash
@@ -190,7 +190,7 @@ Notes:
 - Only owners can edit plans, tags, and `gym_staff`.
 - Clients cannot insert into `check_ins`, `payments`, `memberships` (beyond creating their own `pending` row via a function), `gym_staff`, or `audit_log`. Only Edge Functions (service role) can.
 
-**Local (phone) tables, SQLCipher:** `workout_sessions` and `sets`. Each set stores its exercise name. Personal records and streaks are derived locally from saved workouts.
+**Local (phone) tables, SQLCipher:** `workout_sessions`, `sets`, `routines`, `favorites` and `draft`. Each set stores its exercise name. Personal records and streaks are derived locally from saved workouts.
 
 ---
 
@@ -410,3 +410,10 @@ It does not fetch media. The catalog is shared, while routine names,
 ordered exercise lists and logged sets are local to the signed-in member.
 The workout timer starts when a member starts a routine. Only explicitly
 logged sets become history. See the [mobile guide](mobile/README.md#exercise-data).
+
+### Phase 9 workout enhancements
+
+The offline library supports favorites, recently logged movements and illustrated
+template exercises. The set editor shows prior performance. Members can customize
+five templates, resume a draft and review the totals after saving. See the
+[mobile guide](mobile/README.md#resume-a-workout) for storage and rollback details.
