@@ -138,3 +138,11 @@ the person's account and historical transactions.
 For local testing use the demo owner to invite bea@gymtara.example. Open a
 private browser window, sign in with the local inbox code and accept.
 Verify the Staff tab is absent. Revoke the assignment from the owner window.
+
+### Sandbox revenue
+
+Owners can open **Revenue** and move between years. Totals count paid cash
+and PayMongo test receipts by Manila settlement month, including monthly
+amounts retained after customer deletion. This single-gym report shows gross
+receipts. It excludes pending, failed and cancelled payments. Test payments
+have no real settlement value. Staff and customers cannot call the report.

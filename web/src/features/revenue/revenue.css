@@ -1,0 +1,22 @@
+.revenue { font-variant-numeric: tabular-nums; min-width: 0; }
+.year-picker { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+.year-picker button { min-width:44px; min-height:44px; border-radius:.75rem; background:#edf2ff; padding:0 .8rem; }
+.year-picker button:disabled { cursor:default; }
+.revenue dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; margin-bottom:1.5rem; }
+.revenue dl div { padding:1.2rem; border-radius:1rem; background:#eff4ff; }
+.revenue dl div:first-child { color:white; background:#183cb9; }
+.revenue dd { font-size:clamp(1.4rem,2.5vw,2.1rem); font-weight:800; letter-spacing:-.04em; overflow-wrap:anywhere; }
+.receipt-scroll { overflow:auto; }
+.revenue table { width:100%; border-collapse:collapse; white-space:nowrap; }
+.revenue :is(th,td) { padding:.75rem; border-bottom:1px solid var(--line); text-align:right; }
+.revenue th:first-child { text-align:left; position:sticky; left:0; background:white; }
+.revenue thead { color:var(--quiet); font-size:.9rem; }
+.revenue-note { font-size:.9rem; margin-top:1rem; }
+@media(max-width:640px) {
+  .revenue :is(table,tbody,tr) { display:block; }
+  .revenue thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .revenue th:first-child { display:block; background:#eff4ff; border-radius:.5rem; }
+  .revenue td { display:flex; flex-wrap:wrap; gap:.25rem; justify-content:space-between; padding:.5rem; }
+  .revenue td::before { content:attr(data-label); color:var(--quiet); }
+  .revenue tr { margin-bottom:1rem; }
+}

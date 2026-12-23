@@ -101,7 +101,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Progress charts, personal records and streaks
 - [x] Attendance reports by day, week, month and year with per-member history
 - [x] Owner enrollment, name edits and reversible membership archives
-- [ ] Sandbox revenue reports
+- [x] Sandbox revenue reports
 - [ ] Expiry reminders (push notifications)
 - [ ] Optional: rotating QR at the front desk, app links with a domain
 - [ ] Demo script and final README
