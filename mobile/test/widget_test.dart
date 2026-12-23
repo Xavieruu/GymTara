@@ -359,6 +359,29 @@ void main() {
     },
   );
 
+  testWidgets('editor follows the last matching set in saved history', (
+    t,
+  ) async {
+    auth.accepted = true;
+    workouts.saved[auth.member.id] = [
+      Workout(DateTime(2026), 30, [
+        Lift.parse('Curl', '6', '12', '')!,
+        Lift.parse('Curl', '8', '10', '')!,
+      ]),
+    ];
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    await tap(t, 'Start workout');
+    await tap(t, 'Complete set');
+    final field = find.byType(TextFormField).first;
+    await t.enterText(field, ' curl ');
+    await t.pumpAndSettle();
+    expect(find.text('Last workout · 8 reps · 10 kg'), findsOneWidget);
+    await t.enterText(field, 'Squat');
+    await t.pumpAndSettle();
+    expect(find.textContaining('Last workout ·'), findsNothing);
+  });
+
   testWidgets('tabs preserve the workout and center action checks in', (
     t,
   ) async {

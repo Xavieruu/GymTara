@@ -13,7 +13,7 @@ void main() {
       await t.pumpWidget(
         ProviderScope(
           overrides: [exerciseCatalog.overrideWith((_) async => catalog!)],
-          child: const MaterialApp(home: Scaffold(body: SetEditor(number: 1))),
+          child: const MaterialApp(home: Scaffold(body: SetEditor(member: 'test', number: 1))),
         ),
       );
       await t.tap(find.text('Browse exercises'));

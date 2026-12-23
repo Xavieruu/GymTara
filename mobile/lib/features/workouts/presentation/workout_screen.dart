@@ -76,6 +76,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       useSafeArea: true,
       showDragHandle: true,
       builder: (_) => SetEditor(
+        member: widget.member,
         number: (index ?? sets) + 1,
         editing: index != null,
         selected: selected,
