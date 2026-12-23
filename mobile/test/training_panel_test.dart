@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymtara/features/progress/presentation/training_panel.dart';
 import 'package:gymtara/features/workouts/providers/workout_providers.dart';
-import 'package:gymtara/features/workouts/data/workout.dart';
+import 'package:gymtara/core/domain/workout.dart';
 
 void main() {
   testWidgets(

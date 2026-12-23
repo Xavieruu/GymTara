@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gymtara/features/workouts/data/workout.dart';
+import 'package:gymtara/core/domain/workout.dart';
 
 void main() {
   test('workouts and local database have no network imports', () {

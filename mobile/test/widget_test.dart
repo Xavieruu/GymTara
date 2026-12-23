@@ -13,7 +13,7 @@ import 'package:gymtara/app/app.dart';
 import 'package:gymtara/features/workouts/presentation/workout_screen.dart';
 import 'package:gymtara/features/workouts/data/workout_repository.dart';
 import 'package:gymtara/features/workouts/providers/workout_providers.dart';
-import 'package:gymtara/features/workouts/data/workout.dart';
+import 'package:gymtara/core/domain/workout.dart';
 import 'package:gymtara/core/config/env.dart';
 import 'package:gymtara/features/auth/data/auth_repository.dart';
 import 'package:gymtara/features/auth/providers/auth_providers.dart';

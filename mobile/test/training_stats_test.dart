@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymtara/features/progress/domain/training_stats.dart';
-import 'package:gymtara/features/workouts/data/workout.dart';
+import 'package:gymtara/core/domain/workout.dart';
 
 void main() {
   final today = DateTime.utc(2026, 12, 23);

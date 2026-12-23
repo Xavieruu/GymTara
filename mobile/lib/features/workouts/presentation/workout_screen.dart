@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/member_ui.dart';
-import '../data/workout.dart';
+import '../../../core/domain/workout.dart';
 import '../providers/workout_providers.dart';
 import 'set_editor.dart';
 import 'history.dart';

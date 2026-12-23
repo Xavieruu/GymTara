@@ -1,4 +1,4 @@
-import '../../workouts/data/workout.dart';
+import '../../../core/domain/workout.dart';
 
 class TrainingStats {
   TrainingStats(List<Workout> history, DateTime today) {

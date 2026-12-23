@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/workout.dart';
+import '../../../core/domain/workout.dart';
 import '../data/workout_repository.dart';
 
 final workoutRepository = Provider((_) => WorkoutRepository());

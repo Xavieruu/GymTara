@@ -1,5 +1,5 @@
 import '../../../core/local_db/workout_database.dart';
-import 'workout.dart';
+import '../../../core/domain/workout.dart';
 
 class WorkoutRepository {
   Future<void> save(String member, Workout workout) => WorkoutDatabase.run(

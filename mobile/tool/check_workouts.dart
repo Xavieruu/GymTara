@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:gymtara/features/workouts/data/workout.dart';
+import 'package:gymtara/core/domain/workout.dart';
 import 'package:gymtara/features/workouts/data/workout_repository.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 

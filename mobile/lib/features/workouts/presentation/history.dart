@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/member_ui.dart';
-import '../data/workout.dart';
+import '../../../core/domain/workout.dart';
 import '../providers/workout_providers.dart';
 
 String display(int seconds) {

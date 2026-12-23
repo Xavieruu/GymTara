@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/member_ui.dart';
-import '../data/workout.dart';
+import '../../../core/domain/workout.dart';
 
 class SetEditor extends StatefulWidget {
   const SetEditor({

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/member_ui.dart';
 import '../../workouts/providers/workout_providers.dart';
-import '../domain/training_stats.dart';
+import '../providers/training_providers.dart';
 
 class TrainingPanel extends ConsumerWidget {
   const TrainingPanel({super.key, required this.id, required this.today});
@@ -12,17 +12,16 @@ class TrainingPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = workoutHistory(id);
+    final provider = trainingStats((member: id, today: today));
     return ref
         .watch(provider)
         .when(
           loading: () => const LinearProgressIndicator(),
           error: (_, _) => TextButton(
-            onPressed: () => ref.invalidate(provider),
+            onPressed: () => ref.invalidate(workoutHistory(id)),
             child: const Text('Could not load workouts. Retry'),
           ),
-          data: (history) {
-            final stats = TrainingStats(history, today);
+          data: (stats) {
             if (stats.records.isEmpty) {
               return const Surface(
                 child: Text(
