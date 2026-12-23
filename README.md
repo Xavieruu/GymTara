@@ -1,15 +1,47 @@
 # GymTara
 
-A personal gym management project for one fictional gym, Silog Strength Club. Flutter members
-and React staff share a Supabase backend. Workout data stays on the phone.
+GymTara is a single-gym prototype for Silog Strength Club. Customers use
+Android. Owners and staff use the [web dashboard](https://gymtara.vercel.app).
+Both connect to Supabase. The hosted setup works with the desktop turned off.
 
-- [Android member app](mobile/README.md) — digital pass, NFC and QR check-in, attendance calendar, encrypted workout log and profile
-- [Staff dashboard](web/README.md) — owner and staff sign-in, attendance, plans, member search and [cash payments](web/README.md#cash-payments)
-- [Database and demo accounts](docs/schema.md#local-demo-data) — local migrations, seed and RLS tests
-- [NFC entrance check-in](docs/nfc-check-in.md) — register a sticker, tap on Android and verify live attendance
-- [NFC test app](docs/nfc-spike.md) — separate Android experiment with local receipts
+## Start here
 
-Use local development data only. The NFC experiment does not authorize access
-or record real attendance. See [the roadmap](plan.md) and [current tasks](tasks.md).
+- [Six-minute demo](docs/demo.md) and [local demo accounts](docs/schema.md#local-demo-data)
+- [Cloud setup and signed Android build](docs/cloud.md)
+- [Android development](mobile/README.md) and [web development](web/README.md)
+- [Privacy and retention](docs/privacy-notice.md), [access review](docs/security-review.md)
+  and [incident response](docs/incident-response.md)
 
-[Hosted prototype setup and phone test](docs/cloud.md)
+## What to try
+
+| Role | Workflow |
+| --- | --- |
+| Customer | Sign in, choose a plan, view receipts and check in with NFC or QR. Log sets and view weekly training, streaks and personal records. Export personal data or request deletion from Profile. |
+| Staff | Find a member, record cash, handle a manual check-in and follow live attendance. |
+| Owner | Manage staff, membership plans and tags. Show a rotating QR, review deletion requests and compare sandbox receipts by month. |
+
+Check-in needs internet. The server bills at most one visit per Manila day,
+including returns through different entrance methods. Read the
+[entrance guide](docs/nfc-check-in.md) for setup and limitations. The
+[standalone NFC experiment](docs/nfc-spike.md) is separate from attendance.
+
+Saved workouts stay encrypted on the phone until explicitly exported.
+Local expiry reminders use the last synced monthly plan. Reopen the app
+after renewal. Payment integrations use sandbox credentials only.
+
+## Development
+
+Use the Supabase CLI and a running container engine, Flutter with the Android
+SDK, and Node with TypeScript stripping support. From the repository root,
+start the local stack and run the checks below. Keep credentials out of Git.
+Use disposable accounts for test payments and deletion.
+
+```sh
+supabase start
+supabase test db
+(cd web && npm ci && npm run lint && npm test && npm run build)
+(cd mobile && flutter pub get && flutter analyze && flutter test --dart-define=GOOGLE_AUTH_ENABLED=true --dart-define=GYMTARA_AUTH_SCHEME=com.gymtara.gymtara.cloud)
+```
+
+See the [roadmap](plan.md), [checklist](tasks.md) and [schema](docs/schema.md)
+for remaining launch decisions and access rules.

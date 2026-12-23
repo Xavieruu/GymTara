@@ -352,3 +352,14 @@ live member. See [access review](security-review.md) and
 
 `private.entry_limits` serializes scans per Auth user before tag lookup.
 The limit applies across methods and gyms. Manual entry remains separate.
+
+## Phase 6
+
+Keep the internal schemas `gym_reports` and `entrance` outside the API.
+The authenticated invoker functions `sandbox_revenue` and `rotating_qr`
+use the existing owner role check. The former combines paid receipts
+and monthly closed-account aggregates for the single gym. Revisit the
+aggregate design before adding gyms. The latter issues random short-lived
+codes for active tags. `private.entrance_codes` has RLS and no direct
+client access. Expired rows are rejected by server time and removed on
+the next issuance. NFC, static QR and rotating QR share the visit ledger.

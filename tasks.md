@@ -106,11 +106,13 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [ ] Remote push delivery if a messaging service is selected
 - [x] Optional: rotating QR at the front desk
 - [ ] Optional: verified app links when a domain is available
-- [ ] Demo script and final README
+- [x] Demo script and final README
 
 ---
 
 ## Notes and blockers
+
+- 2026-12-23, Phase 6. Passed 339 pgTAP checks, 46 Flutter tests and 30 web tests. Verified Android build 5 signing, emulator reminder scheduling, renewal and cancellation, and the live dashboard bundles. Physical camera and NFC checks on the new version are pending. [Demo walkthrough](docs/demo.md)
 
 - 2026-12-21, local check-in verification. Flutter analysis, Android debug build,
   36 Flutter tests, web lint/build, 26 web tests and 248 database checks passed.
