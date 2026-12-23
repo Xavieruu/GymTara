@@ -6,6 +6,8 @@ Both connect to Supabase. The hosted setup works with the desktop turned off.
 
 ## Start here
 
+- [Stabilization review](docs/stabilization.md), [API contracts](docs/api.md) and [release checks](docs/test-checklist.md)
+
 - [Six-minute demo](docs/demo.md) and [local demo accounts](docs/schema.md#local-demo-data)
 - [Cloud setup and signed Android build](docs/cloud.md)
 - [Android development](mobile/README.md) and [web development](web/README.md)

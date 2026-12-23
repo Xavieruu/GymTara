@@ -190,7 +190,7 @@ Notes:
 - Only owners can edit plans, tags, and `gym_staff`.
 - Clients cannot insert into `check_ins`, `payments`, `memberships` (beyond creating their own `pending` row via a function), `gym_staff`, or `audit_log`. Only Edge Functions (service role) can.
 
-**Local (phone) tables, SQLCipher:** `workout_sessions` and `sets`. Each set stores its exercise name. Personal records and settings are planned.
+**Local (phone) tables, SQLCipher:** `workout_sessions` and `sets`. Each set stores its exercise name. Personal records and streaks are derived locally from saved workouts.
 
 ---
 
@@ -313,7 +313,7 @@ The static token only proves "this came from a tag the gym registered," not "the
 - Per-visit passes
 - Workout history, personal records, progress charts, rest timer, streaks
 - Admin reports: daily/weekly attendance, peak hours, revenue (sandbox)
-- Expiry reminders (push notifications)
+- Local Android expiry reminders are available. Remote push delivery is pending.
 - Staff manual check-in and access revoke polish
 
 ### Stretch ideas
