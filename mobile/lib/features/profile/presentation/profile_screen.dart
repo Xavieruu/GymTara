@@ -133,7 +133,7 @@ class ProfileScreen extends StatelessWidget {
           PaymentHistory(home!.payments),
         ],
         const SizedBox(height: 20),
-        if (home != null) ExpirySwitch(member: member.id, home: home!),
+        if (home != null) ExpirySwitch(member: member.id),
         PrivacyButton(member.id),
         const SignOutButton(),
       ],

@@ -22,6 +22,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        // Android cancels alarms on force-stop while preserving preferences.
+        ExpiryReceiver.restore(this)
         MethodChannel(engine.dartExecutor.binaryMessenger, "gymtara/expiry")
             .setMethodCallHandler { call, reply ->
                 when (call.method) {

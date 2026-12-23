@@ -124,4 +124,4 @@ no Firebase project, server delivery, or remote device token.
 
 The phone stores the opted-in member ID and schedule in private app
 preferences. Signing out or turning off reminders removes them. The
-current schedule is restored after reboot. Visit passes have no end date.
+current schedule is restored after reboot or reopening a force-stopped app. Visit passes have no end date.
