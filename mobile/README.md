@@ -111,3 +111,17 @@ distinct Manila training days and consecutive days through today or yesterday.
 Personal records use the heaviest set, then most reps for a tie. Bodyweight
 sets compete on reps. Exercise names ignore case and extra whitespace.
 These figures use only saved workouts for the current account on this device.
+
+### Android expiry reminders
+
+Open **Profile → Expiry reminders** and allow notifications. For active
+monthly plans, the phone schedules inexact reminders around 09:00 Manila
+time three days before expiry and on the final day. Android may delay them.
+Past reminders are skipped. Changes take effect on the next membership
+sync. A renewal made while the app stays closed can leave an outdated
+reminder until you reopen it. These are local notifications. They require
+no Firebase project, server delivery, or remote device token.
+
+The phone stores the opted-in member ID and schedule in private app
+preferences. Signing out or turning off reminders removes them. The
+current schedule is restored after reboot. Visit passes have no end date.

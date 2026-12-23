@@ -102,7 +102,8 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Attendance reports by day, week, month and year with per-member history
 - [x] Owner enrollment, name edits and reversible membership archives
 - [x] Sandbox revenue reports
-- [ ] Expiry reminders (push notifications)
+- [x] Opt-in Android expiry reminders from the latest membership sync
+- [ ] Remote push delivery if a messaging service is selected
 - [x] Optional: rotating QR at the front desk
 - [ ] Optional: verified app links when a domain is available
 - [ ] Demo script and final README

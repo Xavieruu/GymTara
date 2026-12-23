@@ -1,3 +1,5 @@
+import '../core/notifications/expiry.dart';
+import '../features/auth/providers/auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,12 @@ class MyApp extends ConsumerWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(sessionProvider, (before, after) {
+      if (after.hasValue && (after.value == null ||
+          (before?.value != null && before?.value?.id != after.value?.id))) {
+        Expiry.clear();
+      }
+    });
     const blue = Color(0xff234bd7);
     const ink = Color(0xff122042);
     const paper = Color(0xfff8f9fd);

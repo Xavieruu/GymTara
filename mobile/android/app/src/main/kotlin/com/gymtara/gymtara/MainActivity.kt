@@ -9,8 +9,40 @@ class MainActivity : FlutterActivity() {
     private val createExport = 5421
     private var pending: Pair<String, MethodChannel.Result>? = null
 
+    private var permission: MethodChannel.Result? = null
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode != 8242) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            return
+        }
+        permission?.success(ExpiryReceiver.allowed(this))
+        permission = null
+    }
+
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "gymtara/expiry")
+            .setMethodCallHandler { call, reply ->
+                when (call.method) {
+                    "permission" -> if (android.os.Build.VERSION.SDK_INT >= 33 && !ExpiryReceiver.allowed(this)) {
+                        if (permission != null) reply.success(false)
+                        else {
+                            permission = reply
+                            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8242)
+                        }
+                    } else reply.success(ExpiryReceiver.allowed(this))
+                    "clear" -> {
+                        ExpiryReceiver.clear(this)
+                        reply.success(false)
+                    }
+                    "sync" -> reply.success(ExpiryReceiver.sync(this,
+                        requireNotNull(call.argument<String>("member")),
+                        call.argument<Number>("expiry")?.toLong() ?: 0L,
+                        call.argument<Boolean>("enable") == true))
+                    else -> reply.notImplemented()
+                }
+            }
         MethodChannel(engine.dartExecutor.binaryMessenger, "gymtara/export")
             .setMethodCallHandler { call, reply ->
                 val data = call.arguments as? String

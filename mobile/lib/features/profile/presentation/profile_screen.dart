@@ -1,3 +1,4 @@
+import 'expiry_switch.dart';
 import 'privacy_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -132,6 +133,7 @@ class ProfileScreen extends StatelessWidget {
           PaymentHistory(home!.payments),
         ],
         const SizedBox(height: 20),
+        if (home != null) ExpirySwitch(member: member.id, home: home!),
         PrivacyButton(member.id),
         const SignOutButton(),
       ],
