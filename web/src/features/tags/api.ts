@@ -19,8 +19,8 @@ export async function deactivateTag(id: string) {
   if (error) throw error
 }
 
-export async function rotatingCode(target: string) {
-  const { data, error } = await supabase().rpc('rotating_qr', {target})
+export async function rotatingCode(target: string, signal: AbortSignal) {
+  const { data, error } = await supabase().rpc('rotating_qr', {target}).abortSignal(signal)
   if (error || !data) throw new Error('Unable to refresh entrance code')
   return data
 }
