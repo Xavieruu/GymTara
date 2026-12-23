@@ -9,9 +9,9 @@ select ok(not bool_or(has_any_column_privilege('authenticated',oid,'insert,updat
 from pg_class where relnamespace in ('public'::regnamespace,'private'::regnamespace) and relkind='r'
 and relname not in ('profiles','gyms','membership_plans');
 select ok(not bool_or(has_function_privilege('anon',oid,'execute')),'no anonymous definer calls')
-from pg_proc where pronamespace in ('public'::regnamespace,'private'::regnamespace,'customer_privacy'::regnamespace) and prosecdef;
+from pg_proc where pronamespace in ('public'::regnamespace,'private'::regnamespace,'customer_privacy'::regnamespace,'entrance'::regnamespace,'gym_reports'::regnamespace) and prosecdef;
 select ok(bool_and(coalesce(proconfig @> array['search_path=""'],false)),'definers pin empty search path')
-from pg_proc where pronamespace in ('public'::regnamespace,'private'::regnamespace,'customer_privacy'::regnamespace) and prosecdef;
+from pg_proc where pronamespace in ('public'::regnamespace,'private'::regnamespace,'customer_privacy'::regnamespace,'entrance'::regnamespace,'gym_reports'::regnamespace) and prosecdef;
 select ok(not has_function_privilege('anon','public.export_my_data()','execute') and
  not has_function_privilege('anon','public.account_deletion(uuid,text)','execute'),'no anonymous privacy RPCs');
 

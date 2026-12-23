@@ -1,6 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
+select ok(exists(select from pg_policies where schemaname='private' and tablename='entrance_codes' and permissive='RESTRICTIVE' and roles @> array['anon','authenticated']::name[] and qual='false' and with_check='false'),'entrance digests deny direct access even with future permissive policies');
 set local role authenticated;
 set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
 select public.register_nfc_tag('Front desk') as original \gset
