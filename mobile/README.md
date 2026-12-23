@@ -125,3 +125,14 @@ no Firebase project, server delivery, or remote device token.
 The phone stores the opted-in member ID and schedule in private app
 preferences. Signing out or turning off reminders removes them. The
 current schedule is restored after reboot or reopening a force-stopped app. Visit passes have no end date.
+
+### Exercise data
+
+The Android bundle includes an English text subset of
+[hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset/tree/7455efae41b330c265e7cd4b78dfa848e7ce5ebd)
+by Hasan Emir Yıldırım. See [the bundled license](assets/exercises/LICENSE.txt).
+The 1,324 entries include IDs, target and secondary muscles, body areas,
+equipment and ordered instructions. Duplicate names include their source
+IDs so the workout history can distinguish them. No Gym visual thumbnails
+or GIFs are bundled or requested. Rebuild with
+`python3 tool/import_exercises.py` from the mobile directory.
