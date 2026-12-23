@@ -69,6 +69,15 @@ select is((select source from public.recent_attendance() where id=(:'scan'::json
 select ok(exists(select from pg_publication_tables where pubname='supabase_realtime'
   and schemaname='public' and tablename='check_ins'),'attendance is published for live updates');
 set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000001';
+reset role;
+-- Simulate the previous Manila day, safely outside the duplicate window.
+update public.check_ins set checked_in_at=date_trunc('day',now(),'Asia/Manila')-interval '2 minutes'
+  where member_id=:'qr_member';
+set local role service_role;
+select is(public.perform_check_in(:'qr_member',:'gym',:'tag',:'digest','nfc')->>'status','checked_in','a new Manila day starts another visit');
+select is((select visits_remaining from public.memberships where member_id=:'qr_member'),0,'next day costs the last visit');
+select is(public.perform_check_in(:'qr_member',:'gym',:'tag',:'digest','qr')->>'status','duplicate','retry on last visit still returns the receipt');
+set local role authenticated;
 select public.deactivate_nfc_tag(:'tag');
 set local request.jwt.claim.sub='a1000000-0000-4000-8000-000000000004';
 select is((select count(*) from public.recent_attendance()),0::bigint,'members cannot see staff feed');

@@ -96,7 +96,7 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Incident-response checklist in `docs/`
 
 ## Phase 6: Polish and extras
-- [ ] Per-visit passes (one billable visit per day, Asia/Manila)
+- [x] Per-visit passes (one billable visit per day, Asia/Manila)
 - [x] Session timer, set counter and adjustable rest countdown (in memory only)
 - [ ] Progress charts, personal records and streaks
 - [x] Attendance reports by day, week, month and year with per-member history
