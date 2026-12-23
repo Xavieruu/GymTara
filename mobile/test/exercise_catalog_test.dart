@@ -1,3 +1,4 @@
+import 'package:gymtara/features/workouts/domain/routine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymtara/features/workouts/data/exercise_repository.dart';
 
@@ -11,6 +12,13 @@ void main() {
       catalog.items.map((e) => e.name.toLowerCase()).toSet(),
       hasLength(1324),
     );
+    for (final plan in routineTemplates) {
+      expect(plan.id, isNull);
+      expect(
+        catalog.items.map((item) => item.name),
+        containsAll(plan.exercises),
+      );
+    }
     expect(catalog.muscles, hasLength(19));
     expect(catalog.equipment, hasLength(28));
     expect(catalog.items.every((e) => e.steps.isNotEmpty), isTrue);

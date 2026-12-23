@@ -34,6 +34,40 @@ class Routines extends ConsumerWidget {
             ),
           ],
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            icon: const Icon(Icons.copy_all_rounded),
+            label: const Text('Routine templates'),
+            onPressed: () async {
+              final selected = await showModalBottomSheet<Routine>(
+                context: context,
+                showDragHandle: true,
+                useSafeArea: true,
+                isScrollControlled: true,
+                builder: (ctx) => SafeArea(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text('Choose a starting point', style: section),
+                      ),
+                      for (final plan in routineTemplates)
+                        ListTile(
+                          title: Text(plan.name),
+                          subtitle: Text(plan.exercises.join(' · ')),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.pop(ctx, plan),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+              if (context.mounted && selected != null) edit(selected);
+            },
+          ),
+        ),
         ref
             .watch(provider)
             .when(
@@ -181,7 +215,9 @@ class _EditorState extends ConsumerState<_RoutineEditor> {
     canPop: !busy,
     child: Scaffold(
       appBar: AppBar(
-        title: Text(widget.original == null ? 'New routine' : 'Edit routine'),
+        title: Text(
+          widget.original?.id == null ? 'New routine' : 'Edit routine',
+        ),
       ),
       body: SafeArea(
         child: MemberScroll(
@@ -249,7 +285,7 @@ class _EditorState extends ConsumerState<_RoutineEditor> {
               onPressed: busy ? null : () => commit(),
               child: Text(busy ? 'Saving…' : 'Save routine'),
             ),
-            if (widget.original != null)
+            if (widget.original?.id != null)
               TextButton(
                 onPressed: busy ? null : () => commit(remove: true),
                 child: Text(

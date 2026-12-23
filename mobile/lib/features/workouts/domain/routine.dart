@@ -14,3 +14,28 @@ class Routine {
 
   Map<String, Object> get export => {'name': name, 'exercises': exercises};
 }
+
+final routineTemplates = List<Routine>.unmodifiable([
+  Routine('Push', [
+    'Barbell bench press',
+    'Dumbbell lateral raise',
+    'Cable pushdown',
+  ]),
+  Routine('Pull', ['Pull-up', 'Barbell bent over row', 'Dumbbell biceps curl']),
+  Routine('Legs', [
+    'Barbell full squat',
+    'Barbell romanian deadlift',
+    'Dumbbell standing calf raise',
+  ]),
+  Routine('Upper body', [
+    'Push-up',
+    'Barbell bent over row',
+    'Dumbbell lateral raise',
+    'Dumbbell hammer curl',
+  ]),
+  Routine('Lower body', [
+    'Barbell romanian deadlift',
+    'Barbell full squat',
+    'Dumbbell standing calf raise',
+  ]),
+]);

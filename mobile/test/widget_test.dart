@@ -382,6 +382,20 @@ void main() {
     expect(find.textContaining('Last workout ·'), findsNothing);
   });
 
+  testWidgets('save a customized copy of a template', (t) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    await tap(t, 'Routine templates');
+    await tap(t, 'Push');
+    expect(find.text('Delete routine'), findsNothing);
+    await t.enterText(find.byType(TextFormField), 'Monday');
+    await tap(t, 'Save routine');
+    await tap(t, 'Monday');
+    expect(find.text('Barbell bench press'), findsOneWidget);
+    expect(find.text('0 sets completed'), findsOneWidget);
+  });
+
   testWidgets('tabs preserve the workout and center action checks in', (
     t,
   ) async {
