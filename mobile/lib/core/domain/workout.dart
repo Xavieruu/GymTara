@@ -47,5 +47,9 @@ class Workout {
   final DateTime started;
   final int seconds;
   final List<Lift> sets;
+  int get reps => sets.fold(0, (sum, lift) => sum + lift.reps);
+  int get movements =>
+      sets.map((lift) => lift.name.toLowerCase()).toSet().length;
+  double get volume => sets.fold(0.0, (sum, lift) => sum + lift.kg * lift.reps);
   String get count => "${sets.length} ${sets.length == 1 ? 'set' : 'sets'}";
 }

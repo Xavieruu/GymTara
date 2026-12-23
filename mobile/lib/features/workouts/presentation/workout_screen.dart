@@ -28,6 +28,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   Timer? timer;
   int rest = 90;
   Routine? routine;
+  Workout? completed;
   final lifts = <Lift>[];
   int get sets => lifts.length;
   bool saving = false, failed = false;
@@ -54,6 +55,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   }
 
   void begin([Routine? selected]) {
+    completed = null;
     routine = selected;
     setState(() => start = ref.read(workoutClock)());
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
@@ -127,10 +129,13 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
         saving = true;
         failed = false;
       });
+      final workout = Workout(
+        start!,
+        ref.read(workoutClock)().difference(start!).inSeconds.clamp(0, 1 << 52),
+        lifts,
+      );
       try {
-        await ref
-            .read(workoutRepository)
-            .save(widget.member, Workout(start!, elapsed.inSeconds, lifts));
+        await ref.read(workoutRepository).save(widget.member, workout);
       } catch (_) {
         if (mounted) {
           setState(() {
@@ -141,6 +146,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
         return;
       }
       if (!mounted) return;
+      completed = workout;
       ref.invalidate(workoutHistory(widget.member));
     }
     timer?.cancel();
@@ -163,7 +169,38 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       children: [
         const Text('Workout log', style: heading),
         const SizedBox(height: 8),
-        const Text('Log a set to start your rest countdown.', style: caption),
+        if (completed case final workout?)
+          Surface(
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text('Workout saved', style: section),
+                      ),
+                      IconButton(
+                        tooltip: 'Dismiss summary',
+                        onPressed: () => setState(() => completed = null),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    '${display(workout.seconds)} · ${workout.count} · ${workout.reps} ${workout.reps == 1 ? 'rep' : 'reps'}',
+                  ),
+                  Text(
+                    '${workout.movements} ${workout.movements == 1 ? 'exercise' : 'exercises'} · ${workout.volume.toStringAsFixed(1)} kg lifted',
+                    style: caption,
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          const Text('Log a set to start your rest countdown.', style: caption),
         const SizedBox(height: 22),
         Container(
           padding: const EdgeInsets.all(24),

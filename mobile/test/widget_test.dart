@@ -416,6 +416,7 @@ void main() {
     await tap(t, 'Finish');
     expect(find.textContaining('Couldn’t save.'), findsOneWidget);
     expect(find.text('Split squat'), findsOneWidget);
+    expect(find.text('Workout saved'), findsNothing);
     workouts.fail = false;
     await tap(t, 'Finish workout');
     await tap(t, 'Finish');
@@ -423,6 +424,8 @@ void main() {
       workouts.saved[auth.member.id]!.single.sets.single.notes,
       'Slow tempo',
     );
+    expect(find.text('Workout saved'), findsOneWidget);
+    expect(find.textContaining('225.0 kg lifted'), findsOneWidget);
     await t.ensureVisible(find.byType(ExpansionTile).last);
     await t.tap(find.byType(ExpansionTile).last);
     await t.pumpAndSettle();
