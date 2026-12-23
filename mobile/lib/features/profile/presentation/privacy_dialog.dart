@@ -1,3 +1,5 @@
+import '../../workouts/providers/exercise_providers.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -69,12 +71,18 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
       final data = await ref.read(authProvider).exportData(widget.member);
       if (!mounted) return;
       if (workouts) {
+        final repo = ref.read(workoutRepository);
+        final stars = ref.read(favoriteStore);
         final saved = await ref.read(routineRepository).list(widget.member);
         if (!mounted) return;
-        data['routines'] = saved.map((r)=>r.export).toList();
-        final history = await ref
-            .read(workoutRepository)
-            .history(widget.member);
+        data['routines'] = saved.map((r) => r.export).toList();
+        data['favoriteExerciseIds'] = (await stars.list(widget.member)).toList()
+          ..sort();
+        final draft = await repo.loadDraft(widget.member);
+        if (draft != null) {
+          data['unfinishedWorkout'] = jsonDecode(draft.encode());
+        }
+        final history = await repo.history(widget.member);
         data['workouts'] = [
           for (final w in history)
             {
@@ -162,7 +170,7 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Review periods are 12 months for attendance and 24 months for payments and audit records. Reviews are manual. Workout logs and routines stay on this device unless you export them.',
+              'Review periods are 12 months for attendance and 24 months for payments and audit records. Reviews are manual. Workout logs, drafts, favorites and routines stay on this device unless you export them.',
             ),
             const Divider(height: 28),
             const Text(
@@ -171,7 +179,9 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Include workouts from this device'),
-              subtitle: const Text('Includes saved routines.'),
+              subtitle: const Text(
+                'Includes routines, favorites and unfinished workouts.',
+              ),
               value: workouts,
               onChanged: busy ? null : (v) => setState(() => workouts = v!),
             ),
@@ -210,7 +220,7 @@ class _PrivacyState extends ConsumerState<_PrivacyDialog> {
               child: const Text('Withdraw request'),
             ),
             const Text(
-              'This permanently ends your membership, including unused visits. It removes your GymTara login, profile, attendance, payment history, workouts and routines on this device. Monthly payment and audit totals remain. Other devices, backups, saved exports and your Google account are separate.',
+              'This permanently ends your membership, including unused visits. It removes your GymTara login, profile, attendance, payment history, workouts, drafts, favorites and routines on this device. Monthly payment and audit totals remain. Other devices, backups, saved exports and your Google account are separate.',
             ),
             const SizedBox(height: 12),
             const Text(

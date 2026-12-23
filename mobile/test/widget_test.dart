@@ -1,3 +1,5 @@
+import 'package:gymtara/features/workouts/providers/exercise_providers.dart';
+import 'package:gymtara/features/workouts/data/favorites.dart';
 import 'package:gymtara/features/workouts/domain/workout_draft.dart';
 import 'package:gymtara/features/workouts/domain/routine.dart';
 import 'package:gymtara/features/workouts/data/routine_repository.dart';
@@ -40,6 +42,11 @@ class FakeRoutines implements RoutineRepository {
   @override
   Future<void> remove(String member, int id) async =>
       saved[member]?.removeWhere((r) => r.id == id);
+}
+
+class FakeStars extends Favorites {
+  @override
+  Future<Set<String>> list(String member) async => {'0025'};
 }
 
 class FakeWorkouts implements WorkoutRepository {
@@ -210,6 +217,7 @@ void main() {
         overrides: [
           authProvider.overrideWithValue(auth),
           checkInProvider.overrideWithValue(checkIn),
+          favoriteStore.overrideWithValue(FakeStars()),
           routineRepository.overrideWithValue(FakeRoutines()),
           workoutRepository.overrideWithValue(workouts),
           workoutClock.overrideWithValue(t.binding.clock.now),
@@ -252,10 +260,18 @@ void main() {
     expect(files.single.containsKey('workouts'), isFalse);
     expect(find.text('Export cancelled.'), findsOneWidget);
     expect(auth.removalAttempts, 0);
+    await workouts.storeDraft(
+      auth.member.id,
+      WorkoutDraft(DateTime(2026), 60, null, null, []),
+    );
     await tap(t, 'Include workouts from this device');
     await tap(t, 'Export my data');
     expect(files.last['workouts'], isEmpty);
     expect(files.last['routines'], isEmpty);
+    expect(files.last['favoriteExerciseIds'], ['0025']);
+    expect(files.last['unfinishedWorkout']['rest'], 60);
+    expect(files.first.containsKey('favoriteExerciseIds'), isFalse);
+    expect(files.first.containsKey('unfinishedWorkout'), isFalse);
     expect(files.first.containsKey('routines'), isFalse);
     expect(find.text('Export saved.'), findsOneWidget);
   });
@@ -810,6 +826,7 @@ void main() {
           overrides: [
             authProvider.overrideWithValue(auth),
             checkInProvider.overrideWithValue(checkIn),
+            favoriteStore.overrideWithValue(FakeStars()),
             routineRepository.overrideWithValue(FakeRoutines()),
             workoutRepository.overrideWithValue(workouts),
             workoutClock.overrideWithValue(t.binding.clock.now),
