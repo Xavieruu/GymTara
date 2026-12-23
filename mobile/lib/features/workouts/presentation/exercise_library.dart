@@ -1,3 +1,5 @@
+import 'movement_sketch.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -119,6 +121,10 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                 label: Text(widget.action),
               ),
               const SizedBox(height: 22),
+              if (MovementSketch.supports(exercise.id)) ...[
+                MovementSketch(exercise.id),
+                const SizedBox(height: 16),
+              ],
               const Text('How to perform', style: section),
               for (final (i, step) in exercise.steps.indexed)
                 Padding(

@@ -1,3 +1,4 @@
+import 'package:gymtara/features/workouts/presentation/movement_sketch.dart';
 import 'package:gymtara/features/workouts/data/favorites.dart';
 import 'package:gymtara/features/workouts/providers/workout_providers.dart';
 import 'package:gymtara/core/domain/workout.dart';
@@ -66,6 +67,7 @@ void main() {
       await t.tap(find.text('Barbell bench press'));
       await t.pumpAndSettle();
       expect(find.text('How to perform'), findsOneWidget);
+      expect(find.byType(MovementSketch), findsOneWidget);
       await t.tap(find.text('Use exercise'));
       await t.pumpAndSettle();
       expect(
