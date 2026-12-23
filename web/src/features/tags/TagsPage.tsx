@@ -24,9 +24,9 @@ export default function TagsPage({ owner }: {owner: boolean}) {
           <li key={tag.id}>
             <div><strong>{tag.label}</strong><p>Tag ending in {tag.id.slice(-8)}</p></div>
             <span className={tag.is_active ? 'enabled' : ''}>{tag.is_active ? 'Active' : 'Inactive'}</span>
-            {owner && tag.is_active && <button className="qr-link" onClick={()=>setDisplay(tag.id)}>Live QR</button>}
-            {owner && tag.is_active && <button className="qr-link" onClick={()=>setAction({...tag,qrGym:tag.gym_id})}>Show QR</button>}
-            {owner && tag.is_active && <button onClick={() => setAction(tag)}>Deactivate</button>}
+            {owner && tag.is_active && <button className="qr-link" aria-label={`Live QR for ${tag.label}, ending ${tag.id.slice(-8)}`} onClick={()=>setDisplay(tag.id)}>Live QR</button>}
+            {owner && tag.is_active && <button className="qr-link" aria-label={`Show QR for ${tag.label}, ending ${tag.id.slice(-8)}`} onClick={()=>setAction({...tag,qrGym:tag.gym_id})}>Show QR</button>}
+            {owner && tag.is_active && <button aria-label={`Deactivate ${tag.label}, ending ${tag.id.slice(-8)}`} onClick={() => setAction(tag)}>Deactivate</button>}
           </li>
         ))}</ul>}
       {display && owner && <LiveQR tag={display} close={()=>setDisplay(undefined)}/>}

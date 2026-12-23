@@ -3,7 +3,6 @@ import type { Entry } from './api'
 import { useStaff, useDeletionReview } from './hooks'
 import './staff.css'
 
-const loginUrl = window.location.origin + '/login'
 const date = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' })
 
 export default function StaffPage() {
@@ -18,10 +17,10 @@ export default function StaffPage() {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(loginUrl)
+      await navigator.clipboard.writeText(window.location.origin + '/login')
       setNotice('Dashboard link copied.')
     } catch {
-      setNotice('Copy this dashboard link manually: ' + loginUrl)
+      setNotice('Copy this dashboard link manually: ' + window.location.origin + '/login')
     }
   }
 
@@ -108,11 +107,12 @@ function DeletionReview() {
       : !queue.data.length ? <p>No requests awaiting review.</p>
       : queue.data.map(row => <div className="team-row" key={row.request_id}>
         <div><strong>{row.account}</strong><p>Requested {date.format(new Date(row.requested_at))}</p></div>
-        {target === row.request_id ? <div className="team-confirm">
-          <button disabled={review.isPending} onClick={() => setTarget('')}>Cancel</button>
-          <button disabled={review.isPending} onClick={() => review.mutate({target, approve:false})}>Decline</button>
-          <button className="danger" disabled={review.isPending} onClick={() => review.mutate({target, approve:true})}>Approve deletion</button>
-        </div> : <button disabled={review.isPending} onClick={() => { review.reset(); setTarget(row.request_id) }}>Review</button>}
+        {target === row.request_id ? <div className="team-confirm" role="group" aria-label={`Deletion request for ${row.account}`}>
+          <p>Allow <strong>{row.account}</strong> to permanently delete their account?</p>
+          <button autoFocus disabled={review.isPending} onClick={() => setTarget('')}>Cancel</button>
+          <button aria-label={`Decline deletion for ${row.account}`} disabled={review.isPending} onClick={() => review.mutate({target, approve:false})}>Decline</button>
+          <button className="danger" aria-label={`Approve deletion for ${row.account}`} disabled={review.isPending} onClick={() => review.mutate({target, approve:true})}>Approve deletion</button>
+        </div> : <button aria-label={`Review deletion request for ${row.account}`} disabled={review.isPending} onClick={() => { review.reset(); setTarget(row.request_id) }}>Review</button>}
       </div>)}
   </section>
 }
