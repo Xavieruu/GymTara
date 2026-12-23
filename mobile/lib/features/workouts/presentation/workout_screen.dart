@@ -8,6 +8,7 @@ import '../../../app/member_ui.dart';
 import '../../../core/domain/workout.dart';
 import '../providers/workout_providers.dart';
 import 'set_editor.dart';
+import 'exercise_library.dart';
 import 'history.dart';
 
 final workoutClock = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -54,7 +55,17 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
-  Future<void> edit([int? index]) async {
+  Future<void> browse() async {
+    final name = await chooseExercise(
+      context,
+      action: start == null ? 'Start with this exercise' : 'Log a set',
+    );
+    if (!mounted || name == null) return;
+    if (start == null) begin();
+    await edit(null, name);
+  }
+
+  Future<void> edit([int? index, String? selected]) async {
     final lift = await showModalBottomSheet<Lift>(
       context: context,
       isScrollControlled: true,
@@ -63,7 +74,12 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       builder: (_) => SetEditor(
         number: (index ?? sets) + 1,
         editing: index != null,
-        previous: index == null ? lifts.lastOrNull : lifts[index],
+        selected: selected,
+        previous: index != null
+            ? lifts[index]
+            : selected == null
+            ? lifts.lastOrNull
+            : lifts.reversed.where((lift) => lift.name == selected).firstOrNull,
       ),
     );
     if (!mounted || lift == null) return;
@@ -279,6 +295,12 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
             style: caption,
           ),
         ],
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: saving ? null : browse,
+          icon: const Icon(Icons.menu_book_rounded),
+          label: const Text('Exercise library'),
+        ),
         if (!running && widget.visible) WorkoutHistory(widget.member),
       ],
     );

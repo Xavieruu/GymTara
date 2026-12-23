@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 import '../../../app/member_ui.dart';
 import '../../../core/domain/workout.dart';
 
+import 'exercise_library.dart';
+
 class SetEditor extends StatefulWidget {
   const SetEditor({
     super.key,
     required this.number,
     this.previous,
+    this.selected,
     this.editing = false,
   });
   final Lift? previous;
+  final String? selected;
   final int number;
   final bool editing;
   @override
@@ -18,7 +22,15 @@ class SetEditor extends StatefulWidget {
 }
 
 class _SetEditorState extends State<SetEditor> {
-  late String exercise = widget.previous?.name ?? '';
+  late final exercise = TextEditingController(
+    text: widget.selected ?? widget.previous?.name ?? '',
+  );
+  @override
+  void dispose() {
+    exercise.dispose();
+    super.dispose();
+  }
+
   late String count = widget.previous?.reps.toString() ?? '';
   late String weight = widget.previous?.weight ?? '';
   late String notes = widget.editing ? widget.previous!.notes : '';
@@ -38,8 +50,7 @@ class _SetEditorState extends State<SetEditor> {
         Text('Set ${widget.number}', style: heading),
         const SizedBox(height: 20),
         TextFormField(
-          initialValue: exercise,
-          onChanged: (v) => exercise = v,
+          controller: exercise,
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
@@ -47,7 +58,15 @@ class _SetEditorState extends State<SetEditor> {
             hintText: 'Bench press',
           ),
         ),
-        const SizedBox(height: 16),
+        TextButton.icon(
+          onPressed: () async {
+            FocusScope.of(context).unfocus();
+            final choice = await chooseExercise(context);
+            if (mounted && choice != null) exercise.text = choice;
+          },
+          icon: const Icon(Icons.menu_book_rounded),
+          label: const Text('Browse exercises'),
+        ),
         Row(
           children: [
             Expanded(
@@ -93,7 +112,7 @@ class _SetEditorState extends State<SetEditor> {
         const SizedBox(height: 18),
         FilledButton(
           onPressed: () {
-            final lift = Lift.parse(exercise, count, weight, notes);
+            final lift = Lift.parse(exercise.text, count, weight, notes);
             if (lift == null) {
               setState(() => invalid = true);
               return;

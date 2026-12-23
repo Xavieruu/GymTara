@@ -136,3 +136,8 @@ equipment and ordered instructions. Duplicate names include their source
 IDs so the workout history can distinguish them. No Gym visual thumbnails
 or GIFs are bundled or requested. Rebuild with
 `python3 tool/import_exercises.py` from the mobile directory.
+
+Choose **Workouts → Exercise library** to search by name, body area,
+muscle or equipment. Open a result for instructions and start a workout.
+During a session, use **Complete set → Browse exercises** or type a custom
+name. Enter your actual reps and weight before saving the set.
