@@ -609,6 +609,17 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            "sandbox_revenue": {
+                Args: {
+                    "report_year": number;
+                };
+                Returns: {
+                    "centavos": number;
+                    "month_number": number;
+                    "provider": string;
+                    "receipts": number;
+                }[];
+            };
             "save_member_profile": {
                 Args: {
                     "accepted"?: boolean;
