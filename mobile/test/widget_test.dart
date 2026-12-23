@@ -507,6 +507,7 @@ void main() {
     ({'status': 'active', 'days': -1, 'expiry': '2026-12-16'}, 'Expired'),
     ({'status': 'active', 'days': 12, 'expiry': '2026-12-29'}, '12 days left'),
     ({'status': 'active', 'visits': 0}, 'No visits left'),
+    ({'status': 'active', 'visits': 0, 'return_today': true}, 'Return today'),
     ({'status': 'pending', 'locked': true}, 'Payment in progress'),
     ({'status': 'revoked'}, 'Access revoked'),
   ]) {

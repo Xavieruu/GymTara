@@ -32,6 +32,10 @@ class MembershipPass extends StatelessWidget {
         'Pending payment',
         'Show your member code at the front desk to pay in cash.',
       ),
+      'active' when visits == 0 && data.returnToday => (
+        'Return today',
+        'You used your last visit. You can check in again until midnight in Manila.',
+      ),
       'active' when visits != null => (
         visits == 0
             ? 'No visits left'
@@ -58,7 +62,7 @@ class MembershipPass extends StatelessWidget {
 
     final active = data.status == 'active';
     final showAction = data.status == null || data.canChoose || active;
-    final usable = active && (days == null || days >= 0) && visits != 0;
+    final usable = active && (days == null || days >= 0) && (visits != 0 || data.returnToday);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),

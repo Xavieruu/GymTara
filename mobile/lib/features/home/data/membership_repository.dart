@@ -32,6 +32,7 @@ class MemberHome {
       plan = row['plan'],
       planId = row['plan_id'],
       visits = row['visits'],
+      returnToday = row['return_today'] == true,
       days = row['days'],
       locked = row['locked'] == true,
       expiry = DateTime.tryParse(row['expiry'] ?? ''),
@@ -46,7 +47,7 @@ class MemberHome {
   final String? code, gym, status, plan, planId;
   final int? visits, days;
   final DateTime? expiry;
-  final bool locked;
+  final bool locked, returnToday;
   final List<Attendance> attendance;
 
   bool get canChoose => status == 'pending' && !locked;

@@ -149,6 +149,7 @@ class _MembershipDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final visits = data.visits;
     final state = switch (data.status) {
+      'active' when visits == 0 && data.returnToday => 'Return today',
       'active' when visits == 0 => 'Used up',
       'active' when (data.days ?? 0) < 0 => 'Expired',
       'active' => 'Active',
