@@ -1,12 +1,13 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useTags } from './useTags'
+import { useTags, useRotatingCode } from './useTags'
 import './tags.css'
 
 type Action = { label: string, id?: string, qrGym?: string }
 
 export default function TagsPage({ owner }: {owner: boolean}) {
   const { tags, save } = useTags()
+  const [display, setDisplay] = useState<string>()
   const [action, setAction] = useState<Action | null>(null)
   return (
     <section className="panel tags">
@@ -23,10 +24,12 @@ export default function TagsPage({ owner }: {owner: boolean}) {
           <li key={tag.id}>
             <div><strong>{tag.label}</strong><p>Tag ending in {tag.id.slice(-8)}</p></div>
             <span className={tag.is_active ? 'enabled' : ''}>{tag.is_active ? 'Active' : 'Inactive'}</span>
+            {owner && tag.is_active && <button className="qr-link" onClick={()=>setDisplay(tag.id)}>Live QR</button>}
             {owner && tag.is_active && <button className="qr-link" onClick={()=>setAction({...tag,qrGym:tag.gym_id})}>Show QR</button>}
             {owner && tag.is_active && <button onClick={() => setAction(tag)}>Deactivate</button>}
           </li>
         ))}</ul>}
+      {display && owner && <LiveQR tag={display} close={()=>setDisplay(undefined)}/>}
       {action && owner && <TagDialog action={action} save={save} close={() => setAction(null)} />}
     </section>
   )
@@ -115,4 +118,24 @@ function EntranceQR({value}:{value:string}) {
     <button onClick={download}>Download QR for printing</button>
     <p>Keep this code at the entrance. A photo can be reused.</p>
   </div>
+}
+
+function LiveQR({tag,close}:{tag:string,close:()=>void}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const {value,error} = useRotatingCode(tag)
+  useEffect(()=>{
+    const el = dialog.current!
+    el.showModal()
+    return ()=>el.close()
+  },[])
+  return <dialog className="tag-dialog" aria-labelledby="live-heading" ref={dialog}
+    onCancel={close}>
+    <h2 id="live-heading">Scan to check in</h2>
+    <p>Open the GymTara scanner. This code changes every 45 seconds.</p>
+    <div className="entrance-qr">
+      {value ? <QRCodeSVG value={value} size={320} marginSize={4} level="M" title="Live entrance QR"/>
+        : <p role="status">{error ? 'Code unavailable. Retrying…' : 'Getting a fresh code…'}</p>}
+    </div>
+    <button className="back" onClick={close}>Close display</button>
+  </dialog>
 }

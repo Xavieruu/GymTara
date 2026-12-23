@@ -18,3 +18,9 @@ export async function deactivateTag(id: string) {
   const { error } = await supabase().rpc('deactivate_nfc_tag', { target: id })
   if (error) throw error
 }
+
+export async function rotatingCode(target: string) {
+  const { data, error } = await supabase().rpc('rotating_qr', {target})
+  if (error || !data) throw new Error('Unable to refresh entrance code')
+  return data
+}

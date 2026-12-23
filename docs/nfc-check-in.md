@@ -69,3 +69,16 @@ On Android choose **Check in → Scan QR code**, allow camera access and point
 at the entrance QR. The first QR sighting submits automatically. QR and NFC
 share membership, duplicate and daily debit rules. Verify the method in
 Attendance and try a second scan within 60 seconds to check duplicate handling.
+
+### Rotating front-desk QR
+
+An owner opens **NFC tags → Live QR** beside an active tag and keeps the
+display in view. Customers use the existing Android QR scanner. The browser
+requests a fresh code every 45 seconds. Each code is valid for 60 seconds
+from server issuance. This overlap allows an in-flight scan to finish.
+Closing the display stops refresh. Deactivating its tag blocks further use.
+
+Temporary codes only work with the QR method. The server retains digests
+and discards expired rows on the next issuance. A screenshot can still work
+within the short validity window. Existing static stickers and printed
+codes remain reusable. Keep the owner dashboard under staff control.

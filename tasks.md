@@ -103,7 +103,8 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Owner enrollment, name edits and reversible membership archives
 - [x] Sandbox revenue reports
 - [ ] Expiry reminders (push notifications)
-- [ ] Optional: rotating QR at the front desk, app links with a domain
+- [x] Optional: rotating QR at the front desk
+- [ ] Optional: verified app links when a domain is available
 - [ ] Demo script and final README
 
 ---
