@@ -363,3 +363,10 @@ aggregate design before adding gyms. The latter issues random short-lived
 codes for active tags. `private.entrance_codes` has RLS and no direct
 client access. Expired rows are rejected by server time and removed on
 the next issuance. NFC, static QR and rotating QR share the visit ledger.
+
+### Final visit and re-entry
+
+The member dashboard returns `return_today` for active visit passes with a
+billable entry today in Manila. The staff list keeps a depleted pass active
+through that day. The balance stays at zero. The check-in transaction still
+makes the final decision, including revocation and duplicate handling.
