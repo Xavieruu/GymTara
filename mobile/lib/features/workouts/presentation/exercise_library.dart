@@ -3,14 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/member_ui.dart';
 import '../domain/exercise.dart';
+import '../providers/workout_providers.dart';
 import '../providers/exercise_providers.dart';
 
 Future<String?> chooseExercise(
   BuildContext context, {
+  required String member,
   String action = 'Use exercise',
 }) => Navigator.of(context).push<String>(
   MaterialPageRoute(
-    builder: (_) => ExerciseLibrary(action: action),
+    builder: (_) => ExerciseLibrary(member: member, action: action),
     fullscreenDialog: true,
   ),
 );
@@ -18,8 +20,12 @@ Future<String?> chooseExercise(
 String _title(String text) => text[0].toUpperCase() + text.substring(1);
 
 class ExerciseLibrary extends ConsumerStatefulWidget {
-  const ExerciseLibrary({super.key, required this.action});
-  final String action;
+  const ExerciseLibrary({
+    super.key,
+    required this.member,
+    required this.action,
+  });
+  final String member, action;
   @override
   ConsumerState<ExerciseLibrary> createState() => _LibraryState();
 }
@@ -27,6 +33,27 @@ class ExerciseLibrary extends ConsumerStatefulWidget {
 class _LibraryState extends ConsumerState<ExerciseLibrary> {
   final search = TextEditingController();
   String? muscle, gear;
+  String mode = 'All';
+  bool busy = false;
+
+  Future<void> toggle(String id) async {
+    setState(() => busy = true);
+    try {
+      await ref.read(favoriteStore).toggle(widget.member, id);
+      if (mounted) ref.invalidate(favorites(widget.member));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not update favorites. Try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   void dispose() {
     search.dispose();
@@ -170,11 +197,33 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
               ),
             ),
             data: (catalog) {
+              final stars = ref.watch(favorites(widget.member));
+              final history = ref.watch(workoutHistory(widget.member));
               final hits = catalog.search(
                 search.text,
                 muscle: muscle,
                 gear: gear,
               );
+              if (mode == 'Favorites') {
+                hits.removeWhere(
+                  (item) => stars.value?.contains(item.id) != true,
+                );
+              } else if (mode == 'Recent') {
+                final recent = (history.value ?? [])
+                    .expand((w) => w.sets.reversed)
+                    .map((lift) => lift.name.toLowerCase())
+                    .toSet()
+                    .take(20)
+                    .toList();
+                hits.removeWhere(
+                  (item) => !recent.contains(item.name.toLowerCase()),
+                );
+                hits.sort(
+                  (a, b) => recent
+                      .indexOf(a.name.toLowerCase())
+                      .compareTo(recent.indexOf(b.name.toLowerCase())),
+                );
+              }
               final filtered =
                   muscle != null || gear != null || search.text.isNotEmpty;
               return CustomScrollView(
@@ -232,6 +281,28 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                               );
                             },
                           ),
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              for (final tab in ['All', 'Favorites', 'Recent'])
+                                ChoiceChip(
+                                  label: Text(tab),
+                                  showCheckmark: false,
+                                  selected: mode == tab,
+                                  onSelected: (_) => setState(() => mode = tab),
+                                ),
+                            ],
+                          ),
+                          if (stars.hasError || history.hasError)
+                            TextButton(
+                              onPressed: () {
+                                ref.invalidate(favorites(widget.member));
+                                ref.invalidate(workoutHistory(widget.member));
+                              },
+                              child: const Text(
+                                'Could not load personal lists. Retry',
+                              ),
+                            ),
                           Row(
                             children: [
                               Expanded(
@@ -256,7 +327,13 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                                 const SizedBox(height: 48),
                             ],
                           ),
-                          if (hits.isEmpty)
+                          if (hits.isEmpty && !filtered && mode != 'All')
+                            Text(
+                              mode == 'Favorites'
+                                  ? 'Tap a star to save an exercise.'
+                                  : 'Library exercises from saved workouts will appear here.',
+                            )
+                          else if (hits.isEmpty)
                             const Text(
                               'No matches. Try a shorter name or clear the filters.',
                             ),
@@ -265,10 +342,11 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                     ),
                   ),
                   SliverList.builder(
-                    key: ValueKey((search.text, muscle, gear)),
+                    key: ValueKey((search.text, muscle, gear, mode)),
                     itemCount: hits.length,
                     itemBuilder: (_, i) {
                       final item = hits[i];
+                      final saved = stars.value?.contains(item.id) == true;
                       return Material(
                         color: Colors.white,
                         child: ListTile(
@@ -284,9 +362,19 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                             '${_title(item.target)} · ${_title(item.equipment)}',
                             style: caption,
                           ),
-                          trailing: const Icon(
-                            Icons.chevron_right,
-                            color: cobalt,
+                          trailing: IconButton(
+                            tooltip: saved
+                                ? 'Remove ${item.name} from favorites'
+                                : 'Favorite ${item.name}',
+                            icon: Icon(
+                              saved
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              color: cobalt,
+                            ),
+                            onPressed: busy || stars.isLoading || stars.hasError
+                                ? null
+                                : () => toggle(item.id),
                           ),
                           onTap: () => details(item),
                         ),

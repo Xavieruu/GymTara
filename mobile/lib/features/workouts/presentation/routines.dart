@@ -152,7 +152,11 @@ class _EditorState extends ConsumerState<_RoutineEditor> {
               ],
             ),
           )
-        : await chooseExercise(context, action: 'Add to routine');
+        : await chooseExercise(
+            context,
+            member: widget.member,
+            action: 'Add to routine',
+          );
     if (mounted && result != null && result.isNotEmpty) {
       setState(() {
         exercises.add(result);

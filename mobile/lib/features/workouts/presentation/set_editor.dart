@@ -68,7 +68,10 @@ class _SetEditorState extends ConsumerState<SetEditor> {
           TextButton.icon(
             onPressed: () async {
               FocusScope.of(context).unfocus();
-              final choice = await chooseExercise(context);
+              final choice = await chooseExercise(
+                context,
+                member: widget.member,
+              );
               if (mounted && choice != null) exercise.text = choice;
             },
             icon: const Icon(Icons.menu_book_rounded),

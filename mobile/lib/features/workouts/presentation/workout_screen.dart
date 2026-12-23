@@ -64,6 +64,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   Future<void> browse() async {
     final name = await chooseExercise(
       context,
+      member: widget.member,
       action: start == null ? 'Start with this exercise' : 'Log a set',
     );
     if (!mounted || name == null) return;

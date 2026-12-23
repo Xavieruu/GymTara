@@ -62,7 +62,9 @@ Future<void> main() async {
   }
   runApp(
     const ProviderScope(
-      child: MaterialApp(home: ExerciseLibrary(action: 'Use exercise')),
+      child: MaterialApp(
+        home: ExerciseLibrary(member: 'smoke_library', action: 'Use exercise'),
+      ),
     ),
   );
 }
