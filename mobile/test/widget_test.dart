@@ -1,3 +1,4 @@
+import 'package:gymtara/features/workouts/domain/workout_draft.dart';
 import 'package:gymtara/features/workouts/domain/routine.dart';
 import 'package:gymtara/features/workouts/data/routine_repository.dart';
 import 'package:gymtara/features/workouts/providers/routine_providers.dart';
@@ -43,10 +44,24 @@ class FakeRoutines implements RoutineRepository {
 
 class FakeWorkouts implements WorkoutRepository {
   final saved = <String, List<Workout>>{};
+  final drafts = <String, String>{};
+  @override
+  Future<WorkoutDraft?> loadDraft(String member) async =>
+      drafts[member] == null ? null : WorkoutDraft.decode(drafts[member]!);
+  @override
+  Future<void> storeDraft(String member, WorkoutDraft? draft) async {
+    if (draft == null) {
+      drafts.remove(member);
+    } else {
+      drafts[member] = draft.encode();
+    }
+  }
+
   bool fail = false;
   @override
   Future<void> save(String member, Workout workout) async {
     if (fail) throw StateError('storage unavailable');
+    drafts.remove(member);
     (saved[member] ??= []).insert(0, workout);
   }
 
@@ -396,6 +411,30 @@ void main() {
     expect(find.text('0 sets completed'), findsOneWidget);
   });
 
+  testWidgets('restart restores a private draft and finishing clears it', (
+    t,
+  ) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    await tap(t, 'Start workout');
+    await tap(t, 'Complete set');
+    await t.enterText(find.byType(TextFormField).first, 'Curl');
+    await t.enterText(find.byType(TextFormField).at(1), '10');
+    await tap(t, 'Log set');
+    await t.pumpWidget(const SizedBox());
+    auth = TestAuth()..accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    expect(find.text('Curl'), findsOneWidget);
+    await tap(t, 'Resume workout');
+    expect(find.text('Skip rest'), findsOneWidget);
+    await tap(t, 'Finish workout');
+    await tap(t, 'Finish');
+    expect(workouts.drafts, isEmpty);
+    expect(workouts.saved[auth.member.id]!.single.sets.single.reps, 10);
+  });
+
   testWidgets('tabs preserve the workout and center action checks in', (
     t,
   ) async {
@@ -498,7 +537,9 @@ void main() {
     expect(find.textContaining('Finish your first workout'), findsOneWidget);
   });
 
-  testWidgets('signing out clears a running workout', (t) async {
+  testWidgets('signing out hides a running workout from other accounts', (
+    t,
+  ) async {
     auth.accepted = true;
     await launch(t, auth.member);
     await tap(t, 'Workouts');

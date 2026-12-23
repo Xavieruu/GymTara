@@ -1,3 +1,7 @@
+import 'package:gymtara/core/domain/workout.dart';
+import 'package:gymtara/features/workouts/data/favorites.dart';
+import 'package:gymtara/features/workouts/data/workout_repository.dart';
+import 'package:gymtara/features/workouts/domain/workout_draft.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -24,6 +28,9 @@ Future<void> main() async {
       onCreate: (db, _) async {
         await db.execute(
           'CREATE TABLE workout_sessions (started INTEGER PRIMARY KEY, seconds INTEGER NOT NULL)',
+        );
+        await db.execute(
+          'CREATE TABLE sets (session INTEGER,position INTEGER,exercise TEXT,reps INTEGER,kg REAL,notes TEXT)',
         );
         await db.insert('workout_sessions', {'started': 1, 'seconds': 90});
       },
@@ -55,7 +62,30 @@ Future<void> main() async {
     if (sessions.single['seconds'] != 90) {
       throw StateError('Lost existing workout');
     }
-    debugPrint('GymTara routine migration and isolation passed');
+    final favorites = Favorites();
+    await favorites.toggle(member, '0025');
+    final workouts = WorkoutRepository();
+    final draft = WorkoutDraft(
+      DateTime.now(),
+      60,
+      DateTime.now().add(const Duration(seconds: 45)),
+      saved,
+      [Lift.parse('Curl', '8', '12.5', 'Test')!],
+    );
+    await workouts.storeDraft(member, draft);
+    final restored = await workouts.loadDraft(member);
+    if ((await favorites.list(member)).single != '0025' ||
+        (await favorites.list(other)).isNotEmpty ||
+        await workouts.loadDraft(other) != null ||
+        restored?.encode() != draft.encode()) {
+      throw StateError('Draft or favorite persistence failed');
+    }
+    await workouts.save(member, Workout(draft.start, 42, draft.lifts));
+    if (await workouts.loadDraft(member) != null ||
+        (await workouts.history(member)).single.sets.single.kg != 12.5) {
+      throw StateError('Draft finalization failed');
+    }
+    debugPrint('GymTara storage checks passed');
   } finally {
     await WorkoutDatabase.erase(member);
     await WorkoutDatabase.erase(other);

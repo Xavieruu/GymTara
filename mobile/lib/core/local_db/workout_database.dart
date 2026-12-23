@@ -33,6 +33,10 @@ class WorkoutDatabase {
     return 'gymtara.workouts.$member';
   }
 
+  static Future<void> _draft(Database db) => db.execute(
+    'CREATE TABLE draft (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)',
+  );
+
   static Future<void> _favorites(Database db) =>
       db.execute('CREATE TABLE favorites (id TEXT PRIMARY KEY NOT NULL)');
 
@@ -57,13 +61,15 @@ class WorkoutDatabase {
     final db = await openDatabase(
       path,
       password: key,
-      version: 3,
+      version: 4,
       onUpgrade: (db, oldVersion, _) async {
+        if (oldVersion < 4) await _draft(db);
         if (oldVersion < 3) await _favorites(db);
         if (oldVersion < 2) await _addRoutines(db);
       },
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) async {
+        await _draft(db);
         await _favorites(db);
         await _addRoutines(db);
         await db.execute(

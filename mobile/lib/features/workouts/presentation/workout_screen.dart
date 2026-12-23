@@ -10,6 +10,7 @@ import '../providers/workout_providers.dart';
 import 'set_editor.dart';
 import 'exercise_library.dart';
 import '../domain/routine.dart';
+import '../domain/workout_draft.dart';
 import 'routines.dart';
 import 'history.dart';
 
@@ -35,6 +36,101 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   Duration elapsed = Duration.zero;
   int left = 0;
 
+  WorkoutDraft? pending;
+  bool loading = true, loadFailed = false, writeFailed = false;
+  int revision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    restore();
+  }
+
+  Future<void> restore() async {
+    try {
+      final draft = await ref.read(workoutRepository).loadDraft(widget.member);
+      if (mounted) {
+        setState(() {
+          pending = draft;
+          loading = false;
+          loadFailed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          loading = false;
+          loadFailed = true;
+        });
+      }
+    }
+  }
+
+  Future<void> checkpoint() async {
+    if (start == null || saving) return;
+    final current = ++revision;
+    final draft = WorkoutDraft(start!, rest, restUntil, routine, lifts);
+    try {
+      await ref.read(workoutRepository).storeDraft(widget.member, draft);
+      if (mounted && current == revision && writeFailed) {
+        setState(() => writeFailed = false);
+      }
+    } catch (_) {
+      if (mounted && current == revision) setState(() => writeFailed = true);
+    }
+  }
+
+  void resume(WorkoutDraft draft) {
+    setState(() {
+      pending = null;
+      start = draft.start;
+      rest = draft.rest;
+      restUntil = draft.until;
+      routine = draft.routine;
+      lifts.addAll(draft.lifts);
+    });
+    tick();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+  }
+
+  Future<void> discard() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Discard unfinished workout?'),
+        content: const Text(
+          'This removes the draft and its sets from this phone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Keep'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || yes != true) return;
+    setState(() => saving = true);
+    try {
+      await ref.read(workoutRepository).storeDraft(widget.member, null);
+      if (mounted) setState(() => pending = null);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not discard workout. Try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   @override
   void dispose() {
     timer?.cancel();
@@ -58,6 +154,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     completed = null;
     routine = selected;
     setState(() => start = ref.read(workoutClock)());
+    checkpoint();
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
@@ -100,6 +197,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       left = rest;
       restUntil = ref.read(workoutClock)().add(Duration(seconds: rest));
     });
+    checkpoint();
   }
 
   Future<void> finish() async {
@@ -125,31 +223,36 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       ),
     );
     if (!mounted || done != true) return;
-    if (sets > 0) {
-      setState(() {
-        saving = true;
-        failed = false;
-      });
-      final workout = Workout(
-        start!,
-        ref.read(workoutClock)().difference(start!).inSeconds.clamp(0, 1 << 52),
-        lifts,
-      );
-      try {
-        await ref.read(workoutRepository).save(widget.member, workout);
-      } catch (_) {
-        if (mounted) {
-          setState(() {
-            saving = false;
-            failed = true;
-          });
-        }
-        return;
+    setState(() {
+      saving = true;
+      failed = false;
+    });
+    final workout = Workout(
+      start!,
+      ref.read(workoutClock)().difference(start!).inSeconds.clamp(0, 1 << 52),
+      lifts,
+    );
+    try {
+      final repo = ref.read(workoutRepository);
+      if (sets == 0) {
+        await repo.storeDraft(widget.member, null);
+      } else {
+        await repo.save(widget.member, workout);
       }
-      if (!mounted) return;
-      completed = workout;
-      ref.invalidate(workoutHistory(widget.member));
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          saving = false;
+          failed = true;
+        });
+      }
+      return;
     }
+    if (!mounted) return;
+    revision++;
+    writeFailed = false;
+    completed = sets == 0 ? null : workout;
+    ref.invalidate(workoutHistory(widget.member));
     timer?.cancel();
     setState(() {
       failed = false;
@@ -165,6 +268,43 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loadFailed) {
+      return Center(
+        child: TextButton(
+          onPressed: restore,
+          child: const Text('Could not load unfinished workout. Retry'),
+        ),
+      );
+    }
+    if (pending case final draft?) {
+      return MemberScroll(
+        children: [
+          const Text('Unfinished workout', style: heading),
+          const SizedBox(height: 16),
+          Text(draft.routine?.name ?? 'Workout log', style: section),
+          Text(
+            'Started ${MaterialLocalizations.of(context).formatMediumDate(draft.start)} · ${TimeOfDay.fromDateTime(draft.start).format(context)}',
+            style: caption,
+          ),
+          Text(
+            '${draft.lifts.length} sets · Time away counts toward your workout.',
+            style: caption,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: saving ? null : () => resume(draft),
+            child: const Text('Resume workout'),
+          ),
+          TextButton(
+            onPressed: saving ? null : discard,
+            child: const Text('Discard workout'),
+          ),
+          for (final (index, lift) in draft.lifts.indexed)
+            LiftLine(index + 1, lift),
+        ],
+      );
+    }
     final running = start != null;
     return MemberScroll(
       children: [
@@ -281,9 +421,12 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
                 selectedColor: ice,
                 selected: rest == seconds,
                 label: Text('${seconds}s'),
-                onSelected: left > 0
+                onSelected: saving || left > 0
                     ? null
-                    : (_) => setState(() => rest = seconds),
+                    : (_) {
+                        setState(() => rest = seconds);
+                        checkpoint();
+                      },
               ),
           ],
         ),
@@ -293,10 +436,15 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
         else ...[
           if (left > 0)
             FilledButton(
-              onPressed: () => setState(() {
-                restUntil = null;
-                left = 0;
-              }),
+              onPressed: saving
+                  ? null
+                  : () {
+                      setState(() {
+                        restUntil = null;
+                        left = 0;
+                      });
+                      checkpoint();
+                    },
               child: const Text('Skip rest'),
             )
           else
@@ -339,17 +487,28 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
                       index + 1,
                       lift,
                       edit: saving ? null : () => edit(index),
-                      remove: () => setState(() => lifts.removeAt(index)),
+                      remove: saving
+                          ? null
+                          : () {
+                              setState(() => lifts.removeAt(index));
+                              checkpoint();
+                            },
                     ),
                 ],
               ),
             ),
           ],
           const SizedBox(height: 12),
-          const Text(
-            'Finish to save. Closing the app or signing out clears unfinished sets.',
-            style: caption,
-          ),
+          if (writeFailed)
+            TextButton(
+              onPressed: saving ? null : checkpoint,
+              child: const Text('Draft could not be saved. Retry'),
+            )
+          else
+            const Text(
+              'Drafts stay on this phone. Finish to add this workout to history.',
+              style: caption,
+            ),
         ],
         const SizedBox(height: 12),
         OutlinedButton.icon(

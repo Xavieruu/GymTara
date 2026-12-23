@@ -1,7 +1,28 @@
+import '../domain/workout_draft.dart';
 import '../../../core/local_db/workout_database.dart';
 import '../../../core/domain/workout.dart';
 
 class WorkoutRepository {
+  Future<WorkoutDraft?> loadDraft(String member) => WorkoutDatabase.run(
+    member,
+    (db) async {
+      final row = (await db.query('draft')).firstOrNull;
+      return row == null ? null : WorkoutDraft.decode(row['payload'] as String);
+    },
+  );
+
+  Future<void> storeDraft(String member, WorkoutDraft? draft) =>
+      WorkoutDatabase.run(member, (db) async {
+        if (draft == null) {
+          await db.delete('draft');
+        } else {
+          await db.rawInsert(
+            'INSERT OR REPLACE INTO draft(id,payload) VALUES (1,?)',
+            [draft.encode()],
+          );
+        }
+      });
+
   Future<void> save(String member, Workout workout) => WorkoutDatabase.run(
     member,
     (db) async {
@@ -16,6 +37,7 @@ class WorkoutRepository {
           batch.insert('sets', {'session': id, 'position': index, ...lift.row});
         }
         await batch.commit(noResult: true);
+        await tx.delete('draft');
       });
     },
   );
