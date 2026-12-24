@@ -36,3 +36,9 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [x] Verify encrypted schema migration, separate member favorites and drafts, and draft removal after saving on an Android emulator.
 - [ ] On a phone, star a movement, save a template copy, log a set, close the app and resume under the same account. Confirm the clock includes time away.
 - [ ] Finish once, check summary totals, reopen the exercise and check previous performance. Verify that discarding another draft leaves history unchanged.
+
+## Build 9 workout timing
+
+- [x] Select a routine exercise without opening the editor, logging a set or changing the start time.
+- [x] Check invalid duration, custom countdown, logging during a break, early stop, expiry and resume.
+- [ ] On a phone, switch movements during rest. Verify the elapsed clock continues, the countdown ends and the phone gives haptic feedback if enabled.

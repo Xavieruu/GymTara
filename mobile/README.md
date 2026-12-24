@@ -39,9 +39,12 @@ flutter run --dart-define-from-file=env.json
 ## Member navigation
 
 - **Home** shows the digital pass, this week's visits with today highlighted and recent check-ins.
-- **Workouts** starts a timer. Choose a rest interval, then tap **Complete set**.
-  Enter an exercise, reps, optional weight in kg and optional notes. **Log set**
-  starts the rest timer. The next set suggests the last exercise, reps and weight.
+- In **Workouts**, start a session or open a routine. Choose an exercise and do the set.
+  Tap **Log completed set**, enter actual reps, optional weight in kg and notes, then **Log set**.
+  The elapsed clock runs continuously through exercise changes and breaks.
+  Tap the duration beside **Start rest** to select a preset or enter 1 to 3,600 seconds.
+  **Set duration** changes the interval. Only **Start rest** runs the countdown.
+  You can log a set during a break or tap **Stop rest** to end it early.
   Tap a set to edit it or open its menu to remove it. Switching tabs keeps the timer running.
   **Finish workout → Finish** saves sessions with at least one set. Expand an entry under
   **Workout history** to see the sets. The summary shows duration, sets, reps, movements and total weight
@@ -140,15 +143,15 @@ or GIFs are bundled or requested. Rebuild with
 
 Choose **Workouts → Exercise library** to search by name, body area,
 muscle or equipment. Open a result for instructions and start a workout.
-During a session, use **Complete set → Browse exercises** or type a custom
-name. Enter your actual reps and weight before saving the set.
+During a session, use **Choose exercise** or **Change exercise**.
+To log a custom movement, type its name in **Log completed set**.
 
 ### Saved routines
 
 Go to **Workouts → New routine**. Name the routine, add catalog entries
 or custom exercises, then use the arrows to change their order. Save and
-tap the routine to start. Tap a movement for each completed set and enter
-actual reps and weight. Starting a routine never adds sets automatically.
+tap the routine to start. Tap a movement to select it and use **Log completed set**
+after each set. Starting a routine never adds sets automatically.
 The pencil edits a saved routine, including deletion. Saved sessions remain
 in history when you edit or delete a routine.
 
@@ -164,7 +167,7 @@ name, ignoring case. Enter the reps and weight you actually completed.
 
 ### Resume a workout
 
-GymTara saves the start time, routine, rest settings and logged sets to
+GymTara saves the start time, current exercise, routine, rest settings and logged sets to
 an encrypted draft after changes. Unsubmitted text stays in the editor.
 Reopen **Workouts** with the same account to resume or discard a draft.
 Elapsed time includes time away. Finishing with sets saves the session
