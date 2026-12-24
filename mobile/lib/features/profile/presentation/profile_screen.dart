@@ -98,7 +98,7 @@ class ProfileScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'STAFF LOOKUP',
+                                  'Username',
                                   style: label.copyWith(color: mint),
                                 ),
                                 Text(
@@ -135,7 +135,11 @@ class ProfileScreen extends StatelessWidget {
           PaymentHistory(home!.payments),
         ],
         const SizedBox(height: 20),
-        const Text('Settings', style: section),
+        const HelpHeading(
+          'Settings',
+          'Dark mode is saved on this phone. Monthly expiry reminders appear three days before expiry and on the last day of your synced plan. Signing out turns reminders off.',
+          style: section,
+        ),
         const SizedBox(height: 10),
         Surface(
           padding: const EdgeInsets.symmetric(horizontal: 16),

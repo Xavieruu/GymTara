@@ -170,10 +170,7 @@ class VisitList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (visits.isEmpty) {
       return Surface(
-        child: Text(
-          'No check-ins yet. Your visits will appear here.',
-          style: context.detailStyle,
-        ),
+        child: Text('No check-ins yet.', style: context.detailStyle),
       );
     }
     return Surface(
@@ -230,7 +227,10 @@ class _ProgressState extends ConsumerState<ProgressScreen> {
     if (training) {
       return MemberScroll(
         children: [
-          const Text('Workout progress', style: heading),
+          const HelpHeading(
+            'Workout progress',
+            'Streaks count consecutive training days through today or yesterday in Manila. Personal records use your heaviest set for each exercise, with reps breaking ties. Only workouts saved on this phone count.',
+          ),
           toggle,
           const SizedBox(height: 12),
           TrainingPanel(id: widget.id, today: widget.today),
@@ -257,10 +257,12 @@ class _ProgressState extends ConsumerState<ProgressScreen> {
         }
       },
       children: [
-        const Text('Attendance', style: heading),
+        const HelpHeading(
+          'Attendance',
+          'Select a date to see its check-ins. Each day counts once toward your weekly total, even if you return. Dates use Manila time.',
+        ),
         toggle,
-        const SizedBox(height: 6),
-        Text('Check-ins by day · Manila time', style: context.detailStyle),
+
         const SizedBox(height: 18),
         Row(
           children: [

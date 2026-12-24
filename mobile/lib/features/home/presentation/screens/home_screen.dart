@@ -231,8 +231,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 'Continue workout',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
-              subtitle: const Text('Open your unfinished session'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right_rounded),
+
               onTap: () => navigate(1),
             ),
           ),
@@ -308,7 +308,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onSessionChanged: (unfinished) {
                   final next = unfinished ? id : null;
                   if (mounted && unfinishedMember != next) {
-                    setState(() => unfinishedMember = next); }
+                    setState(() => unfinishedMember = next);
+                  }
                 },
               ),
               const SizedBox.shrink(),

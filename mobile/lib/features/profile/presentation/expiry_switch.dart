@@ -15,9 +15,7 @@ class ExpirySwitch extends ConsumerWidget {
       builder: (_, _) => SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: const Text('Expiry reminders'),
-        subtitle: Text(
-          controller.error ?? 'On this phone, 3 days before and on the last day of your synced monthly plan. Signing out turns reminders off.',
-        ),
+        subtitle: controller.error == null ? null : Text(controller.error!),
         value: controller.enabled,
         onChanged: controller.busy ? null : controller.toggle,
       ),

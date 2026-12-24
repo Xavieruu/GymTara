@@ -559,6 +559,22 @@ void main() {
     },
   );
 
+  testWidgets(
+    'optional workout help opens and dismisses without changing a session',
+    (t) async {
+      auth.accepted = true;
+      await launch(t, auth.member);
+      await tap(t, 'Workouts');
+      await tap(t, 'Start workout');
+      expect(find.textContaining('Rest is optional'), findsNothing);
+      await t.tap(find.byTooltip('About Workout log'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Rest is optional'), findsOneWidget);
+      await t.tap(find.byTooltip('Close help'));
+      await t.pumpAndSettle();
+      expect(find.text('0 sets completed'), findsOneWidget);
+    },
+  );
   testWidgets('tabs preserve the workout and center action checks in', (
     t,
   ) async {

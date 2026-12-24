@@ -54,11 +54,6 @@ class WorkoutHistory extends ConsumerWidget {
       children: [
         const SizedBox(height: 24),
         const Text('Workout history', style: section),
-        const SizedBox(height: 6),
-        Text(
-          'Saved on this phone. Your gym can’t see your sets.',
-          style: context.detailStyle,
-        ),
         const SizedBox(height: 12),
         history.when(
           loading: () => const LinearProgressIndicator(),

@@ -48,10 +48,6 @@ class TrainingPanel extends ConsumerWidget {
                         style: section,
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        'Consecutive days with saved workouts through today or yesterday, Manila time.',
-                        style: context.detailStyle,
-                      ),
                     ],
                   ),
                 ),
@@ -106,10 +102,6 @@ class TrainingPanel extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 const Text('Personal records', style: section),
-                Text(
-                  'Heaviest set per exercise. Reps break ties.',
-                  style: context.detailStyle,
-                ),
                 const SizedBox(height: 10),
                 Surface(
                   child: Column(
@@ -129,10 +121,6 @@ class TrainingPanel extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  'Based on workouts saved on this phone.',
-                  style: context.detailStyle,
-                ),
               ],
             );
           },

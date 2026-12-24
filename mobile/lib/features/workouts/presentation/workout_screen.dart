@@ -355,7 +355,11 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     final running = start != null;
     return MemberScroll(
       children: [
-        Text('Workout log', key: logTitle, style: heading),
+        HelpHeading(
+          'Workout log',
+          'Choose an exercise, do a set, then log your reps and weight. You can also enter a custom exercise.\n\nRest is optional. Tap the duration to change it, then tap Start rest. Your workout clock keeps running.\n\nFinish to save your workout. Drafts and history stay on this phone unless you export them.',
+          titleKey: logTitle,
+        ),
         const SizedBox(height: 8),
         if (completed case final workout?)
           Surface(
@@ -386,11 +390,6 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
                 ],
               ),
             ),
-          )
-        else if (!running)
-          Text(
-            'Start a workout or choose a routine below.',
-            style: context.detailStyle,
           ),
         const SizedBox(height: 16),
         if (!running)
@@ -411,7 +410,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ELAPSED', style: label.copyWith(color: mint)),
+                    Text('Elapsed', style: label.copyWith(color: mint)),
                     Text(
                       display(elapsed.inSeconds),
                       style: heading.copyWith(
@@ -434,17 +433,8 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           const SizedBox(height: 16),
           if (active != null) ...[
             Text('Current · $active', style: section),
-            const SizedBox(height: 4),
-            Text(
-              'Do the set, then enter your reps and weight.',
-              style: context.detailStyle,
-            ),
-          ] else
-            Text(
-              'Choose an exercise or log a set by name.',
-              style: context.detailStyle,
-            ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 12),
+          ],
           FilledButton.icon(
             onPressed: saving ? null : () => edit(null, active),
             icon: const Icon(Icons.check_rounded),
@@ -480,7 +470,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           if (routine case final plan?) ...[
             const SizedBox(height: 12),
             Text(plan.name, style: section),
-            Text('Tap an exercise to select it.', style: context.detailStyle),
+
             for (final exercise in plan.exercises)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -536,11 +526,6 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
             TextButton(
               onPressed: saving ? null : checkpoint,
               child: const Text('Draft could not be saved. Retry'),
-            )
-          else
-            Text(
-              'Drafts stay on this phone. Finish to add this workout to history.',
-              style: context.detailStyle,
             ),
         ],
         const SizedBox(height: 12),

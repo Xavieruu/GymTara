@@ -113,3 +113,67 @@ class WeightPlate extends CustomPainter {
   @override
   bool shouldRepaint(WeightPlate oldDelegate) => false;
 }
+
+class HelpHeading extends StatelessWidget {
+  const HelpHeading(
+    this.title,
+    this.details, {
+    super.key,
+    this.style = heading,
+    this.titleKey,
+  });
+  final String title, details;
+  final TextStyle style;
+  final Key? titleKey;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(title, key: titleKey, style: style),
+        ),
+      ),
+      IconButton(
+        tooltip: 'About $title',
+        icon: const Icon(Icons.info_outline_rounded),
+        color: context.palette.primary,
+        onPressed: () => showModalBottomSheet<void>(
+          context: context,
+          useSafeArea: true,
+          isScrollControlled: true,
+          showDragHandle: true,
+          sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+              ? AnimationStyle.noAnimation
+              : null,
+          builder: (ctx) => SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text(title, style: section)),
+                      IconButton(
+                        tooltip: 'Close help',
+                        onPressed: () => Navigator.pop(ctx),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    details,
+                    style: const TextStyle(fontSize: 16, height: 1.45),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
