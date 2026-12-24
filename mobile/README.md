@@ -36,6 +36,14 @@ flutter run --dart-define-from-file=env.json
    and ask you to review it. Pull down on home to refresh membership and
    recent attendance. NFC test receipts are separate from this history.
 
+## Appearance and feedback
+
+Android follows the device theme. Switching themes keeps the current workout open.
+Home shows the number of different days visited this week in Manila. If a workout is
+in progress or a draft is available, **Continue workout** opens its log or recovery options.
+Tab changes and new sets request a light haptic response. The selected tab changes
+without animation when the system requests reduced motion.
+
 ## Member navigation
 
 - **Home** shows the digital pass, this week's visits with today highlighted and recent check-ins.

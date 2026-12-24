@@ -129,6 +129,13 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Include favorites and drafts in optional workout exports
 - [ ] Complete the Build 8 [physical phone checks](docs/test-checklist.md)
 
+## Phase 10: Member and staff experience
+- [x] System light and dark themes for Android and the staff dashboard
+- [x] Responsive staff navigation, keyboard shortcut to content and attendance refresh feedback
+- [x] Home shortcut for unfinished workouts and count of distinct gym days this week
+- [x] Loading feedback, tab transitions, haptics for tab changes and set logging
+- [ ] Physical phone and signed-in hosted checks in the [release checklist](docs/test-checklist.md)
+
 ## Notes and blockers
 
 - 2026-12-23, Phase 6. Passed 339 pgTAP checks, 46 Flutter tests and 30 web tests. Verified Android build 5 signing, emulator reminder scheduling, renewal and cancellation, and the live dashboard bundles. Physical camera and NFC checks on the new version are pending. [Demo walkthrough](docs/demo.md)

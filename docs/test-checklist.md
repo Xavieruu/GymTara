@@ -42,3 +42,12 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [x] Select a routine exercise without opening the editor, logging a set or changing the start time.
 - [x] Check invalid duration, custom countdown, logging during a break, early stop, expiry and resume.
 - [ ] On a phone, switch movements during rest. Verify the elapsed clock continues, the countdown ends and the phone gives haptic feedback if enabled.
+
+## Build 10 appearance and navigation
+
+- [x] Flutter tests cover theme changes during workouts, text contrast on the main surface and Home shortcut visibility after finishing.
+- [x] Review sample Android Home and workout screens in dark mode.
+- [x] Check web login, owner and staff attendance layouts with sample data at 320, 390, 768 and 1366 pixels. Check keyboard skip navigation, period switching and directory filtering.
+- [x] Verify Android package ID, build number and signing certificate against Build 9.
+- [ ] On Android, check tab and set haptics, reduced motion and theme switching with a running countdown.
+- [ ] On the hosted dashboard, check real owner and staff navigation and attendance updates after a check-in.

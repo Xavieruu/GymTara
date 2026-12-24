@@ -417,3 +417,10 @@ The offline library supports favorites, recently logged movements and illustrate
 template exercises. The set editor shows prior performance. Members can customize
 five templates, resume a draft and review the totals after saving. See the
 [mobile guide](mobile/README.md#resume-a-workout) for storage and rollback details.
+
+### Phase 10 member and staff experience
+
+Both clients follow the device color scheme. The Android home screen links to an
+unfinished session and counts unique gym days this week. The staff dashboard
+uses a desktop sidebar and compact navigation for phones. Only owners see
+Revenue and Staff. See the [release checks](docs/test-checklist.md).
