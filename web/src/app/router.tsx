@@ -1,6 +1,7 @@
+import DashboardNav from './DashboardNav'
 import Loading from './Loading'
 import { lazy, Suspense } from 'react'
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { useLogout, useSession } from '../features/auth/hooks/useSession'
 import LoginPage from '../features/auth/pages/LoginPage'
 import AttendancePage from '../features/attendance/pages/AttendancePage'
@@ -25,6 +26,7 @@ export default function Router() {
 
   return (
     <>
+      {access.data && <a className="skip" href="#workspace">Skip to content</a>}
       <header>
         <div className="brand"><img src="/mark.svg" alt="" />GymTara</div>
         <button disabled={logout.isPending} onClick={() => logout.mutate()}>Sign out</button>
@@ -36,18 +38,14 @@ export default function Router() {
             <button onClick={() => access.refetch()}>Retry</button></main>
         : !access.data ? <StaffAccess />
         : <main className="overview">
-            <div className="gym">
-              <h1>{access.data.name}</h1>
-              <span>{access.data.role === 'owner' ? 'Owner' : 'Staff'}</span>
-            </div>
-            <nav aria-label="Dashboard">
-              <NavLink to="/dashboard">Attendance</NavLink>
-              <NavLink to="/members">Members</NavLink>
-              <NavLink to="/plans">Plans</NavLink>
-              <NavLink to="/tags">NFC tags</NavLink>
-            {access.data.role === 'owner' && <NavLink to="/revenue">Revenue</NavLink>}
-            {access.data.role === 'owner' && <NavLink to="/staff">Staff</NavLink>}
-            </nav>
+            <aside className="rail">
+              <div className="gym">
+                <h1>{access.data.name}</h1>
+                <span>{access.data.role === 'owner' ? 'Owner' : 'Staff'}</span>
+              </div>
+              <DashboardNav owner={access.data.role === 'owner'} />
+            </aside>
+            <div className="workspace" id="workspace" tabIndex={-1}>
             <Suspense fallback={<Loading>Loading…</Loading>}>
               <Routes>
                 <Route path="/dashboard" element={<AttendancePage owner={access.data.role === 'owner'} />} />
@@ -59,6 +57,7 @@ export default function Router() {
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </Suspense>
+            </div>
           </main>}
     </>
   )

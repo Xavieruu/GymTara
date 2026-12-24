@@ -27,8 +27,8 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
     <section className="attendance">
       <div className="section-heading">
         <div>
-          <h2>Walk-ins</h2>
-          <p>All recorded check-ins · Manila time</p>
+          <h2>Attendance</h2>
+          <p>Check-ins by period · Manila time</p>
         </div>
         <div className="switcher" role="group" aria-label="Report period">
           {Object.entries(periods).map(([key, label]) => (
@@ -45,7 +45,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
           ))}
         </div>
       </div>
-      <div className="panel report">
+      <div className="panel report" aria-busy={attendance.isFetching}>
         <div className="range">
           <button aria-label="Previous period" onClick={() => go(interval.previous)}>
             ‹
@@ -56,7 +56,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
           </button>
           <button onClick={() => go('')}>Today</button>
           <button className="reload" disabled={attendance.isFetching} onClick={() => attendance.refetch()}>
-            Refresh
+            {attendance.isFetching ? 'Refreshing…' : 'Refresh'}
           </button>
         </div>
         {attendance.isError ? (
@@ -82,7 +82,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
               </div>
             </dl>
             {!report.total ? (
-              <p className="empty-plot">No walk-ins during this period.</p>
+              <p className="empty-plot">No check-ins during this period.</p>
             ) : (
               <div className={'plot ' + period} aria-label="Check-ins by interval" role="group">
                 {interval.labels.map((label, i) => (
@@ -110,7 +110,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
         <div className="panel ledger">
           <div className="section-heading">
             <h2>Check-ins</h2>
-            <p>Newest first · Manila time</p>
+            <p>Newest first{attendance.dataUpdatedAt > 0 && <> · Updated {new Date(attendance.dataUpdatedAt).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' })} Manila time</>}</p>
           </div>
           <Visits
             entries={report.entries}
