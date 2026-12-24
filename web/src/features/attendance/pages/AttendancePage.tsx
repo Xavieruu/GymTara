@@ -1,3 +1,4 @@
+import { InfoHeading } from '../../../app/Controls'
 import Loading from '../../../app/Loading'
 import { useState } from 'react'
 import { useAttendance } from '../hooks/useAttendance'
@@ -26,10 +27,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
   return (
     <section className="attendance">
       <div className="section-heading">
-        <div>
-          <h2>Attendance</h2>
-          <p>Check-ins by period · Manila time</p>
-        </div>
+        <InfoHeading title="Attendance">Times are in Manila time. Check-ins include return visits. Each member counts as one unique visitor per period. A billable visit deducts one entry from a pass.</InfoHeading>
         <div className="switcher" role="group" aria-label="Report period">
           {Object.entries(periods).map(([key, label]) => (
             <button
@@ -55,8 +53,10 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
             ›
           </button>
           <button onClick={() => go('')}>Today</button>
-          <button className="reload" disabled={attendance.isFetching} onClick={() => attendance.refetch()}>
-            {attendance.isFetching ? 'Refreshing…' : 'Refresh'}
+          <button className="reload" aria-label="Refresh attendance" title="Refresh attendance" disabled={attendance.isFetching} onClick={() => attendance.refetch()}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/>
+            </svg>
           </button>
         </div>
         {attendance.isError ? (

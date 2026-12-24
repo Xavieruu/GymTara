@@ -1,3 +1,4 @@
+import { InfoHeading } from '../../../app/Controls'
 import { useState } from 'react'
 import { usePlans } from '../hooks/usePlans'
 import { pesoPrice, type Plan } from '../plan'
@@ -16,10 +17,7 @@ export default function PlansPage({ owner }: { owner: boolean }) {
   return (
     <section className="panel plans">
       <div className="section-heading">
-        <div>
-          <h2>Membership plans</h2>
-          <p>{owner ? 'Active plans are available to members.' : 'Only the owner can change plans.'}</p>
-        </div>
+        <InfoHeading title="Membership plans">Members can choose active plans. Only the gym owner can change plans.</InfoHeading>
         {owner && <button className="primary" onClick={() => open(null)}>+ New plan</button>}
       </div>
       {notice && <p role="status">{notice}</p>}

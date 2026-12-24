@@ -1,3 +1,4 @@
+import { Settings } from './Controls'
 import DashboardNav from './DashboardNav'
 import Loading from './Loading'
 import { lazy, Suspense } from 'react'
@@ -29,7 +30,8 @@ export default function Router() {
       {access.data && <a className="skip" href="#workspace">Skip to content</a>}
       <header>
         <div className="brand"><img src="/mark.svg" alt="" />GymTara</div>
-        <button disabled={logout.isPending} onClick={() => logout.mutate()}>Sign out</button>
+        <div className="header-actions"><Settings />
+        <button disabled={logout.isPending} onClick={() => logout.mutate()}>Sign out</button></div>
       </header>
       {logout.isError && <p role="alert" className="message">Sign-out failed. Check your connection and try again.</p>}
       {logout.isPending ? <Loading>Signing out…</Loading>

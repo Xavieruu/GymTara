@@ -5,7 +5,7 @@
 .range button[aria-label] { font-size:1.65rem; line-height:1 }
 .range button:disabled, .pager button:disabled { opacity:.35; cursor:default }
 .range strong { font-size:1.1rem; letter-spacing:-.025em }
-.range .reload { margin-left:auto; border:0 }
+.range .reload { margin-left:auto; display:grid; place-items:center; border:0; border-radius:50%; background:var(--soft) }
 .totals { display:grid; grid-template-columns:repeat(3,1fr); margin:1.25rem 0; font-variant-numeric:tabular-nums }
 .totals div+div { border-left:1px solid var(--line); padding-left:clamp(.65rem,3vw,3rem) }
 .totals dt { font-size:.9rem; font-weight:600; color:var(--quiet) }
@@ -39,6 +39,10 @@
 }
 
 .empty-plot { text-align:center; padding:2.5rem 0; background:var(--soft); border-radius:1rem }
-@media(max-width:600px) {
- .range .reload { flex-basis:100%; text-align:right }
+@media(max-width:380px) {
+  .range strong { order:-1; flex-basis:100%; text-align:left; margin-bottom:.3rem }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes refresh-icon { to { transform: rotate(1turn); } }
+  .reload:disabled svg { animation: refresh-icon 1s linear infinite }
 }

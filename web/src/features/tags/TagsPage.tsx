@@ -1,3 +1,4 @@
+import { InfoHeading } from '../../app/Controls'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTags, useRotatingCode } from './useTags'
@@ -12,9 +13,7 @@ export default function TagsPage({ owner }: {owner: boolean}) {
   return (
     <section className="panel tags">
       <div className="section-heading">
-        <div><h2>Entrance tags</h2>
-          <p>{owner ? 'Manage the NFC stickers members tap to check in.' : 'Only the gym owner can change tags.'}</p>
-        </div>
+        <InfoHeading title="Entrance tags">Members tap the NFC stickers at the entrance to check in. Only owners can add or deactivate tags.</InfoHeading>
         {owner && <button className="primary" onClick={() => setAction({label:''})}>+ Add tag</button>}
       </div>
       {tags.isPending ? <p role="status">Loading tags…</p>

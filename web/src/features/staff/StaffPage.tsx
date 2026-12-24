@@ -1,3 +1,4 @@
+import { InfoHeading } from '../../app/Controls'
 import { useState, type FormEvent } from 'react'
 import type { Entry } from './api'
 import { useStaff, useDeletionReview } from './hooks'
@@ -44,7 +45,7 @@ export default function StaffPage() {
 
   return <section className="panel team">
     <div className="section-heading">
-      <div><h2>Staff access</h2><p>Staff can manage members, check people in and record cash payments.</p></div>
+      <InfoHeading title="Staff access">Staff can manage members, check people in and record cash payments.</InfoHeading>
       <button disabled={list.isFetching || busy} onClick={() => list.refetch()}>Refresh</button>
     </div>
     <form onSubmit={invite}>

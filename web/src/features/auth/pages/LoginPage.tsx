@@ -35,11 +35,9 @@ export default function LoginPage() {
       <div className="form-wrap">
         <form onSubmit={submit}>
           <h1>{verifying ? 'Check your email' : 'Staff sign in'}</h1>
-          <p>{verifying
+          {(verifying || mode !== 'password') && <p>{verifying
             ? <>Open the sign-in link sent to <strong>{email}</strong>. If you received a code instead, enter it below within 10 minutes.</>
-            : mode === 'password'
-              ? 'Use your GymTara email and password to access the front desk dashboard.'
-              : 'We’ll email a sign-in link or code to your staff or owner account.'}</p>
+            : 'We’ll email a sign-in link or code to your staff or owner account.'}</p>}
           {verifying ? (
             <label key="code">Verification code
               <input autoFocus name="code" type="text" inputMode="numeric" autoComplete="one-time-code"
