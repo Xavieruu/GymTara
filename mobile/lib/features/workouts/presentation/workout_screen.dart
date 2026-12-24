@@ -30,6 +30,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   Timer? timer;
   int rest = 90;
   Routine? routine;
+  String? active;
   Workout? completed;
   final lifts = <Lift>[];
   int get sets => lifts.length;
@@ -70,7 +71,14 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   Future<void> checkpoint() async {
     if (start == null || saving) return;
     final current = ++revision;
-    final draft = WorkoutDraft(start!, rest, restUntil, routine, lifts);
+    final draft = WorkoutDraft(
+      start!,
+      rest,
+      restUntil,
+      routine,
+      lifts,
+      active: active,
+    );
     try {
       await ref.read(workoutRepository).storeDraft(widget.member, draft);
       if (mounted && current == revision && writeFailed) {
@@ -89,6 +97,8 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       restUntil = draft.until;
       routine = draft.routine;
       lifts.addAll(draft.lifts);
+      active =
+          draft.active ?? lifts.lastOrNull?.name ?? routine?.exercises.first;
     });
     tick();
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
@@ -151,9 +161,10 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     });
   }
 
-  void begin([Routine? selected]) {
+  void begin([Routine? selected, String? exercise]) {
     completed = null;
     routine = selected;
+    active = exercise ?? selected?.exercises.first;
     setState(() => start = ref.read(workoutClock)());
     checkpoint();
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
@@ -163,11 +174,19 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     final name = await chooseExercise(
       context,
       member: widget.member,
-      action: start == null ? 'Start with this exercise' : 'Log a set',
+      action: start == null ? 'Start with this exercise' : 'Choose exercise',
     );
     if (!mounted || name == null) return;
-    if (start == null) begin();
-    await edit(null, name);
+    if (start == null) {
+      begin(null, name);
+    } else {
+      selectExercise(name);
+    }
+  }
+
+  void selectExercise(String exercise) {
+    setState(() => active = exercise);
+    checkpoint();
   }
 
   Future<void> edit([int? index, String? selected]) async {
@@ -195,6 +214,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
         return;
       }
       lifts.add(lift);
+      active = lift.name;
     });
     checkpoint();
   }
@@ -257,6 +277,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       failed = false;
       saving = false;
       routine = null;
+      active = null;
       start = null;
       restUntil = null;
       lifts.clear();
@@ -384,9 +405,28 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: saving ? null : () => edit(),
-            child: const Text('Complete set'),
+          if (active != null) ...[
+            Text('Current · $active', style: section),
+            const SizedBox(height: 4),
+            const Text(
+              'Do the set, then enter your reps and weight.',
+              style: caption,
+            ),
+          ] else
+            const Text(
+              'Choose an exercise or log a set by name.',
+              style: caption,
+            ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: saving ? null : () => edit(null, active),
+            icon: const Icon(Icons.check_rounded),
+            label: const Text('Log completed set'),
+          ),
+          TextButton.icon(
+            onPressed: saving ? null : browse,
+            icon: const Icon(Icons.menu_book_rounded),
+            label: Text(active == null ? 'Choose exercise' : 'Change exercise'),
           ),
           const SizedBox(height: 10),
           RestControls(
@@ -413,13 +453,19 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           if (routine case final plan?) ...[
             const SizedBox(height: 12),
             Text(plan.name, style: section),
-            const Text('Tap an exercise to log a set.', style: caption),
+            const Text('Tap an exercise to select it.', style: caption),
             for (final exercise in plan.exercises)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(exercise),
-                trailing: const Icon(Icons.add_circle_outline, color: cobalt),
-                onTap: saving ? null : () => edit(null, exercise),
+                selected: active == exercise,
+                trailing: Icon(
+                  active == exercise
+                      ? Icons.check_circle
+                      : Icons.circle_outlined,
+                  color: active == exercise ? cobalt : muted,
+                ),
+                onTap: saving ? null : () => selectExercise(exercise),
               ),
           ],
           if (failed)
@@ -469,11 +515,12 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
             ),
         ],
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: saving ? null : browse,
-          icon: const Icon(Icons.menu_book_rounded),
-          label: const Text('Exercise library'),
-        ),
+        if (!running)
+          OutlinedButton.icon(
+            onPressed: saving ? null : browse,
+            icon: const Icon(Icons.menu_book_rounded),
+            label: const Text('Exercise library'),
+          ),
         if (!running && widget.visible) ...[
           Routines(member: widget.member, start: begin),
           WorkoutHistory(widget.member),

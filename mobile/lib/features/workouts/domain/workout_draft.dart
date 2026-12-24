@@ -9,8 +9,10 @@ class WorkoutDraft {
     this.rest,
     this.until,
     this.routine,
-    List<Lift> lifts,
-  ) : lifts = List.unmodifiable(lifts);
+    List<Lift> lifts, {
+    this.active,
+  }) : lifts = List.unmodifiable(lifts);
+  final String? active;
   final DateTime start;
   final int rest;
   final DateTime? until;
@@ -20,6 +22,7 @@ class WorkoutDraft {
   String encode() => jsonEncode({
     'start': start.microsecondsSinceEpoch,
     'rest': rest,
+    'active': active,
     'until': until?.microsecondsSinceEpoch,
     'routine': routine?.export,
     'sets': lifts.map((lift) => lift.row).toList(),
@@ -38,6 +41,7 @@ class WorkoutDraft {
           ? null
           : Routine(plan['name'], List<String>.from(plan['exercises'])),
       (data['sets'] as List).map((s) => Lift.fromRow(s)).toList(),
+      active: data['active'],
     );
   }
 }

@@ -379,6 +379,9 @@ void main() {
       await tap(t, 'Push day');
       expect(find.text('0 sets completed'), findsOneWidget);
       await tap(t, 'Incline press');
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.text('Start rest'), findsOneWidget);
+      await tap(t, 'Log completed set');
       expect(
         t.widget<TextField>(find.byType(TextField).first).controller!.text,
         'Incline press',
@@ -403,7 +406,7 @@ void main() {
     await launch(t, auth.member);
     await tap(t, 'Workouts');
     await tap(t, 'Start workout');
-    await tap(t, 'Complete set');
+    await tap(t, 'Log completed set');
     final field = find.byType(TextFormField).first;
     await t.enterText(field, ' curl ');
     await t.pumpAndSettle();
@@ -423,6 +426,15 @@ void main() {
     await t.enterText(find.byType(TextFormField), 'Monday');
     await tap(t, 'Save routine');
     await tap(t, 'Monday');
+    final before = await workouts.loadDraft(auth.member.id);
+    await t.pump(const Duration(seconds: 12));
+    await tap(t, 'Cable pushdown');
+    final after = await workouts.loadDraft(auth.member.id);
+    expect(after!.start, before!.start);
+    expect(after.active, 'Cable pushdown');
+    expect(after.until, isNull);
+    expect(find.text('Current · Cable pushdown'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNothing);
     expect(find.text('Barbell bench press'), findsOneWidget);
     expect(find.text('0 sets completed'), findsOneWidget);
   });
@@ -434,7 +446,7 @@ void main() {
     await launch(t, auth.member);
     await tap(t, 'Workouts');
     await tap(t, 'Start workout');
-    await tap(t, 'Complete set');
+    await tap(t, 'Log completed set');
     await t.enterText(find.byType(TextFormField).first, 'Curl');
     await t.enterText(find.byType(TextFormField).at(1), '10');
     await tap(t, 'Log set');
@@ -445,6 +457,7 @@ void main() {
     await tap(t, 'Workouts');
     expect(find.text('Curl'), findsOneWidget);
     await tap(t, 'Resume workout');
+    expect(find.text('Current · Curl'), findsOneWidget);
     expect(find.text('Stop rest'), findsOneWidget);
     await tap(t, 'Finish workout');
     await tap(t, 'Finish');
@@ -470,7 +483,7 @@ void main() {
     await tap(t, 'Start rest');
     await t.pump(const Duration(seconds: 5));
     expect(find.text('01:10'), findsOneWidget);
-    await tap(t, 'Complete set');
+    await tap(t, 'Log completed set');
     await t.enterText(find.byType(TextFormField).first, 'Curl');
     await t.enterText(find.byType(TextFormField).at(1), '10');
     await tap(t, 'Log set');
@@ -497,7 +510,7 @@ void main() {
     );
     await tap(t, 'Workouts');
     await tap(t, 'Start workout');
-    await tap(t, 'Complete set');
+    await tap(t, 'Log completed set');
     final fields = find.byType(TextFormField);
     await t.enterText(fields.at(0), 'Split squat');
     await t.enterText(fields.at(1), '10');
@@ -562,7 +575,7 @@ void main() {
     await launch(t, auth.member);
     await tap(t, 'Workouts');
     await tap(t, 'Start workout');
-    await tap(t, 'Complete set');
+    await tap(t, 'Log completed set');
     await tap(t, 'Log set');
     expect(find.textContaining('Enter an exercise'), findsOneWidget);
     final fields = find.byType(TextFormField);
@@ -570,7 +583,7 @@ void main() {
     await t.enterText(fields.at(1), '8');
     await tap(t, 'Log set');
     expect(find.text('Start rest'), findsOneWidget);
-    await tap(t, 'Complete set');
+    await tap(t, 'Log completed set');
     await tap(t, 'Log set');
     await t.ensureVisible(find.byTooltip('Set 2 options'));
     await t.tap(find.byTooltip('Set 2 options'));
