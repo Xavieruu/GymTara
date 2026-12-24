@@ -1,5 +1,7 @@
+import 'member_ui.dart';
 import '../core/notifications/expiry.dart';
 import '../features/auth/providers/auth_providers.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,52 +12,75 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(sessionProvider, (before, after) {
-      if (after.hasValue && (after.value == null ||
-          (before?.value != null && before?.value?.id != after.value?.id))) {
+      if (after.hasValue &&
+          (after.value == null ||
+              (before?.value != null &&
+                  before?.value?.id != after.value?.id))) {
         Expiry.clear();
       }
     });
-    const blue = Color(0xff234bd7);
-    const ink = Color(0xff122042);
-    const paper = Color(0xfff8f9fd);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-    );
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'GymTara',
-      theme: ThemeData(
-        scaffoldBackgroundColor: paper,
-        colorScheme: ColorScheme.fromSeed(seedColor: blue)
-            .copyWith(primary: blue, onSurface: ink, surface: paper),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 54),
-            shape: shape,
-            textStyle: const TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 50),
-            shape: shape,
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xffc8d1e4)),
-          ),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-      ),
+      theme: memberTheme(Brightness.light),
+      darkTheme: memberTheme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),
     );
   }
+}
+
+ThemeData memberTheme(Brightness brightness) {
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+  final dark = brightness == Brightness.dark;
+  final scheme = ColorScheme.fromSeed(seedColor: cobalt, brightness: brightness)
+      .copyWith(
+        primary: dark ? const Color(0xffabc2ff) : cobalt,
+        onPrimary: dark ? ink : Colors.white,
+        onSurface: dark ? const Color(0xffeef3ff) : ink,
+        onSurfaceVariant: dark ? const Color(0xffb2c1dd) : muted,
+        primaryContainer: dark ? const Color(0xff213458) : ice,
+        surface: dark ? const Color(0xff15223b) : Colors.white,
+        outlineVariant: dark
+            ? const Color(0xff324563)
+            : const Color(0xffdce3f0),
+      );
+  return ThemeData(
+    colorScheme: scheme,
+    scaffoldBackgroundColor: dark
+        ? const Color(0xff0b1325)
+        : const Color(0xfff5f7fc),
+    dividerColor: scheme.outlineVariant,
+    chipTheme: ChipThemeData(
+      selectedColor: scheme.primaryContainer,
+      showCheckmark: false,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 54),
+        backgroundColor: cobalt,
+        foregroundColor: Colors.white,
+        shape: shape,
+        textStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 50),
+        shape: shape,
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surface,
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: scheme.outline),
+      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+  );
 }

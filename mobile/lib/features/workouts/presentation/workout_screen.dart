@@ -319,11 +319,11 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           Text(draft.routine?.name ?? 'Workout log', style: section),
           Text(
             'Started ${MaterialLocalizations.of(context).formatMediumDate(draft.start)} · ${TimeOfDay.fromDateTime(draft.start).format(context)}',
-            style: caption,
+            style: context.detailStyle,
           ),
           Text(
             '${draft.lifts.length} sets · Time away counts toward your workout.',
-            style: caption,
+            style: context.detailStyle,
           ),
           const SizedBox(height: 16),
           FilledButton(
@@ -368,16 +368,16 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
                   ),
                   Text(
                     '${workout.movements} ${workout.movements == 1 ? 'exercise' : 'exercises'} · ${workout.volume.toStringAsFixed(1)} kg lifted',
-                    style: caption,
+                    style: context.detailStyle,
                   ),
                 ],
               ),
             ),
           )
         else if (!running)
-          const Text(
+          Text(
             'Start a workout or choose a routine below.',
-            style: caption,
+            style: context.detailStyle,
           ),
         const SizedBox(height: 16),
         if (!running)
@@ -422,14 +422,14 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           if (active != null) ...[
             Text('Current · $active', style: section),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Do the set, then enter your reps and weight.',
-              style: caption,
+              style: context.detailStyle,
             ),
           ] else
-            const Text(
+            Text(
               'Choose an exercise or log a set by name.',
-              style: caption,
+              style: context.detailStyle,
             ),
           const SizedBox(height: 10),
           FilledButton.icon(
@@ -467,7 +467,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           if (routine case final plan?) ...[
             const SizedBox(height: 12),
             Text(plan.name, style: section),
-            const Text('Tap an exercise to select it.', style: caption),
+            Text('Tap an exercise to select it.', style: context.detailStyle),
             for (final exercise in plan.exercises)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -477,7 +477,9 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
                   active == exercise
                       ? Icons.radio_button_checked
                       : Icons.circle_outlined,
-                  color: active == exercise ? cobalt : muted,
+                  color: active == exercise
+                      ? context.palette.primary
+                      : context.palette.onSurfaceVariant,
                 ),
                 onTap: saving ? null : () => selectExercise(exercise),
               ),
@@ -523,9 +525,9 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
               child: const Text('Draft could not be saved. Retry'),
             )
           else
-            const Text(
+            Text(
               'Drafts stay on this phone. Finish to add this workout to history.',
-              style: caption,
+              style: context.detailStyle,
             ),
         ],
         const SizedBox(height: 12),

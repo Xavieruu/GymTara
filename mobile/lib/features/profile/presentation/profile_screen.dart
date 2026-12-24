@@ -1,5 +1,6 @@
 import 'expiry_switch.dart';
 import 'privacy_dialog.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -76,7 +77,7 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       member.email,
-                      style: caption.copyWith(
+                      style: context.detailStyle.copyWith(
                         color: Colors.white,
                         fontSize: 14,
                       ),
@@ -178,7 +179,7 @@ class _MembershipDetails extends StatelessWidget {
                   ),
                   child: Text(
                     state,
-                    style: caption.copyWith(
+                    style: context.detailStyle.copyWith(
                       color: ink,
                       fontWeight: FontWeight.bold,
                     ),
@@ -190,7 +191,10 @@ class _MembershipDetails extends StatelessWidget {
           const Divider(height: 28),
           Row(
             children: [
-              const Icon(Icons.confirmation_number_outlined, color: cobalt),
+              Icon(
+                Icons.confirmation_number_outlined,
+                color: context.palette.primary,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -206,12 +210,12 @@ class _MembershipDetails extends StatelessWidget {
                     if (data.status == 'active' && visits != null)
                       Text(
                         visits == 1 ? '1 visit left' : '$visits visits left',
-                        style: caption,
+                        style: context.detailStyle,
                       ),
                     if (data.status == 'active' && data.expiry != null)
                       Text(
                         '${state == 'Expired' ? 'Expired on' : 'Valid through'} ${MaterialLocalizations.of(context).formatShortDate(data.expiry!)}',
-                        style: caption,
+                        style: context.detailStyle,
                       ),
                   ],
                 ),
@@ -222,7 +226,7 @@ class _MembershipDetails extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                const Icon(Icons.badge_outlined, color: cobalt),
+                Icon(Icons.badge_outlined, color: context.palette.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

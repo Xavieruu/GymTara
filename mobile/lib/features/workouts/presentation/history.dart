@@ -55,9 +55,9 @@ class WorkoutHistory extends ConsumerWidget {
         const SizedBox(height: 24),
         const Text('Workout history', style: section),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Saved on this phone. Your gym can’t see your sets.',
-          style: caption,
+          style: context.detailStyle,
         ),
         const SizedBox(height: 12),
         history.when(
@@ -74,10 +74,10 @@ class WorkoutHistory extends ConsumerWidget {
             ),
           ),
           data: (sessions) => sessions.isEmpty
-              ? const Surface(
+              ? Surface(
                   child: Text(
                     'Finish your first workout to see it here.',
-                    style: caption,
+                    style: context.detailStyle,
                   ),
                 )
               : Column(
@@ -98,7 +98,7 @@ class WorkoutHistory extends ConsumerWidget {
                             ),
                             subtitle: Text(
                               '${TimeOfDay.fromDateTime(session.started).format(context)} · ${session.count} · ${display(session.seconds)}',
-                              style: caption,
+                              style: context.detailStyle,
                             ),
                             childrenPadding: const EdgeInsets.symmetric(
                               horizontal: 16,

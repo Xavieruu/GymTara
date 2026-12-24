@@ -39,7 +39,7 @@ class RestControls extends StatelessWidget {
                 Text(
                   display(left),
                   style: section.copyWith(
-                    color: cobalt,
+                    color: context.palette.primary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 )
@@ -67,8 +67,8 @@ class RestControls extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: LinearProgressIndicator(
                 value: (left / seconds).clamp(0.0, 1.0),
-                color: cobalt,
-                backgroundColor: ice,
+                color: context.palette.primary,
+                backgroundColor: context.palette.primaryContainer,
               ),
             ),
         ],

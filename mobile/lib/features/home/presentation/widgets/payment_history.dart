@@ -18,8 +18,8 @@ class PaymentHistory extends StatelessWidget {
         collapsedShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        backgroundColor: Colors.white,
-        collapsedBackgroundColor: Colors.white,
+        backgroundColor: theme.colorScheme.surface,
+        collapsedBackgroundColor: theme.colorScheme.surface,
         leading: Icon(
           Icons.receipt_long_outlined,
           color: theme.colorScheme.primary,

@@ -91,7 +91,9 @@ class _SetEditorState extends ConsumerState<SetEditor> {
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
                   'Last workout · ${last.summary}',
-                  style: caption.copyWith(color: cobalt),
+                  style: context.detailStyle.copyWith(
+                    color: context.palette.primary,
+                  ),
                 ),
               );
             },
@@ -122,7 +124,10 @@ class _SetEditorState extends ConsumerState<SetEditor> {
             ],
           ),
           const SizedBox(height: 6),
-          const Text('Leave weight blank for bodyweight.', style: caption),
+          Text(
+            'Leave weight blank for bodyweight.',
+            style: context.detailStyle,
+          ),
           const SizedBox(height: 16),
           TextFormField(
             initialValue: notes,

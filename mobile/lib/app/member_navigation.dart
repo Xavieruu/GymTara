@@ -19,10 +19,10 @@ class MemberNavigation extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: context.palette.surface,
     child: DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xffe2e7f2))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.palette.outlineVariant)),
       ),
       child: SafeArea(
         top: false,
@@ -58,7 +58,7 @@ class MemberNavigation extends StatelessWidget {
                                     color: index == 2
                                         ? cobalt
                                         : selected == index
-                                        ? ice
+                                        ? context.palette.primaryContainer
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(15),
                                   ),
@@ -68,8 +68,8 @@ class MemberNavigation extends StatelessWidget {
                                     color: index == 2
                                         ? Colors.white
                                         : selected == index
-                                        ? cobalt
-                                        : muted,
+                                        ? context.palette.primary
+                                        : context.palette.onSurfaceVariant,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
@@ -79,8 +79,8 @@ class MemberNavigation extends StatelessWidget {
                                     item.$1,
                                     style: TextStyle(
                                       color: selected == index || index == 2
-                                          ? cobalt
-                                          : muted,
+                                          ? context.palette.primary
+                                          : context.palette.onSurfaceVariant,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),

@@ -77,9 +77,9 @@ class Routines extends ConsumerWidget {
                 child: const Text('Could not load routines. Retry'),
               ),
               data: (items) => items.isEmpty
-                  ? const Text(
+                  ? Text(
                       'Save an exercise list to reuse on this phone.',
-                      style: caption,
+                      style: context.detailStyle,
                     )
                   : Surface(
                       padding: EdgeInsets.zero,

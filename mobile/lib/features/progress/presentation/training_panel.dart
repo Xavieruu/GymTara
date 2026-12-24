@@ -41,16 +41,16 @@ class TrainingPanel extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Text(
                         '${stats.streak} ${stats.streak == 1 ? "day" : "days"}',
-                        style: heading.copyWith(color: cobalt),
+                        style: heading.copyWith(color: context.palette.primary),
                       ),
                       Text(
                         'Best streak · ${stats.longest} ${stats.longest == 1 ? "day" : "days"}',
                         style: section,
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Consecutive days with saved workouts through today or yesterday, Manila time.',
-                        style: caption,
+                        style: context.detailStyle,
                       ),
                     ],
                   ),
@@ -76,7 +76,7 @@ class TrainingPanel extends ConsumerWidget {
                                     week.key == stats.weeks.keys.last
                                         ? 'This week'
                                         : dates.formatShortMonthDay(week.key),
-                                    style: caption,
+                                    style: context.detailStyle,
                                   ),
                                 ),
                                 Expanded(
@@ -86,13 +86,17 @@ class TrainingPanel extends ConsumerWidget {
                                     minHeight: 12,
                                     borderRadius: BorderRadius.circular(6),
                                     color: week.key == stats.weeks.keys.last
-                                        ? cobalt
-                                        : ink,
-                                    backgroundColor: ice,
+                                        ? context.palette.primary
+                                        : context.palette.onSurface,
+                                    backgroundColor:
+                                        context.palette.primaryContainer,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                Text('${week.value}/7', style: caption),
+                                Text(
+                                  '${week.value}/7',
+                                  style: context.detailStyle,
+                                ),
                               ],
                             ),
                           ),
@@ -102,9 +106,9 @@ class TrainingPanel extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 const Text('Personal records', style: section),
-                const Text(
+                Text(
                   'Heaviest set per exercise. Reps break ties.',
-                  style: caption,
+                  style: context.detailStyle,
                 ),
                 const SizedBox(height: 10),
                 Surface(
@@ -114,9 +118,9 @@ class TrainingPanel extends ConsumerWidget {
                       for (final key in stats.records.keys.toList()..sort())
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(
+                          leading: Icon(
                             Icons.emoji_events_outlined,
-                            color: cobalt,
+                            color: context.palette.primary,
                           ),
                           title: Text(stats.records[key]!.name),
                           subtitle: Text(stats.records[key]!.summary),
@@ -125,9 +129,9 @@ class TrainingPanel extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   'Based on workouts saved on this phone.',
-                  style: caption,
+                  style: context.detailStyle,
                 ),
               ],
             );

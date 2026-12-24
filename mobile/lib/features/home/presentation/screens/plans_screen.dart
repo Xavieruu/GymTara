@@ -182,11 +182,15 @@ class _Offer extends StatelessWidget {
       button: true,
       inMutuallyExclusiveGroup: true,
       child: Material(
-        color: selected ? const Color(0xffeaf0ff) : Colors.white,
+        color: selected
+            ? Theme.of(context).colorScheme.primaryContainer
+            : Theme.of(context).colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(
-            color: selected ? blue : const Color(0xffced7ec),
+            color: selected
+                ? blue
+                : Theme.of(context).colorScheme.outlineVariant,
             width: selected ? 2 : 1,
           ),
         ),
@@ -214,7 +218,9 @@ class _Offer extends StatelessWidget {
                       selected
                           ? Icons.check_circle
                           : Icons.radio_button_unchecked,
-                      color: selected ? blue : const Color(0xff627092),
+                      color: selected
+                          ? blue
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ],
                 ),

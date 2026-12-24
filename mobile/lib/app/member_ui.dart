@@ -18,6 +18,13 @@ const section = TextStyle(
   fontWeight: FontWeight.w800,
   letterSpacing: -.5,
 );
+
+extension MemberColors on BuildContext {
+  ColorScheme get palette => Theme.of(this).colorScheme;
+  TextStyle get detailStyle =>
+      caption.copyWith(color: palette.onSurfaceVariant);
+}
+
 const caption = TextStyle(
   fontSize: 13,
   color: muted,
@@ -65,9 +72,9 @@ class Surface extends StatelessWidget {
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: context.palette.surface,
     shape: RoundedRectangleBorder(
-      side: const BorderSide(color: Color(0xffe2e7f2)),
+      side: BorderSide(color: context.palette.outlineVariant),
       borderRadius: BorderRadius.circular(20),
     ),
     clipBehavior: Clip.antiAlias,

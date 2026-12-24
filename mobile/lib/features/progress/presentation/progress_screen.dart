@@ -81,7 +81,7 @@ class _Day extends StatelessWidget {
           child: Column(
             children: [
               if (showWeekday) ...[
-                Text(weekdays[date.weekday - 1], style: caption),
+                Text(weekdays[date.weekday - 1], style: context.detailStyle),
                 const SizedBox(height: 6),
               ],
               Container(
@@ -95,11 +95,13 @@ class _Day extends StatelessWidget {
                       : visited
                       ? cobalt
                       : current
-                      ? ice
+                      ? context.palette.primaryContainer
                       : Colors.transparent,
                   border: current
                       ? Border.all(
-                          color: visited || selected ? mint : cobalt,
+                          color: visited || selected
+                              ? mint
+                              : context.palette.primary,
                           width: 2.5,
                         )
                       : null,
@@ -112,10 +114,10 @@ class _Day extends StatelessWidget {
                       color: selected || visited
                           ? Colors.white
                           : current
-                          ? cobalt
+                          ? context.palette.primary
                           : date.isAfter(today)
-                          ? muted
-                          : ink,
+                          ? context.palette.onSurfaceVariant
+                          : context.palette.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -128,7 +130,7 @@ class _Day extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
                   color: current
-                      ? ink
+                      ? context.palette.onSurface
                       : visited
                       ? cobalt
                       : Colors.transparent,
@@ -149,10 +151,10 @@ class VisitList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (visits.isEmpty) {
-      return const Surface(
+      return Surface(
         child: Text(
           'No check-ins yet. Your visits will appear here.',
-          style: caption,
+          style: context.detailStyle,
         ),
       );
     }
@@ -240,7 +242,7 @@ class _ProgressState extends ConsumerState<ProgressScreen> {
         const Text('Attendance', style: heading),
         toggle,
         const SizedBox(height: 6),
-        const Text('Check-ins by day · Manila time', style: caption),
+        Text('Check-ins by day · Manila time', style: context.detailStyle),
         const SizedBox(height: 18),
         Row(
           children: [
@@ -299,7 +301,7 @@ class _ProgressState extends ConsumerState<ProgressScreen> {
                           Expanded(
                             child: Text(
                               day,
-                              style: caption,
+                              style: context.detailStyle,
                               textAlign: TextAlign.center,
                             ),
                           ),
@@ -347,8 +349,8 @@ class _ProgressState extends ConsumerState<ProgressScreen> {
                       children: [
                         Text(
                           '$count ${count == 1 ? 'day' : 'days'} visited',
-                          style: const TextStyle(
-                            color: cobalt,
+                          style: TextStyle(
+                            color: context.palette.primary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -384,7 +386,7 @@ class _ProgressState extends ConsumerState<ProgressScreen> {
                   selected == null
                       ? 'No visits this month.'
                       : 'No visits on this day.',
-                  style: caption,
+                  style: context.detailStyle,
                 )
               else
                 VisitList(visits: shown),

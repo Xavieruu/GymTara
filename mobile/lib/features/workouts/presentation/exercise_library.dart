@@ -103,7 +103,7 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
             children: [
               Text(
                 '${exercise.body.toUpperCase()}   /   ${exercise.equipment.toUpperCase()}',
-                style: label.copyWith(color: cobalt),
+                style: label.copyWith(color: context.palette.primary),
               ),
               const SizedBox(height: 10),
               Text(exercise.name, style: heading),
@@ -112,7 +112,7 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
               if (exercise.secondary.isNotEmpty)
                 Text(
                   'Also works ${exercise.secondary.join(', ')}',
-                  style: caption,
+                  style: context.detailStyle,
                 ),
               const SizedBox(height: 18),
               FilledButton.icon(
@@ -316,7 +316,7 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                                   liveRegion: true,
                                   child: Text(
                                     '${hits.length} ${hits.length == 1 ? "exercise" : "exercises"}',
-                                    style: caption,
+                                    style: context.detailStyle,
                                   ),
                                 ),
                               ),
@@ -354,19 +354,20 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                       final item = hits[i];
                       final saved = stars.value?.contains(item.id) == true;
                       return Material(
-                        color: Colors.white,
+                        color: context.palette.surface,
                         child: ListTile(
-                          shape: const Border(top: BorderSide(color: ice)),
+                          shape: Border(
+                            top: BorderSide(
+                              color: context.palette.outlineVariant,
+                            ),
+                          ),
                           title: Text(
                             item.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: ink,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           subtitle: Text(
                             '${_title(item.target)} · ${_title(item.equipment)}',
-                            style: caption,
+                            style: context.detailStyle,
                           ),
                           trailing: IconButton(
                             tooltip: saved
@@ -376,7 +377,7 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                               saved
                                   ? Icons.star_rounded
                                   : Icons.star_outline_rounded,
-                              color: cobalt,
+                              color: context.palette.primary,
                             ),
                             onPressed: busy || stars.isLoading || stars.hasError
                                 ? null

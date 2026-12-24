@@ -37,9 +37,9 @@ class MemberPage extends StatelessWidget {
                           color: blue,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.fitness_center_rounded,
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onPrimary,
                           size: 28,
                         ),
                       ),
@@ -67,10 +67,10 @@ class MemberPage extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       height: 1.42,
-                      color: Color(0xff4e5d77),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 26),
