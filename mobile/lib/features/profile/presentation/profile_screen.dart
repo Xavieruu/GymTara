@@ -41,89 +41,47 @@ class ProfileScreen extends StatelessWidget {
       children: [
         const Text('My profile', style: heading),
         const SizedBox(height: 20),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [cobalt, Color(0xff122765)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+        Surface(
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 27,
+                    backgroundColor: cobalt,
+                    foregroundColor: Colors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: FittedBox(child: Text(initials, style: section)),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(identity, style: section),
+                        Text(member.email, style: context.detailStyle),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            child: CustomPaint(
-              painter: const WeightPlate(),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CircleAvatar(
-                      radius: 27,
-                      backgroundColor: mint,
-                      foregroundColor: ink,
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: FittedBox(child: Text(initials, style: section)),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      identity,
-                      style: heading.copyWith(
-                        color: Colors.white,
-                        fontSize: 24,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      member.email,
-                      style: context.detailStyle.copyWith(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const Divider(height: 28, color: Colors.white30),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 52),
-                      ),
-                      onPressed: () => context.push('/username'),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Username',
-                                  style: label.copyWith(color: mint),
-                                ),
-                                Text(
-                                  username == null
-                                      ? 'Add username'
-                                      : '@$username',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.edit_outlined, size: 21),
-                        ],
-                      ),
-                    ),
-                  ],
+              const Divider(height: 24),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.alternate_email_rounded,
+                  color: context.palette.primary,
                 ),
+                title: Text(username == null ? 'Add username' : '@$username'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/username'),
               ),
-            ),
+            ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 18),
         const Text('Membership', style: section),
         const SizedBox(height: 12),
         if (home == null)
@@ -153,8 +111,11 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-        PrivacyButton(member.id),
-        const SignOutButton(),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          children: [PrivacyButton(member.id), const SignOutButton()],
+        ),
       ],
     );
   }

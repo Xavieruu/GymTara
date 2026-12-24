@@ -380,7 +380,10 @@ void main() {
       await tap(t, 'Save routine');
       await tap(t, 'Push day');
       expect(find.text('0 sets completed'), findsOneWidget);
-      await tap(t, 'Incline press');
+      final tile = find.widgetWithText(ListTile, 'Incline press');
+      await t.ensureVisible(tile);
+      await t.tap(tile);
+      await t.pumpAndSettle();
       expect(find.byType(TextFormField), findsNothing);
       expect(find.text('Start rest'), findsOneWidget);
       await tap(t, 'Log completed set');
@@ -436,7 +439,7 @@ void main() {
     expect(after!.start, before!.start);
     expect(after.active, 'Cable pushdown');
     expect(after.until, isNull);
-    expect(find.text('Current · Cable pushdown'), findsOneWidget);
+    expect(find.text('Cable pushdown'), findsNWidgets(2));
     expect(find.byType(TextFormField), findsNothing);
     expect(find.text('Barbell bench press'), findsOneWidget);
     expect(find.text('0 sets completed'), findsOneWidget);
@@ -460,7 +463,7 @@ void main() {
     await tap(t, 'Workouts');
     expect(find.text('Curl'), findsOneWidget);
     await tap(t, 'Resume workout');
-    expect(find.text('Current · Curl'), findsOneWidget);
+    expect(find.text('Curl'), findsNWidgets(2));
     expect(find.text('Stop rest'), findsOneWidget);
     await tap(t, 'Finish workout');
     await tap(t, 'Finish');
@@ -610,7 +613,7 @@ void main() {
     await tap(t, 'Finish workout');
     await tap(t, 'Finish');
     expect(find.textContaining('Couldn’t save.'), findsOneWidget);
-    expect(find.text('Split squat'), findsOneWidget);
+    expect(find.text('Split squat'), findsNWidgets(2));
     expect(find.text('Workout saved'), findsNothing);
     workouts.fail = false;
     await tap(t, 'Finish workout');
@@ -667,7 +670,10 @@ void main() {
     await t.tap(find.byTooltip('Set 2 options'));
     await t.pumpAndSettle();
     await tap(t, 'Remove set');
-    await tap(t, 'Squat');
+    final tile = find.widgetWithText(ListTile, 'Squat');
+    await t.ensureVisible(tile);
+    await t.tap(tile);
+    await t.pumpAndSettle();
     await t.enterText(fields.at(1), '9');
     await tap(t, 'Save changes');
     await tap(t, 'Finish workout');

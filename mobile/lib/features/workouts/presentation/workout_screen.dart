@@ -393,7 +393,39 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           ),
         const SizedBox(height: 16),
         if (!running)
-          FilledButton(onPressed: begin, child: const Text('Start workout'))
+          Material(
+            color: cobalt,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(22),
+            child: InkWell(
+              onTap: begin,
+              child: CustomPaint(
+                painter: const WeightPlate(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 26,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: Colors.white,
+                        foregroundColor: cobalt,
+                        child: Icon(Icons.play_arrow_rounded, size: 30),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          'Start workout',
+                          style: section.copyWith(color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          )
         else ...[
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -432,7 +464,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           ),
           const SizedBox(height: 16),
           if (active != null) ...[
-            Text('Current · $active', style: section),
+            Text(active!, style: section),
             const SizedBox(height: 12),
           ],
           FilledButton.icon(
@@ -470,22 +502,28 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           if (routine case final plan?) ...[
             const SizedBox(height: 12),
             Text(plan.name, style: section),
-
-            for (final exercise in plan.exercises)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(exercise),
-                selected: active == exercise,
-                trailing: Icon(
-                  active == exercise
-                      ? Icons.radio_button_checked
-                      : Icons.circle_outlined,
-                  color: active == exercise
-                      ? context.palette.primary
-                      : context.palette.onSurfaceVariant,
-                ),
-                onTap: saving ? null : () => selectExercise(exercise),
+            const SizedBox(height: 8),
+            Surface(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (final exercise in plan.exercises)
+                    ListTile(
+                      title: Text(exercise),
+                      selected: active == exercise,
+                      trailing: Icon(
+                        active == exercise
+                            ? Icons.radio_button_checked
+                            : Icons.circle_outlined,
+                        color: active == exercise
+                            ? context.palette.primary
+                            : context.palette.onSurfaceVariant,
+                      ),
+                      onTap: saving ? null : () => selectExercise(exercise),
+                    ),
+                ],
               ),
+            ),
           ],
           if (failed)
             Semantics(
@@ -530,10 +568,17 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
         ],
         const SizedBox(height: 12),
         if (!running)
-          OutlinedButton.icon(
-            onPressed: saving ? null : browse,
-            icon: const Icon(Icons.menu_book_rounded),
-            label: const Text('Exercise library'),
+          Surface(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              onTap: browse,
+              leading: Icon(
+                Icons.menu_book_rounded,
+                color: context.palette.primary,
+              ),
+              title: const Text('Exercise library'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
           ),
         if (!running && widget.visible) ...[
           Routines(member: widget.member, start: begin),

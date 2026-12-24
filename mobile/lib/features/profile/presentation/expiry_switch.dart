@@ -12,7 +12,11 @@ class ExpirySwitch extends ConsumerWidget {
     final controller = ref.watch(reminders(member));
     return ListenableBuilder(
       listenable: controller,
-      builder: (_, _) => SwitchListTile(
+      builder: (_, _) => SwitchListTile.adaptive(
+        secondary: Icon(
+          Icons.notifications_none_rounded,
+          color: Theme.of(context).colorScheme.primary,
+        ),
         contentPadding: EdgeInsets.zero,
         title: const Text('Expiry reminders'),
         subtitle: controller.error == null ? null : Text(controller.error!),

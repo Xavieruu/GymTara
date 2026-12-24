@@ -11,15 +11,15 @@ class PaymentHistory extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 8),
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         collapsedShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        backgroundColor: theme.colorScheme.surface,
-        collapsedBackgroundColor: theme.colorScheme.surface,
+        backgroundColor: theme.colorScheme.surfaceContainerLow,
+        collapsedBackgroundColor: theme.colorScheme.surfaceContainerLow,
         leading: Icon(
           Icons.receipt_long_outlined,
           color: theme.colorScheme.primary,

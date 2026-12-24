@@ -178,34 +178,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: cobalt,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.fitness_center_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Text(
-                'GymTara',
-                style: TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1,
-                ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    MaterialLocalizations.of(context).formatMediumDate(today),
+                    style: context.detailStyle,
+                  ),
+                  const SizedBox(height: 2),
+                  Text('Hi, $first', style: heading),
+                ],
               ),
             ),
             IconButton(
               tooltip: 'Open profile',
               onPressed: () => navigate(4),
               icon: CircleAvatar(
-                radius: 19,
+                radius: 22,
                 backgroundColor: ice,
                 foregroundColor: cobalt,
                 child: Text(
@@ -217,8 +207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         const SizedBox(height: 18),
-        Text('Hi, $first', style: heading),
-        const SizedBox(height: 18),
+
         if (unfinishedMember == id) ...[
           Surface(
             padding: EdgeInsets.zero,
@@ -232,7 +221,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
-
               onTap: () => navigate(1),
             ),
           ),
@@ -294,6 +282,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         if (!popped && tab != 0) navigate(0);
       },
       child: Scaffold(
+        extendBody: true,
         bottomNavigationBar: MemberNavigation(selected: tab, onTap: navigate),
         body: SafeArea(
           bottom: false,

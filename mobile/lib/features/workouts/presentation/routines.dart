@@ -34,12 +34,16 @@ class Routines extends ConsumerWidget {
             ),
           ],
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.copy_all_rounded),
-            label: const Text('Routine templates'),
-            onPressed: () async {
+        Surface(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: Icon(
+              Icons.layers_outlined,
+              color: context.palette.primary,
+            ),
+            title: const Text('Routine templates'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () async {
               final selected = await showModalBottomSheet<Routine>(
                 context: context,
                 showDragHandle: true,
@@ -68,6 +72,7 @@ class Routines extends ConsumerWidget {
             },
           ),
         ),
+        const SizedBox(height: 8),
         ref
             .watch(provider)
             .when(

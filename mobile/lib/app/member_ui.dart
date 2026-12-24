@@ -8,14 +8,14 @@ const muted = Color(0xff566481);
 const ice = Color(0xffeaf0ff);
 const mint = Color(0xffa6f5cf);
 const heading = TextStyle(
-  fontSize: 28,
-  fontWeight: FontWeight.w900,
+  fontSize: 32,
+  fontWeight: FontWeight.w800,
   letterSpacing: -1,
   height: 1.14,
 );
 const section = TextStyle(
-  fontSize: 19,
-  fontWeight: FontWeight.w800,
+  fontSize: 20,
+  fontWeight: FontWeight.w700,
   letterSpacing: -.5,
 );
 
@@ -26,13 +26,14 @@ extension MemberColors on BuildContext {
 }
 
 const caption = TextStyle(
-  fontSize: 13,
+  fontSize: 14,
+  height: 1.35,
   color: muted,
   fontWeight: FontWeight.w500,
 );
 const label = TextStyle(
-  fontSize: 11.5,
-  letterSpacing: 1.3,
+  fontSize: 13,
+  letterSpacing: .1,
   fontWeight: FontWeight.w800,
 );
 
@@ -44,7 +45,12 @@ class MemberScroll extends StatelessWidget {
   Widget build(BuildContext context) {
     final scroll = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        18,
+        20,
+        28 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -72,9 +78,11 @@ class Surface extends StatelessWidget {
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => Material(
-    color: context.palette.surface,
+    color: context.palette.surfaceContainerLow,
     shape: RoundedRectangleBorder(
-      side: BorderSide(color: context.palette.outlineVariant),
+      side: MediaQuery.highContrastOf(context)
+          ? BorderSide(color: context.palette.outline)
+          : BorderSide.none,
       borderRadius: BorderRadius.circular(20),
     ),
     clipBehavior: Clip.antiAlias,

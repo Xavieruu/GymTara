@@ -41,6 +41,9 @@ ThemeData memberTheme(Brightness brightness) {
         onSurface: dark ? const Color(0xffeef3ff) : ink,
         onSurfaceVariant: dark ? const Color(0xffb2c1dd) : muted,
         primaryContainer: dark ? const Color(0xff213458) : ice,
+        surfaceContainerLow: dark
+            ? const Color(0xff172440)
+            : const Color(0xfff4f6fa),
         surface: dark ? const Color(0xff15223b) : Colors.white,
         outlineVariant: dark
             ? const Color(0xff324563)
@@ -49,6 +52,25 @@ ThemeData memberTheme(Brightness brightness) {
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: dark ? const Color(0xff0b1325) : Colors.white,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: scheme.surface,
+      foregroundColor: scheme.onSurface,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      titleTextStyle: TextStyle(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w700,
+        fontSize: 18,
+        letterSpacing: -.4,
+      ),
+    ),
     dividerColor: scheme.outlineVariant,
     chipTheme: ChipThemeData(
       selectedColor: scheme.primaryContainer,
