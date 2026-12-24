@@ -1,3 +1,5 @@
+import 'app/appearance.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,9 +18,11 @@ Future<void> main() async {
   if (Env.configured) {
     try {
       final client = await initializeClient();
+      final dark = await readDarkMode();
       runApp(
         ProviderScope(
           overrides: [
+            initialDarkMode.overrideWithValue(dark),
             authProvider.overrideWithValue(AuthRepository(client)),
             checkInProvider.overrideWithValue(CheckInRepository(client)),
             membershipProvider.overrideWithValue(MembershipRepository(client)),

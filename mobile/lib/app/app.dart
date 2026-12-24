@@ -1,3 +1,4 @@
+import 'appearance.dart';
 import 'member_ui.dart';
 import '../core/notifications/expiry.dart';
 import '../features/auth/providers/auth_providers.dart';
@@ -22,6 +23,7 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'GymTara',
+      themeMode: ref.watch(darkMode) ? ThemeMode.dark : ThemeMode.light,
       theme: memberTheme(Brightness.light),
       darkTheme: memberTheme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),
@@ -46,9 +48,7 @@ ThemeData memberTheme(Brightness brightness) {
       );
   return ThemeData(
     colorScheme: scheme,
-    scaffoldBackgroundColor: dark
-        ? const Color(0xff0b1325)
-        : const Color(0xfff5f7fc),
+    scaffoldBackgroundColor: dark ? const Color(0xff0b1325) : Colors.white,
     dividerColor: scheme.outlineVariant,
     chipTheme: ChipThemeData(
       selectedColor: scheme.primaryContainer,

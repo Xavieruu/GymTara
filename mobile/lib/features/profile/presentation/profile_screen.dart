@@ -1,3 +1,4 @@
+import '../../../app/appearance.dart';
 import 'expiry_switch.dart';
 import 'privacy_dialog.dart';
 
@@ -134,7 +135,20 @@ class ProfileScreen extends StatelessWidget {
           PaymentHistory(home!.payments),
         ],
         const SizedBox(height: 20),
-        if (home != null) ExpirySwitch(member: member.id),
+        const Text('Settings', style: section),
+        const SizedBox(height: 10),
+        Surface(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            children: [
+              const AppearanceSetting(),
+              if (home != null) ...[
+                const Divider(height: 1),
+                ExpirySwitch(member: member.id),
+              ],
+            ],
+          ),
+        ),
         PrivacyButton(member.id),
         const SignOutButton(),
       ],

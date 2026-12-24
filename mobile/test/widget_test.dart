@@ -1,3 +1,5 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:gymtara/app/appearance.dart';
 import 'package:gymtara/features/workouts/providers/exercise_providers.dart';
 import 'package:gymtara/features/workouts/data/favorites.dart';
 import 'package:gymtara/features/workouts/domain/workout_draft.dart';
@@ -498,33 +500,46 @@ void main() {
     expect(find.text('1 set completed'), findsOneWidget);
   });
 
-  testWidgets('system appearance changes preserve the active workout', (
-    t,
-  ) async {
-    final platform = t.binding.platformDispatcher;
-    addTearDown(platform.clearPlatformBrightnessTestValue);
-    auth.accepted = true;
-    await launch(t, auth.member);
-    await tap(t, 'Workouts');
-    await tap(t, 'Start workout');
-    for (final brightness in [Brightness.dark, Brightness.light]) {
-      platform.platformBrightnessTestValue = brightness;
-      await t.pumpAndSettle();
-      final theme = Theme.of(t.element(find.text('Log completed set')));
-      expect(theme.brightness, brightness);
-      expect(find.text('0 sets completed'), findsOneWidget);
-      final surface = theme.colorScheme.surface.computeLuminance();
-      for (final color in [
-        theme.colorScheme.onSurface,
-        theme.colorScheme.primary,
-        theme.colorScheme.onSurfaceVariant,
-      ]) {
-        final luminance = color.computeLuminance();
-        final ratio = (luminance + .05) / (surface + .05);
-        expect(ratio < 1 ? 1 / ratio : ratio, greaterThanOrEqualTo(4.5));
+  testWidgets(
+    'white default and saved manual appearance preserve the active workout',
+    (t) async {
+      final platform = t.binding.platformDispatcher;
+      addTearDown(platform.clearPlatformBrightnessTestValue);
+      platform.platformBrightnessTestValue = Brightness.dark;
+      FlutterSecureStorage.setMockInitialValues({});
+      expect(await readDarkMode(), isFalse);
+      auth.accepted = true;
+      await launch(t, auth.member);
+      await tap(t, 'Workouts');
+      await tap(t, 'Start workout');
+      for (final brightness in [Brightness.dark, Brightness.light]) {
+        if (brightness == Brightness.dark) {
+          expect(
+            Theme.of(t.element(find.text('Log completed set')))
+                .scaffoldBackgroundColor,
+            Colors.white,
+          );
+        }
+        await tap(t, 'Profile');
+        await tap(t, 'Dark mode');
+        expect(await readDarkMode(), brightness == Brightness.dark);
+        await tap(t, 'Workouts');
+        final theme = Theme.of(t.element(find.text('Log completed set')));
+        expect(theme.brightness, brightness);
+        expect(find.text('0 sets completed'), findsOneWidget);
+        final surface = theme.colorScheme.surface.computeLuminance();
+        for (final color in [
+          theme.colorScheme.onSurface,
+          theme.colorScheme.primary,
+          theme.colorScheme.onSurfaceVariant,
+        ]) {
+          final luminance = color.computeLuminance();
+          final ratio = (luminance + .05) / (surface + .05);
+          expect(ratio < 1 ? 1 / ratio : ratio, greaterThanOrEqualTo(4.5));
+        }
       }
-    }
-  });
+    },
+  );
 
   testWidgets(
     'home shortcut follows the unfinished session and clears on finish',
