@@ -549,11 +549,16 @@ void main() {
     (t) async {
       auth.accepted = true;
       await launch(t, auth.member);
+      expect(find.byKey(const Key('home-brand')), findsOneWidget);
       expect(find.text('Continue workout'), findsNothing);
       await tap(t, 'Workouts');
       await tap(t, 'Start workout');
       await tap(t, 'Home');
+      expect(find.text('Continue workout').hitTestable(), findsOneWidget);
+      await tap(t, 'Progress');
+      expect(find.text('Continue workout').hitTestable(), findsOneWidget);
       await tap(t, 'Continue workout');
+      expect(find.text('Continue workout'), findsNothing);
       expect(find.text('Log completed set'), findsOneWidget);
       await tap(t, 'Finish workout');
       await tap(t, 'Finish');

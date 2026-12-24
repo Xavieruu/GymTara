@@ -10,6 +10,7 @@ import '../../../../app/member_ui.dart';
 import '../../../profile/presentation/profile_screen.dart';
 import '../../../progress/presentation/progress_screen.dart';
 import '../../../workouts/presentation/workout_screen.dart';
+import '../../../workouts/presentation/history.dart' show display;
 import '../../providers/membership_providers.dart';
 
 import '../widgets/membership_pass.dart';
@@ -24,7 +25,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final AppLifecycleListener lifecycle;
   bool starting = false;
   int tab = 0;
-  String? unfinishedMember;
+  ({String id, DateTime start})? unfinished;
   int calendarReset = 0;
   bool scanning = false;
   DateTime today = manilaToday();
@@ -178,17 +179,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    MaterialLocalizations.of(context).formatMediumDate(today),
-                    style: context.detailStyle,
-                  ),
-                  const SizedBox(height: 2),
-                  Text('Hi, $first', style: heading),
-                ],
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: cobalt,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.fitness_center_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'GymTara',
+                key: Key('home-brand'),
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1,
+                ),
               ),
             ),
             IconButton(
@@ -207,25 +220,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         const SizedBox(height: 18),
-
-        if (unfinishedMember == id) ...[
-          Surface(
-            padding: EdgeInsets.zero,
-            child: ListTile(
-              leading: Icon(
-                Icons.fitness_center_rounded,
-                color: context.palette.primary,
-              ),
-              title: const Text(
-                'Continue workout',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => navigate(1),
-            ),
-          ),
-          const SizedBox(height: 14),
-        ],
+        Text(
+          MaterialLocalizations.of(context).formatMediumDate(today),
+          style: context.detailStyle,
+        ),
+        Text('Hi, $first', style: heading),
+        const SizedBox(height: 14),
         ...home.when<List<Widget>>(
           loading: () => [
             const Surface(
@@ -283,7 +283,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       },
       child: Scaffold(
         extendBody: true,
-        bottomNavigationBar: MemberNavigation(selected: tab, onTap: navigate),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (tab != 1 && unfinished?.id == id && unfinished != null)
+              _ContinueWorkout(
+                start: unfinished!.start,
+                onTap: () => navigate(1),
+              ),
+            MemberNavigation(selected: tab, onTap: navigate),
+          ],
+        ),
         body: SafeArea(
           bottom: false,
           child: IndexedStack(
@@ -294,10 +304,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               WorkoutScreen(
                 member: id,
                 visible: tab == 1,
-                onSessionChanged: (unfinished) {
-                  final next = unfinished ? id : null;
-                  if (mounted && unfinishedMember != next) {
-                    setState(() => unfinishedMember = next);
+                onSessionChanged: (start) {
+                  final next = start == null ? null : (id: id, start: start);
+                  if (mounted && unfinished != next) {
+                    setState(() => unfinished = next);
                   }
                 },
               ),
@@ -314,6 +324,79 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 refresh: refresh,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ContinueWorkout extends ConsumerWidget {
+  const _ContinueWorkout({required this.start, required this.onTap});
+  final DateTime start;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    const mint = Color(0xffa6f5cf);
+    final now = ref.watch(workoutClock);
+    return SafeArea(
+      top: false,
+      bottom: false,
+      minimum: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 540),
+        child: Material(
+          color: const Color(0xff122042),
+          elevation: 5,
+          borderRadius: BorderRadius.circular(24),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 18,
+                    backgroundColor: mint,
+                    foregroundColor: Color(0xff122042),
+                    child: Icon(Icons.play_arrow_rounded),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Continue workout',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  StreamBuilder<int>(
+                    stream: Stream.periodic(
+                      const Duration(seconds: 1),
+                      (i) => i,
+                    ),
+                    builder: (context, _) {
+                      final elapsed = now().difference(start);
+                      return Text(
+                        display(elapsed.isNegative ? 0 : elapsed.inSeconds),
+                        style: const TextStyle(
+                          color: mint,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      );
+                    },
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                ],
+              ),
+            ),
           ),
         ),
       ),

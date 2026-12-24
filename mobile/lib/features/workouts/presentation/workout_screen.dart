@@ -24,7 +24,7 @@ class WorkoutScreen extends ConsumerStatefulWidget {
     required this.visible,
     this.onSessionChanged,
   });
-  final ValueChanged<bool>? onSessionChanged;
+  final ValueChanged<DateTime?>? onSessionChanged;
   final bool visible;
   final String member;
   @override
@@ -63,7 +63,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           loading = false;
           loadFailed = false;
         });
-        widget.onSessionChanged?.call(draft != null);
+        widget.onSessionChanged?.call(draft?.start);
       }
     } catch (_) {
       if (mounted) {
@@ -138,7 +138,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       await ref.read(workoutRepository).storeDraft(widget.member, null);
       if (mounted) {
         setState(() => pending = null);
-        widget.onSessionChanged?.call(false);
+        widget.onSessionChanged?.call(null);
       }
     } catch (_) {
       if (mounted) {
@@ -185,11 +185,11 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
 
   void begin([Routine? selected, String? exercise]) {
     showCurrentExercise();
-    widget.onSessionChanged?.call(true);
     completed = null;
     routine = selected;
     active = exercise ?? selected?.exercises.first;
     setState(() => start = ref.read(workoutClock)());
+    widget.onSessionChanged?.call(start);
     checkpoint();
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
@@ -294,7 +294,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       return;
     }
     if (!mounted) return;
-    widget.onSessionChanged?.call(false);
+    widget.onSessionChanged?.call(null);
     revision++;
     writeFailed = false;
     completed = sets == 0 ? null : workout;
