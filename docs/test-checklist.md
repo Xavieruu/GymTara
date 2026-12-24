@@ -58,3 +58,10 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [x] Open and dismiss workout help without adding sets. Review phone-sized light and dark previews.
 - [x] In a browser with a dark system preference, confirm white startup, settings persistence after reload, Escape dismissal and focus return. Check sample owner, staff and login pages from 320 to 1366 pixels.
 - [ ] On a phone, restart after changing dark mode. Check scrolling past the tab bar, help dismissal, large text and TalkBack.
+
+## Build 12 workout shortcut
+
+- [x] Check the GymTara header, start a workout, switch to Home and Progress, resume the same session and verify the shortcut disappears after finishing.
+- [x] Verify the signed cloud APK has version code 12 and matches the Build 11 signing certificate.
+- [x] In Chromium at 320 and 390 pixels, try both resume controls on the sample page at `/workout-preview.html` and check the set count and timer.
+- [ ] Try the simulation in iPhone Safari. It only runs inside the page. Native Live Activities require a separate iOS build.
