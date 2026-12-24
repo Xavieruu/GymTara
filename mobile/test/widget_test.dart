@@ -438,17 +438,50 @@ void main() {
     await t.enterText(find.byType(TextFormField).first, 'Curl');
     await t.enterText(find.byType(TextFormField).at(1), '10');
     await tap(t, 'Log set');
+    await tap(t, 'Start rest');
     await t.pumpWidget(const SizedBox());
     auth = TestAuth()..accepted = true;
     await launch(t, auth.member);
     await tap(t, 'Workouts');
     expect(find.text('Curl'), findsOneWidget);
     await tap(t, 'Resume workout');
-    expect(find.text('Skip rest'), findsOneWidget);
+    expect(find.text('Stop rest'), findsOneWidget);
     await tap(t, 'Finish workout');
     await tap(t, 'Finish');
     expect(workouts.drafts, isEmpty);
     expect(workouts.saved[auth.member.id]!.single.sets.single.reps, 10);
+  });
+
+  testWidgets('rest is optional, customizable and independent of logging', (
+    t,
+  ) async {
+    auth.accepted = true;
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    expect(find.text('Start rest'), findsNothing);
+    await tap(t, 'Start workout');
+    await tap(t, '01:30');
+    await t.enterText(find.byType(TextField).last, '0');
+    await tap(t, 'Set duration');
+    expect(find.text('Enter 1 to 3,600 seconds'), findsOneWidget);
+    await t.enterText(find.byType(TextField).last, '75');
+    await tap(t, 'Set duration');
+    expect(find.text('01:15'), findsOneWidget);
+    await tap(t, 'Start rest');
+    await t.pump(const Duration(seconds: 5));
+    expect(find.text('01:10'), findsOneWidget);
+    await tap(t, 'Complete set');
+    await t.enterText(find.byType(TextFormField).first, 'Curl');
+    await t.enterText(find.byType(TextFormField).at(1), '10');
+    await tap(t, 'Log set');
+    expect(find.text('Stop rest'), findsOneWidget);
+    expect(find.text('01:15'), findsNothing);
+    await tap(t, 'Stop rest');
+    expect(find.text('01:15'), findsOneWidget);
+    await tap(t, 'Start rest');
+    await t.pump(const Duration(seconds: 76));
+    expect(find.text('Start rest'), findsOneWidget);
+    expect(find.text('1 set completed'), findsOneWidget);
   });
 
   testWidgets('tabs preserve the workout and center action checks in', (
@@ -471,6 +504,8 @@ void main() {
     await t.enterText(fields.at(2), '22.5');
     await t.enterText(fields.at(3), 'Slow tempo');
     await tap(t, 'Log set');
+    expect(find.text('Stop rest'), findsNothing);
+    await tap(t, 'Start rest');
     await t.pump(const Duration(seconds: 2));
     expect(find.text('01:28'), findsOneWidget);
     await tap(t, 'Progress');
@@ -534,7 +569,7 @@ void main() {
     await t.enterText(fields.first, 'Squat');
     await t.enterText(fields.at(1), '8');
     await tap(t, 'Log set');
-    await tap(t, 'Skip rest');
+    expect(find.text('Start rest'), findsOneWidget);
     await tap(t, 'Complete set');
     await tap(t, 'Log set');
     await t.ensureVisible(find.byTooltip('Set 2 options'));

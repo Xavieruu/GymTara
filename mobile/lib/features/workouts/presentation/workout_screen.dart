@@ -13,6 +13,7 @@ import '../domain/routine.dart';
 import '../domain/workout_draft.dart';
 import 'routines.dart';
 import 'history.dart';
+import 'rest_controls.dart';
 
 final workoutClock = Provider<DateTime Function()>((ref) => DateTime.now);
 
@@ -194,8 +195,6 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
         return;
       }
       lifts.add(lift);
-      left = rest;
-      restUntil = ref.read(workoutClock)().add(Duration(seconds: rest));
     });
     checkpoint();
   }
@@ -340,118 +339,77 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
               ),
             ),
           )
-        else
-          const Text('Log a set to start your rest countdown.', style: caption),
-        const SizedBox(height: 22),
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: ink,
-            borderRadius: BorderRadius.circular(24),
+        else if (!running)
+          const Text(
+            'Start a workout or choose a routine below.',
+            style: caption,
           ),
-          child: Column(
-            children: [
-              Text(
-                left > 0 ? 'REST TIME' : 'WORKOUT TIME',
-                style: label.copyWith(color: mint),
-              ),
-              const SizedBox(height: 18),
-              SizedBox.square(
-                dimension: running ? 140 : 184,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned.fill(
-                      child: CircularProgressIndicator(
-                        value: left > 0
-                            ? left / rest
-                            : running
-                            ? (elapsed.inSeconds % 60) / 60
-                            : 0,
-                        strokeWidth: 9,
-                        strokeCap: StrokeCap.round,
-                        backgroundColor: const Color(0xff324467),
-                        color: mint,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(15),
-                      child: FittedBox(
-                        child: Text(
-                          display(left > 0 ? left : elapsed.inSeconds),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 50,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -2,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                '$sets set${sets == 1 ? '' : 's'} completed',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (left > 0)
-                Text(
-                  'Workout · ${display(elapsed.inSeconds)}',
-                  style: const TextStyle(color: mint),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        const Text('Rest between sets', style: section),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final seconds in [30, 60, 90, 120])
-              ChoiceChip(
-                showCheckmark: false,
-                selectedColor: ice,
-                selected: rest == seconds,
-                label: Text('${seconds}s'),
-                onSelected: saving || left > 0
-                    ? null
-                    : (_) {
-                        setState(() => rest = seconds);
-                        checkpoint();
-                      },
-              ),
-          ],
-        ),
         const SizedBox(height: 16),
         if (!running)
           FilledButton(onPressed: begin, child: const Text('Start workout'))
         else ...[
-          if (left > 0)
-            FilledButton(
-              onPressed: saving
-                  ? null
-                  : () {
-                      setState(() {
-                        restUntil = null;
-                        left = 0;
-                      });
-                      checkpoint();
-                    },
-              child: const Text('Skip rest'),
-            )
-          else
-            FilledButton(
-              onPressed: saving ? null : () => edit(),
-              child: const Text('Complete set'),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            decoration: BoxDecoration(
+              color: ink,
+              borderRadius: BorderRadius.circular(18),
             ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 14,
+              runSpacing: 6,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('ELAPSED', style: label.copyWith(color: mint)),
+                    Text(
+                      display(elapsed.inSeconds),
+                      style: heading.copyWith(
+                        color: Colors.white,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  '$sets set${sets == 1 ? '' : 's'} completed',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: saving ? null : () => edit(),
+            child: const Text('Complete set'),
+          ),
+          const SizedBox(height: 10),
+          RestControls(
+            seconds: rest,
+            left: left,
+            onChange: (seconds) {
+              setState(() => rest = seconds);
+              checkpoint();
+            },
+            onToggle: saving
+                ? null
+                : () {
+                    setState(() {
+                      left = left > 0 ? 0 : rest;
+                      restUntil = left == 0
+                          ? null
+                          : ref
+                                .read(workoutClock)()
+                                .add(Duration(seconds: rest));
+                    });
+                    checkpoint();
+                  },
+          ),
           if (routine case final plan?) ...[
             const SizedBox(height: 12),
             Text(plan.name, style: section),
