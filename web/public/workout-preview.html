@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>GymTara · Workout preview</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:460px; color:#122042; background:white; font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif; padding: max(14px,env(safe-area-inset-top)) 18px 0; min-height:100svh; display:flex; flex-direction:column }
+[hidden] { display:none!important }
+button { cursor:pointer; font:inherit; font-weight:650; min-height:48px; width:100%; background:#244bda; color:white; border:0; border-radius:17px; padding:12px }
+button:active { opacity:.8 }
+header,.row { display:flex; align-items:center; gap:10px }
+header { font-weight:800; font-size:22px; letter-spacing:-.8px; margin:20px 0 }
+small,p { color:#52617a; line-height:1.5; font-size:15px }
+small { display:block; text-align:center; font-size:13px }
+h1 { font-size:34px; letter-spacing:-1.4px; margin:8px 0 20px }
+h2 { font-size:22px; letter-spacing:-.6px; margin:0 0 12px }
+article { border-radius:26px; background:#f1f5fc; padding:22px; margin-bottom:14px }
+time { font-variant-numeric:tabular-nums }
+#clock { font-size:46px; letter-spacing:-2px; font-weight:700 }
+#island { background:black; color:white; border-radius:34px; margin:0 auto; width:216px; justify-content:space-between; padding:8px 16px; font-size:17px }
+#island time,#resume time { color:#a6f5cf; margin-left:auto }
+#island img { filter:grayscale(1) contrast(2) }
+#toggle,#finish { background:transparent; color:#244bda; font-size:15px }
+#island[aria-expanded=true] { width:100%; flex-wrap:wrap; padding:20px }
+#island[aria-expanded=true] time { font-size:26px }
+#details { width:100%; text-align:left; font-weight:500; font-size:14px }
+footer { margin-top:auto; position:sticky; bottom:0; background:white; padding:10px 0 max(14px,env(safe-area-inset-bottom)) }
+#resume { background:#122042; border-radius:24px; text-align:left; gap:8px; font-size:clamp(14px,4vw,17px); margin-bottom:10px }
+#resume span { background:#a6f5cf; color:#122042; border-radius:50%; width:36px; height:36px; display:grid; place-items:center; flex-shrink:0 }
+nav { background:#f1f5fc; padding:5px; border-radius:22px }
+nav button { background:transparent; color:#52617a }
+nav [aria-current=page] { background:white; color:#244bda; box-shadow:0 2px 6px #12204212 }
+</style>
+<small>Interactive preview · Sample data only</small>
+<section id="simulation" hidden>
+  <button id="island" class="row" aria-label="Open workout" aria-expanded="false">
+    <img src="/mark.svg" width="30" alt="">
+    <time></time>
+    <span id="details" hidden>Bench press · <span class="sets"></span> · Tap to resume</span>
+  </button>
+  <button id="toggle">Expand Dynamic Island simulation</button>
+</section>
+<header><img src="/mark.svg" width="38" alt="">GymTara</header>
+<main>
+  <section id="intro">
+    <h1>Workouts</h1>
+    <article>
+      <h2>Bench press</h2>
+      <p>Start a sample workout, then tap Home to try the shortcut and Dynamic Island simulation.</p>
+      <button id="start">Start workout</button>
+    </article>
+  </section>
+  <section id="log" hidden>
+    <h1>Workout log</h1>
+    <article>
+      <h2>Bench press</h2>
+      <time id="clock"></time>
+      <p class="sets" aria-live="polite"></p>
+      <button id="add">Log completed set</button>
+    </article>
+    <button id="finish">Finish workout</button>
+  </section>
+  <section id="home" hidden>
+    <h1>Home</h1>
+    <article>
+      <h2 id="status"></h2>
+      <span class="sets"></span>
+    </article>
+    <p id="hint">Tap the timer above or Continue workout below to return to your set.</p>
+  </section>
+</main>
+<footer>
+  <button class="row" id="resume" hidden><span aria-hidden="true">▶︎</span>Continue workout <time></time> ›</button>
+  <nav class="row"><button id="homeTab">Home</button><button id="workoutsTab">Workouts</button></nav>
+</footer>
+<script>
+const byId = id => document.getElementById(id)
+let started = null
+let sets = 0
+let ticker
+function updateTime() {
+  const elapsed = Math.floor((Date.now() - started) / 1000)
+  const value = [Math.floor(elapsed / 60), elapsed % 60].map(n => String(n).padStart(2,'0')).join(':')
+  document.querySelectorAll('time').forEach(t => t.textContent = value)
+}
+function updateSets() {
+  document.querySelectorAll('.sets').forEach(s => s.textContent = sets + (sets === 1 ? ' set' : ' sets') + ' completed')
+}
+function expand(open) {
+  byId('island').setAttribute('aria-expanded', String(open))
+  byId('details').hidden = !open
+  byId('toggle').textContent = (open ? 'Collapse' : 'Expand') + ' Dynamic Island simulation'
+}
+function show(home) {
+  expand(false)
+  byId('home').hidden = !home
+  byId('intro').hidden = home || started !== null
+  byId('log').hidden = home || started === null
+  byId('simulation').hidden = byId('resume').hidden = byId('hint').hidden = !home || started === null
+  byId('status').textContent = started ? 'Bench press in progress' : 'Today’s activity'
+  byId('homeTab').setAttribute('aria-current', home ? 'page' : 'false')
+  byId('workoutsTab').setAttribute('aria-current', home ? 'false' : 'page')
+  window.scrollTo(0,0)
+}
+byId('start').onclick = () => {
+  started = Date.now()
+  sets = 0
+  updateSets()
+  updateTime()
+  ticker = setInterval(updateTime,1000)
+  show(false)
+}
+byId('add').onclick = () => { sets++; updateSets() }
+byId('finish').onclick = () => { clearInterval(ticker); started = null; show(true) }
+byId('homeTab').onclick = () => show(true)
+byId('workoutsTab').onclick = byId('resume').onclick = byId('island').onclick = () => show(false)
+byId('toggle').onclick = () => expand(byId('details').hidden)
+updateSets()
+show(false)
+</script>
+</html>
