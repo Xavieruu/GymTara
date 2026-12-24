@@ -51,3 +51,10 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [x] Verify Android package ID, build number and signing certificate against Build 9.
 - [ ] On Android, check tab and set haptics, reduced motion and theme switching with a running countdown.
 - [ ] On the hosted dashboard, check real owner and staff navigation and attendance updates after a check-in.
+
+## Build 11 appearance and help
+
+- [x] With a dark device preference, check that Android starts white, the setting persists in mock storage and switching themes preserves an active workout.
+- [x] Open and dismiss workout help without adding sets. Review phone-sized light and dark previews.
+- [x] In a browser with a dark system preference, confirm white startup, settings persistence after reload, Escape dismissal and focus return. Check sample owner, staff and login pages from 320 to 1366 pixels.
+- [ ] On a phone, restart after changing dark mode. Check scrolling past the tab bar, help dismissal, large text and TalkBack.

@@ -6,6 +6,13 @@ keeps the hosted sign-in link and local verification code available. Google sign
 `gym_staff` role before opening `/dashboard` for Silog Strength Club. The database enforces access
 with RLS. An authenticated member without an assignment gets an access message.
 
+## Appearance and help
+
+The dashboard starts in white. Open **Settings** beside **Sign out** and
+toggle **Dark mode**. The preference belongs to the browser and is independent
+of Android. The information button beside a page heading opens help.
+Press Escape or use Close to return to the page.
+
 ## Local setup
 
 Start Docker, then run from the project root with the local Supabase CLI.

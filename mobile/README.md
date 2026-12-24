@@ -38,7 +38,10 @@ flutter run --dart-define-from-file=env.json
 
 ## Appearance and feedback
 
-Android follows the device theme. Switching themes keeps the current workout open.
+GymTara opens in white by default. Use **Profile → Settings → Dark mode**
+to change the appearance on this phone. The choice persists across sign-ins.
+Switching themes keeps the current workout open. Tap the information button
+next to a heading for help, then swipe down or tap Close to dismiss it.
 Home shows the number of different days visited this week in Manila. If a workout is
 in progress or a draft is available, **Continue workout** opens its log or recovery options.
 Tab changes and new sets request a light haptic response. The selected tab changes

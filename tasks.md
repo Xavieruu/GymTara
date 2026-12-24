@@ -130,7 +130,8 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [ ] Complete the Build 8 [physical phone checks](docs/test-checklist.md)
 
 ## Phase 10: Member and staff experience
-- [x] System light and dark themes for Android and the staff dashboard
+- [x] White default and local dark mode setting on Android and the staff dashboard
+- [x] Contextual help for optional guidance, grouped Android controls and responsive web dialogs
 - [x] Responsive staff navigation, keyboard shortcut to content and attendance refresh feedback
 - [x] Home shortcut for unfinished workouts and count of distinct gym days this week
 - [x] Loading feedback, tab transitions, haptics for tab changes and set logging
