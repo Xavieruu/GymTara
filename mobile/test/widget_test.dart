@@ -526,6 +526,24 @@ void main() {
     }
   });
 
+  testWidgets(
+    'home shortcut follows the unfinished session and clears on finish',
+    (t) async {
+      auth.accepted = true;
+      await launch(t, auth.member);
+      expect(find.text('Continue workout'), findsNothing);
+      await tap(t, 'Workouts');
+      await tap(t, 'Start workout');
+      await tap(t, 'Home');
+      await tap(t, 'Continue workout');
+      expect(find.text('Log completed set'), findsOneWidget);
+      await tap(t, 'Finish workout');
+      await tap(t, 'Finish');
+      await tap(t, 'Home');
+      expect(find.text('Continue workout'), findsNothing);
+    },
+  );
+
   testWidgets('tabs preserve the workout and center action checks in', (
     t,
   ) async {

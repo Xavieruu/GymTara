@@ -24,6 +24,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final AppLifecycleListener lifecycle;
   bool starting = false;
   int tab = 0;
+  String? unfinishedMember;
   int calendarReset = 0;
   bool scanning = false;
   DateTime today = manilaToday();
@@ -218,8 +219,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         const SizedBox(height: 18),
         Text('Hi, $first', style: heading),
         const SizedBox(height: 18),
+        if (unfinishedMember == id) ...[
+          Surface(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: Icon(
+                Icons.fitness_center_rounded,
+                color: context.palette.primary,
+              ),
+              title: const Text(
+                'Continue workout',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text('Open your unfinished session'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => navigate(1),
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
         ...home.when<List<Widget>>(
-          loading: () => [const Center(child: CircularProgressIndicator())],
+          loading: () => [
+            const Surface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Loading membership…', style: section),
+                  SizedBox(height: 16),
+                  LinearProgressIndicator(semanticsLabel: 'Loading membership'),
+                ],
+              ),
+            ),
+          ],
           error: (_, _) => [
             const Text('Couldn’t load your membership.'),
             OutlinedButton(onPressed: refresh, child: const Text('Retry')),
@@ -271,7 +302,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             index: tab,
             children: [
               dashboard,
-              WorkoutScreen(member: id, visible: tab == 1),
+              WorkoutScreen(
+                member: id,
+                visible: tab == 1,
+                onSessionChanged: (unfinished) {
+                  final next = unfinished ? id : null;
+                  if (mounted && unfinishedMember != next) {
+                    setState(() => unfinishedMember = next); }
+                },
+              ),
               const SizedBox.shrink(),
               ProgressScreen(
                 key: ValueKey(calendarReset),

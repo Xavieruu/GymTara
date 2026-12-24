@@ -22,14 +22,32 @@ class WeekStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final monday = today.subtract(Duration(days: today.weekday - 1));
+    final days = List.generate(7, (i) => monday.add(Duration(days: i)));
+    final count = days
+        .where(
+          (date) => visits.any((v) => DateUtils.isSameDay(v.manilaTime, date)),
+        )
+        .length;
     return Column(
       children: [
         Row(
           children: [
-            const Expanded(child: Text('This week', style: section)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('This week', style: section),
+                  Text(
+                    '$count ${count == 1 ? 'day' : 'days'} at the gym',
+                    style: context.detailStyle,
+                  ),
+                ],
+              ),
+            ),
             TextButton(onPressed: open, child: const Text('View month')),
           ],
         ),
+        const SizedBox(height: 10),
         Surface(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
           child: Row(
@@ -37,7 +55,7 @@ class WeekStrip extends StatelessWidget {
               for (var i = 0; i < 7; i++)
                 Expanded(
                   child: _Day(
-                    date: monday.add(Duration(days: i)),
+                    date: days[i],
                     today: today,
                     visits: visits,
                     showWeekday: true,

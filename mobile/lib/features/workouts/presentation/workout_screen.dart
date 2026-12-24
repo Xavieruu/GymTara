@@ -18,7 +18,13 @@ import 'rest_controls.dart';
 final workoutClock = Provider<DateTime Function()>((ref) => DateTime.now);
 
 class WorkoutScreen extends ConsumerStatefulWidget {
-  const WorkoutScreen({super.key, required this.member, required this.visible});
+  const WorkoutScreen({
+    super.key,
+    required this.member,
+    required this.visible,
+    this.onSessionChanged,
+  });
+  final ValueChanged<bool>? onSessionChanged;
   final bool visible;
   final String member;
   @override
@@ -57,6 +63,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           loading = false;
           loadFailed = false;
         });
+        widget.onSessionChanged?.call(draft != null);
       }
     } catch (_) {
       if (mounted) {
@@ -129,7 +136,10 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     setState(() => saving = true);
     try {
       await ref.read(workoutRepository).storeDraft(widget.member, null);
-      if (mounted) setState(() => pending = null);
+      if (mounted) {
+        setState(() => pending = null);
+        widget.onSessionChanged?.call(false);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -175,6 +185,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
 
   void begin([Routine? selected, String? exercise]) {
     showCurrentExercise();
+    widget.onSessionChanged?.call(true);
     completed = null;
     routine = selected;
     active = exercise ?? selected?.exercises.first;
@@ -222,6 +233,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       ),
     );
     if (!mounted || lift == null) return;
+    if (index == null) HapticFeedback.selectionClick();
     setState(() {
       if (index != null) {
         lifts[index] = lift;
@@ -282,6 +294,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       return;
     }
     if (!mounted) return;
+    widget.onSessionChanged?.call(false);
     revision++;
     writeFailed = false;
     completed = sets == 0 ? null : workout;

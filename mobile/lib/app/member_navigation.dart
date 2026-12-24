@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 import 'member_ui.dart';
@@ -17,6 +18,11 @@ class MemberNavigation extends StatelessWidget {
     ('Progress', Icons.bar_chart_rounded, Icons.bar_chart_rounded),
     ('Profile', Icons.person_outline_rounded, Icons.person_rounded),
   ];
+  void select(int index) {
+    if (index != selected) HapticFeedback.selectionClick();
+    onTap(index);
+  }
+
   @override
   Widget build(BuildContext context) => Material(
     color: context.palette.surface,
@@ -38,10 +44,10 @@ class MemberNavigation extends StatelessWidget {
                       button: true,
                       selected: selected == index,
                       label: item.$1,
-                      onTap: () => onTap(index),
+                      onTap: () => select(index),
                       child: ExcludeSemantics(
                         child: InkWell(
-                          onTap: () => onTap(index),
+                          onTap: () => select(index),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               vertical: 8,
@@ -50,8 +56,13 @@ class MemberNavigation extends StatelessWidget {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Container(
-                                  width: 46,
+                                AnimatedContainer(
+                                  duration:
+                                      MediaQuery.disableAnimationsOf(context)
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 160),
+                                  curve: Curves.easeOut,
+                                  width: selected == index ? 54 : 46,
                                   height: 38,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
