@@ -1,3 +1,4 @@
+import Loading from '../../../app/Loading'
 import { useState } from 'react'
 import { useAttendance } from '../hooks/useAttendance'
 import { periods, range, today, type Period } from '../report'
@@ -63,7 +64,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
             Couldn’t load attendance. <button onClick={() => attendance.refetch()}>Retry</button>
           </p>
         ) : !report ? (
-          <p role="status">Loading attendance…</p>
+          <Loading>Loading attendance…</Loading>
         ) : (
           <>
             <dl className="totals">

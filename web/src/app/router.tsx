@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import { lazy, Suspense } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { useLogout, useSession } from '../features/auth/hooks/useSession'
@@ -14,7 +15,7 @@ const PlansPage = lazy(() => import('../features/plans/pages/PlansPage'))
 export default function Router() {
   const { id, access } = useSession()
   const logout = useLogout()
-  if (id === undefined) return <p className="message" role="status">Restoring session…</p>
+  if (id === undefined) return <Loading>Restoring session…</Loading>
   if (!id) return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -29,8 +30,8 @@ export default function Router() {
         <button disabled={logout.isPending} onClick={() => logout.mutate()}>Sign out</button>
       </header>
       {logout.isError && <p role="alert" className="message">Sign-out failed. Check your connection and try again.</p>}
-      {logout.isPending ? <p className="message" role="status">Signing out…</p>
-        : access.isPending ? <p className="message" role="status">Checking gym access…</p>
+      {logout.isPending ? <Loading>Signing out…</Loading>
+        : access.isPending ? <Loading>Checking gym access…</Loading>
         : access.isError ? <main className="message"><h1>Couldn’t check access</h1>
             <button onClick={() => access.refetch()}>Retry</button></main>
         : !access.data ? <StaffAccess />
@@ -47,7 +48,7 @@ export default function Router() {
             {access.data.role === 'owner' && <NavLink to="/revenue">Revenue</NavLink>}
             {access.data.role === 'owner' && <NavLink to="/staff">Staff</NavLink>}
             </nav>
-            <Suspense fallback={<p role="status">Loading…</p>}>
+            <Suspense fallback={<Loading>Loading…</Loading>}>
               <Routes>
                 <Route path="/dashboard" element={<AttendancePage owner={access.data.role === 'owner'} />} />
                 <Route path="/members" element={<MembersPage owner={access.data.role === 'owner'} />} />

@@ -8,12 +8,12 @@
 .team h3 { margin: 2rem 0 .75rem; font-weight: 700; }
 .team-row { border-top: 1px solid var(--line); padding: 1rem 0; flex-wrap: wrap; }
 .team-row > div:first-child { flex: 1; min-width: min(100%, 14rem); overflow-wrap: anywhere; }
-.team-row span { padding: .25rem .7rem; border-radius: 2rem; background: #edf2ff; color: #183cb9; font-weight: 600; }
+.team-row span { padding: .25rem .7rem; border-radius: 2rem; background: var(--soft); color: var(--blue); font-weight: 600; }
 .team button { min-height: 44px; }
-.team .danger { color: #ab213d; }
+.team .danger { color: var(--danger); }
 .team-confirm { flex-basis: 100%; }
 .team-confirm button { margin-right: 1.5rem; }
-.team [role=status] { color: #156045; margin-top: 1rem; }
+.team [role=status] { color: var(--success); margin-top: 1rem; }
 @media(max-width: 540px) {
   .invite-row { display: grid; }
   .team-row { gap: .5rem; }
