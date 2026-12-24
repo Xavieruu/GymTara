@@ -100,6 +100,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
       active =
           draft.active ?? lifts.lastOrNull?.name ?? routine?.exercises.first;
     });
+    showCurrentExercise();
     tick();
     timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
@@ -161,7 +162,19 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     });
   }
 
+  final logTitle = GlobalKey();
+
+  void showCurrentExercise() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final title = logTitle.currentContext;
+      if (title == null || !widget.visible) return;
+      final position = Scrollable.of(title).position;
+      if (position.pixels > 0) position.jumpTo(0);
+    });
+  }
+
   void begin([Routine? selected, String? exercise]) {
+    showCurrentExercise();
     completed = null;
     routine = selected;
     active = exercise ?? selected?.exercises.first;
@@ -186,6 +199,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
 
   void selectExercise(String exercise) {
     setState(() => active = exercise);
+    showCurrentExercise();
     checkpoint();
   }
 
@@ -328,7 +342,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     final running = start != null;
     return MemberScroll(
       children: [
-        const Text('Workout log', style: heading),
+        Text('Workout log', key: logTitle, style: heading),
         const SizedBox(height: 8),
         if (completed case final workout?)
           Surface(
@@ -461,7 +475,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
                 selected: active == exercise,
                 trailing: Icon(
                   active == exercise
-                      ? Icons.check_circle
+                      ? Icons.radio_button_checked
                       : Icons.circle_outlined,
                   color: active == exercise ? cobalt : muted,
                 ),

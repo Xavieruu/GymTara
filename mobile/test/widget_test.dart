@@ -429,6 +429,7 @@ void main() {
     final before = await workouts.loadDraft(auth.member.id);
     await t.pump(const Duration(seconds: 12));
     await tap(t, 'Cable pushdown');
+    expect(find.text('Workout log').hitTestable(), findsOneWidget);
     final after = await workouts.loadDraft(auth.member.id);
     expect(after!.start, before!.start);
     expect(after.active, 'Cable pushdown');
