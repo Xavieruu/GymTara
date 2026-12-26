@@ -137,6 +137,25 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Loading feedback, tab transitions, haptics for tab changes and set logging
 - [ ] Physical phone and signed-in hosted checks in the [release checklist](docs/test-checklist.md)
 
+## Phase 11 · Android reliability
+- [x] Preserve local workout logging during membership fetch failures, recover transient draft errors and suppress stale rest alerts.
+- [x] Offer a shortcut to Android settings after a denied reminder request.
+
+## Phase 12 · Membership reliability
+- [x] Align Home and the center check-in control with the server-reported expiry and visit balance. Cover renewal, top-up and same-day returns.
+- [x] Run the transactional membership, cash, duplicate, overnight and revocation checks locally.
+
+## Phase 13 · Reports
+- [x] Direct Revenue route, owner monthly selection, receipt totals and busiest attendance intervals.
+
+## Phase 14 · Regression and performance
+- [x] Guard against queued staff changes, run role and permission tests, audit web production dependencies and split the initial web bundle.
+- [x] Run the Android, web and local database regression suites.
+
+## Phase 15 · Prototype release
+- [x] Sign and install Build 15, verify hosted sign-in routing and prepare the [one-pass test](docs/build-15.md).
+- [ ] Complete the hands-on test and record any issues before public release.
+
 ## Notes and blockers
 
 - 2026-12-23, Phase 6. Passed 339 pgTAP checks, 46 Flutter tests and 30 web tests. Verified Android build 5 signing, emulator reminder scheduling, renewal and cancellation, and the live dashboard bundles. Physical camera and NFC checks on the new version are pending. [Demo walkthrough](docs/demo.md)

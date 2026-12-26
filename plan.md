@@ -424,3 +424,13 @@ Both clients default to white and save a local dark mode preference in Settings.
 unfinished session and counts unique gym days this week. The staff dashboard
 uses a desktop sidebar and compact navigation for phones. Only owners see
 Revenue and Staff. See the [release checks](docs/test-checklist.md).
+
+### Phases 11–15 · Android and web prototype
+
+11. Recover interrupted local saves and guide members through reminder permissions.
+12. Match check-in prompts to membership dates, remaining visits and same-day returns. Postgres makes the final decision.
+13. Highlight the busiest attendance interval and allow owners to inspect monthly receipts.
+14. Check permission boundaries, reject offline staff confirmations and reduce the initial dashboard bundle.
+15. Verify the signed Android release and deployed routes, then run the [single test pass](docs/build-15.md).
+
+Online checkout, iOS and remote push remain separate work. Public release also requires the operational checks in the [release checklist](docs/test-checklist.md).
