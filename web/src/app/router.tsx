@@ -1,15 +1,14 @@
-import { useSyncExternalStore } from 'react'
 import { onlineManager } from '@tanstack/react-query'
 import { Settings } from './Controls'
 import DashboardNav from './DashboardNav'
 import Loading from './Loading'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useLogout, useSession } from '../features/auth/hooks/useSession'
 import LoginPage from '../features/auth/pages/LoginPage'
-import AttendancePage from '../features/attendance/pages/AttendancePage'
 import StaffAccess from '../features/staff/StaffAccess'
 
+const AttendancePage = lazy(() => import('../features/attendance/pages/AttendancePage'))
 const RevenuePage = lazy(() => import('../features/revenue/RevenuePage'))
 const StaffPage = lazy(() => import('../features/staff/StaffPage'))
 const MembersPage = lazy(() => import('../features/members/pages/MembersPage'))
