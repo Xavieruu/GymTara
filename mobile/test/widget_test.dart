@@ -471,6 +471,45 @@ void main() {
     expect(workouts.saved[auth.member.id]!.single.sets.single.reps, 10);
   });
 
+  testWidgets(
+    'resuming an expired rest stays silent and a new rest alerts once',
+    (t) async {
+      auth.accepted = true;
+      final now = t.binding.clock.now();
+      await workouts.storeDraft(
+        auth.member.id,
+        WorkoutDraft(
+          now.subtract(const Duration(minutes: 15)),
+          10,
+          now.subtract(const Duration(minutes: 5)),
+          null,
+          [],
+        ),
+      );
+      await launch(t, auth.member);
+      await tap(t, 'Continue workout');
+      final alerts = <String>[];
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate' &&
+              call.arguments == 'HapticFeedbackType.mediumImpact') {
+            alerts.add(call.arguments as String);
+          }
+          return null;
+        },
+      );
+      await tap(t, 'Resume workout');
+      expect(find.text('Start rest'), findsOneWidget);
+      expect(find.text('15:00'), findsOneWidget);
+      expect(alerts, isEmpty);
+      await tap(t, 'Start rest');
+      await t.pump(const Duration(seconds: 12));
+      expect(alerts, hasLength(1));
+      expect(find.text('Start rest'), findsOneWidget);
+    },
+  );
+
   testWidgets('rest is optional, customizable and independent of logging', (
     t,
   ) async {

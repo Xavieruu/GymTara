@@ -161,12 +161,13 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
 
   void tick() {
     final now = ref.read(workoutClock)();
+    final wasCountingDown = left > 0;
     final remaining = restUntil?.difference(now).inMilliseconds ?? 0;
     setState(() {
       elapsed = now.isBefore(start!) ? Duration.zero : now.difference(start!);
       left = remaining > 0 ? (remaining / 1000).ceil() : 0;
       if (restUntil != null && left == 0) {
-        HapticFeedback.mediumImpact();
+        if (wasCountingDown) HapticFeedback.mediumImpact();
         restUntil = null;
       }
     });
