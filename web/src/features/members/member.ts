@@ -49,6 +49,8 @@ export function manilaDate(value: string) {
 export type Visit = { id: string; checked_in_at: string; source: string; counts_as_visit: boolean }
 const time = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' })
 export const manilaTime = (value: string) => time.format(new Date(value))
+const scanTime = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', second: '2-digit' })
+export const manilaScanTime = (value: string) => scanTime.format(new Date(value))
 
 export type EntryResult =
   | {

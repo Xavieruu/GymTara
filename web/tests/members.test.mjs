@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { staffRequest } from '../../supabase/functions/_shared/staff.ts'
-import { matchesMember } from '../src/features/members/member.ts'
+import { matchesMember, manilaScanTime } from '../src/features/members/member.ts'
 
 const target = 'd1000000-0000-4000-8000-000000000001'
 const confirmation = 'a'.repeat(64)
@@ -40,4 +40,9 @@ test('payment lookup handles username with or without @ and preserves status fil
   assert.ok(matchesMember(row,'ina_f','all'))
   assert.ok(!matchesMember(row,'@Lina_Fit','active'))
   assert.ok(!matchesMember({...row,username:null},'@Lina_Fit','all'))
+})
+
+test('attendance displays seconds so staff can check the actual scan interval', () => {
+  assert.equal(manilaScanTime('2026-12-26T06:41:59Z'), '2:41:59 PM')
+  assert.equal(manilaScanTime('2026-12-26T06:42:02Z'), '2:42:02 PM')
 })

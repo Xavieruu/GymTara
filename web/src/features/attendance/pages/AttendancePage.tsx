@@ -27,7 +27,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
   return (
     <section className="attendance">
       <div className="section-heading">
-        <InfoHeading title="Attendance">Times are in Manila time. Check-ins include return visits. Each member counts as one unique visitor per period. A billable visit deducts one entry from a pass.</InfoHeading>
+        <InfoHeading title="Attendance">Times are in Manila time. QR and NFC share a 60-second duplicate window. A new QR code does not reset it. Later scans add attendance entries. Monthly plans never deduct visits. Each member counts as one unique visitor per period. A billable visit deducts one entry from a pass.</InfoHeading>
         <div className="switcher" role="group" aria-label="Report period">
           {Object.entries(periods).map(([key, label]) => (
             <button

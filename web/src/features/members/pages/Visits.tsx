@@ -1,4 +1,4 @@
-import { manilaDate, manilaTime, type Visit } from '../member'
+import { manilaDate, manilaScanTime, type Visit } from '../member'
 import type { ReactNode } from 'react'
 
 export function Visits<T extends Visit>({
@@ -34,7 +34,7 @@ export function Visits<T extends Visit>({
                 <tr key={row.id}>
                   {identity && <td className="visitor">{identity(row)}</td>}
                   <td>
-                    <strong>{manilaTime(row.checked_in_at)}</strong>
+                    <strong>{manilaScanTime(row.checked_in_at)}</strong>
                   </td>
                   <td>{manilaDate(row.checked_in_at)}</td>
                   <td>{row.source === 'manual' ? 'Manual' : row.source.toUpperCase()}</td>
