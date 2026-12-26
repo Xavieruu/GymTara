@@ -54,11 +54,15 @@ class FakeStars extends Favorites {
 class FakeWorkouts implements WorkoutRepository {
   final saved = <String, List<Workout>>{};
   final drafts = <String, String>{};
+  bool failDraft = false;
+  int draftWrites = 0;
   @override
   Future<WorkoutDraft?> loadDraft(String member) async =>
       drafts[member] == null ? null : WorkoutDraft.decode(drafts[member]!);
   @override
   Future<void> storeDraft(String member, WorkoutDraft? draft) async {
+    draftWrites++;
+    if (failDraft) throw StateError("storage unavailable");
     if (draft == null) {
       drafts.remove(member);
     } else {
@@ -443,6 +447,69 @@ void main() {
     expect(find.byType(TextFormField), findsNothing);
     expect(find.text('Barbell bench press'), findsOneWidget);
     expect(find.text('0 sets completed'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a transient write failure recovers the latest set after restart',
+    (t) async {
+      auth.accepted = true;
+      await launch(t, auth.member);
+      await tap(t, 'Workouts');
+      await tap(t, 'Start workout');
+      await tap(t, 'Log completed set');
+      await t.enterText(find.byType(TextFormField).first, 'Curl');
+      await t.enterText(find.byType(TextFormField).at(1), '10');
+      workouts.failDraft = true;
+      await tap(t, 'Log set');
+      expect(find.text('Draft could not be saved. Retry'), findsOneWidget);
+      workouts.failDraft = false;
+      await t.pump(const Duration(seconds: 4));
+      await t.pumpAndSettle();
+      expect(find.text('Draft could not be saved. Retry'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      auth = TestAuth()..accepted = true;
+      await launch(t, auth.member);
+      await tap(t, 'Continue workout');
+      await tap(t, 'Resume workout');
+      expect(find.text('1 set completed'), findsOneWidget);
+      expect(find.text('Curl'), findsNWidgets(2));
+    },
+  );
+
+  testWidgets(
+    'persistent storage errors stop retrying and allow manual recovery',
+    (t) async {
+      auth.accepted = true;
+      workouts.failDraft = true;
+      await launch(t, auth.member);
+      await tap(t, 'Workouts');
+      await tap(t, 'Start workout');
+      await t.pump(const Duration(seconds: 4));
+      await t.pump(const Duration(seconds: 10));
+      expect(workouts.draftWrites, 2);
+      workouts.failDraft = false;
+      await tap(t, 'Draft could not be saved. Retry');
+      expect(workouts.draftWrites, 3);
+      expect(find.text('Draft could not be saved. Retry'), findsNothing);
+      expect(await workouts.loadDraft(auth.member.id), isNotNull);
+    },
+  );
+
+  testWidgets('a delayed draft retry cannot undo finishing a workout', (
+    t,
+  ) async {
+    auth.accepted = true;
+    workouts.failDraft = true;
+    await launch(t, auth.member);
+    await tap(t, 'Workouts');
+    await tap(t, 'Start workout');
+    workouts.failDraft = false;
+    await tap(t, 'Finish workout');
+    await tap(t, 'Finish');
+    await t.pump(const Duration(seconds: 5));
+    expect(workouts.draftWrites, 2);
+    expect(workouts.drafts, isEmpty);
+    expect(find.text('Start workout'), findsOneWidget);
   });
 
   testWidgets('restart restores a private draft and finishing clears it', (

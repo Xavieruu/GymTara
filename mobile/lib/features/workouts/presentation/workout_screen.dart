@@ -47,6 +47,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
   WorkoutDraft? pending;
   bool loading = true, loadFailed = false, writeFailed = false;
   int revision = 0;
+  Timer? draftRetry;
 
   @override
   void initState() {
@@ -75,8 +76,9 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     }
   }
 
-  Future<void> checkpoint() async {
+  Future<void> checkpoint({bool retry = true}) async {
     if (start == null || saving) return;
+    draftRetry?.cancel();
     final current = ++revision;
     final draft = WorkoutDraft(
       start!,
@@ -92,7 +94,13 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
         setState(() => writeFailed = false);
       }
     } catch (_) {
-      if (mounted && current == revision) setState(() => writeFailed = true);
+      if (!mounted || current != revision || saving) return;
+      setState(() => writeFailed = true);
+      if (retry) {
+        draftRetry = Timer(const Duration(seconds: 3), () {
+          if (current == revision) checkpoint(retry: false);
+        });
+      }
     }
   }
 
@@ -155,6 +163,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
 
   @override
   void dispose() {
+    draftRetry?.cancel();
     timer?.cancel();
     super.dispose();
   }
@@ -296,6 +305,7 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
     }
     if (!mounted) return;
     widget.onSessionChanged?.call(null);
+    draftRetry?.cancel();
     revision++;
     writeFailed = false;
     completed = sets == 0 ? null : workout;
@@ -362,6 +372,18 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
           titleKey: logTitle,
         ),
         const SizedBox(height: 8),
+        if (writeFailed)
+          Semantics(
+            liveRegion: true,
+            child: TextButton.icon(
+              onPressed: saving ? null : checkpoint,
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              icon: const Icon(Icons.warning_amber_rounded),
+              label: const Text('Draft could not be saved. Retry'),
+            ),
+          ),
         if (completed case final workout?)
           Surface(
             child: Semantics(
@@ -561,11 +583,6 @@ class _WorkoutState extends ConsumerState<WorkoutScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          if (writeFailed)
-            TextButton(
-              onPressed: saving ? null : checkpoint,
-              child: const Text('Draft could not be saved. Retry'),
-            ),
         ],
         const SizedBox(height: 12),
         if (!running)
