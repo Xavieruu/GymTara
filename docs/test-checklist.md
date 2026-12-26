@@ -11,12 +11,15 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [x] Flutter tests cover large text, member isolation, day rollover, workout changes, renewal during sync and controller disposal.
 - [x] Android emulator with a disposable enabled schedule. Force-stop removed both alarms and relaunch restored both on two consecutive cycles.
 
+- [x] Chromium with sample tags and simulated visibility changes. Going offline removed Live QR, reconnecting while hidden kept it blank, and returning online in a visible tab fetched a fresh code.
+- [x] Chromium keyboard checks for Live QR, Show QR, Add tag, Deactivate, Add member, member details and plan creation. Escape and close controls returned focus to the opener. Deactivate initially focused Cancel.
+
 ## Before release
 
 - [ ] On a physical Android phone, sign in with Google and open a one-visit test pass.
 - [ ] Scan Live QR first, then tap NFC within 60 seconds. Compare the entry and zero balance across Home, Profile and the owner list. Return after 60 seconds that day and check for one billed visit.
 - [ ] Check next-day denial after Manila midnight. Verify revocation also prevents entry.
-- [ ] Hide the QR tab, return and disconnect the network. Verify stale codes disappear and a fresh QR appears on reconnect.
+- [ ] On the hosted dashboard, hide the QR tab, return and disconnect the network. Verify stale codes disappear and a fresh QR appears on reconnect.
 - [ ] Enable reminders, renew and sync. Check actual delivery, denied permission and sign-out on the target phone.
 - [ ] With TalkBack and a desktop screen reader, distinguish similarly named tags and account requests. Test keyboard focus when opening, cancelling and closing dialogs.
 - [ ] Verify hosted role revocation and exports with separate test accounts. Rehearse backup restoration and review the [security checklist](security-review.md).

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { modalRef } from '../../../app/modalRef'
+import { useState, type FormEvent } from 'react'
 import { useChangePlan } from '../hooks/usePlans'
 import type { Draft, Plan } from '../plan'
 
@@ -8,16 +9,9 @@ type Props = {
 }
 
 export default function PlanDialog({ plan, close }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [deleting, setDeleting] = useState(false)
   const [type, setType] = useState<Draft['type']>(plan?.type === 'per_visit' ? 'per_visit' : 'monthly')
   const save = useChangePlan()
-
-  useEffect(() => {
-    const el = dialog.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,7 +27,7 @@ export default function PlanDialog({ plan, close }: Props) {
   }
 
   return (
-    <dialog ref={dialog} className="plan-dialog" aria-labelledby="plan-title"
+    <dialog ref={modalRef} className="plan-dialog" aria-labelledby="plan-title"
       onCancel={event => { event.preventDefault(); if (!save.isPending) close() }}>
       <form onSubmit={submit}>
         <div className="section-heading">

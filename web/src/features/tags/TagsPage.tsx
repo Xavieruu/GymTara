@@ -1,6 +1,7 @@
+import { modalRef } from '../../app/modalRef'
 import { InfoHeading } from '../../app/Controls'
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTags, useRotatingCode } from './useTags'
 import './tags.css'
 
@@ -35,16 +36,10 @@ export default function TagsPage({ owner }: {owner: boolean}) {
 }
 
 function TagDialog({action, save, close}: {action: Action, save: ReturnType<typeof useTags>['save'], close: () => void}) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [busy, setBusy] = useState(false)
   const [payload, setPayload] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    const el = dialog.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -74,7 +69,7 @@ function TagDialog({action, save, close}: {action: Action, save: ReturnType<type
   }
 
   return (
-    <dialog className="tag-dialog" ref={dialog} aria-labelledby="tag-title"
+    <dialog className="tag-dialog" ref={modalRef} aria-labelledby="tag-title"
       onCancel={e => { e.preventDefault(); if (!busy && (!payload || action.qrGym)) close() }}>
       {action.qrGym ? <>
         <h2 id="tag-title">{action.label}</h2>
@@ -95,7 +90,7 @@ function TagDialog({action, save, close}: {action: Action, save: ReturnType<type
         {action.id ? <p>Members will no longer be able to use <strong>{action.label}</strong>. This cannot be undone.</p>
           : <label>Location<input name="label" required maxLength={60} placeholder="Main entrance" /></label>}
         <button className="primary" disabled={busy}>{busy ? 'Saving…' : action.id ? 'Deactivate tag' : 'Generate tag text'}</button>
-        <button type="button" className="back" disabled={busy} onClick={close}>Cancel</button>
+        <button type="button" data-initial-focus={action.id ? true : undefined} className="back" disabled={busy} onClick={close}>Cancel</button>
       </form>}
       {error && <p role="alert">{error}</p>}
     </dialog>
@@ -120,16 +115,10 @@ function EntranceQR({value}:{value:string}) {
 }
 
 function LiveQR({tag,close}:{tag:string,close:()=>void}) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const {value, error, offline} = useRotatingCode(tag)
   const status = offline ? 'Offline. Reconnect to display a fresh code.'
     : error ? 'Code unavailable. Retrying…' : 'Getting a fresh code…'
-  useEffect(()=>{
-    const el = dialog.current!
-    el.showModal()
-    return ()=>el.close()
-  },[])
-  return <dialog className="tag-dialog" aria-labelledby="live-heading" ref={dialog}
+  return <dialog className="tag-dialog" aria-labelledby="live-heading" ref={modalRef}
     onCancel={close}>
     <h2 id="live-heading">Scan to check in</h2>
     <p>Open the GymTara scanner. This code changes every 45 seconds.</p>

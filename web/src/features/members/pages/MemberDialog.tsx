@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { modalRef } from '../../../app/modalRef'
+import { useState } from 'react'
 import { pesoPrice } from '../../plans/plan'
 import { useCash, useDetail, useHistory, useManage, useManualEntry } from '../hooks/useMembers'
 import { entryMessage, memberName, memberCode, manilaDate, manilaTime, type Member } from '../member'
@@ -21,7 +22,6 @@ export default function MemberDialog({
   const [tab, setTab] = useState(initial)
   const [page, setPage] = useState(0)
   const save = useManage()
-  const dialog = useRef<HTMLDialogElement>(null)
   const [confirming, setConfirming] = useState(false)
   const target = member.membership_id
   const detail = useDetail(target)
@@ -34,15 +34,9 @@ export default function MemberDialog({
   const info = detail.data
   const quote = info?.quote
 
-  useEffect(() => {
-    const el = dialog.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
-
   return (
     <dialog
-      ref={dialog}
+      ref={modalRef}
       className="member-dialog"
       aria-labelledby="member-name"
       onCancel={(event) => {

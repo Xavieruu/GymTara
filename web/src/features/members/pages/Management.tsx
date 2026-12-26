@@ -1,19 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { modalRef } from '../../../app/modalRef'
+import { useState } from 'react'
 import { useManage } from '../hooks/useMembers'
 import type { Member } from '../member'
 
 export function AddMember({ close }: { close: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const save = useManage()
-  useEffect(() => {
-    const el = dialog.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
   return (
     <dialog
       className="member-dialog"
-      ref={dialog}
+      ref={modalRef}
       aria-labelledby="enroll"
       onCancel={(event) => {
         event.preventDefault()
