@@ -2,7 +2,7 @@ import { InfoHeading } from '../../../app/Controls'
 import Loading from '../../../app/Loading'
 import { useState } from 'react'
 import { useAttendance } from '../hooks/useAttendance'
-import { periods, range, today, type Period } from '../report'
+import { busiest, periods, range, today, type Period } from '../report'
 import { memberName, memberCode, type Member } from '../../members/member'
 import MemberDialog from '../../members/pages/MemberDialog'
 import { Visits } from '../../members/pages/Visits'
@@ -81,6 +81,7 @@ export default function AttendancePage({ owner }: { owner: boolean }) {
                 <dd>{report.billable}</dd>
               </div>
             </dl>
+            {report.total > 0 && <p className="peak-summary">{busiest(period, interval.labels, values)}</p>}
             {!report.total ? (
               <p className="empty-plot">No check-ins during this period.</p>
             ) : (

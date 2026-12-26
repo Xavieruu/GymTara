@@ -41,3 +41,15 @@ export function range(period: Period, anchor: string) {
     title: period === 'week' ? format.formatRange(date, end) : format.format(date),
   }
 }
+
+// Show ties without making a long list on narrow displays.
+export function busiest(period: Period, labels: string[], values: number[]) {
+  const high = Math.max(0, ...values)
+  if (!high) return ''
+  const peaks = labels.filter((_, i) => values[i] === high)
+  const unit = {day:'hour', week:'day', month:'day', year:'month'}[period]
+  const first = period === 'month' ? 'Day ' + peaks[0] : peaks[0]
+  const extra = peaks.length > 1 ? ' and ' + (peaks.length - 1) + ' more' : ''
+  const count = high + (high === 1 ? ' check-in' : ' check-ins')
+  return 'Busiest ' + unit + (peaks.length > 1 ? 's' : '') + ' · ' + first + extra + ' · ' + count + (extra ? ' each' : '')
+}
