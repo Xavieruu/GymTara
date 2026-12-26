@@ -116,7 +116,12 @@ class TestMembership implements MembershipRepository {
   int starts = 0;
   bool stale = false;
   @override
-  Future<MemberHome> home() async => MemberHome(snapshot ?? {});
+  Future<MemberHome> home() async {
+    if (offline) throw StateError('No connection');
+    return MemberHome(snapshot ?? {});
+  }
+
+  bool offline = false;
   @override
   Future<void> start() async {
     starts++;
@@ -511,6 +516,33 @@ void main() {
     expect(workouts.drafts, isEmpty);
     expect(find.text('Start workout'), findsOneWidget);
   });
+
+  testWidgets(
+    'membership outage leaves the signed-in member’s local workout usable',
+    (t) async {
+      auth.accepted = true;
+      membership.offline = true;
+      await launch(t, auth.member);
+      expect(find.text('Couldn’t load your membership.'), findsOneWidget);
+      await tap(t, 'Workouts');
+      await tap(t, 'Start workout');
+      await tap(t, 'Log completed set');
+      await t.enterText(find.byType(TextFormField).first, 'Curl');
+      await t.enterText(find.byType(TextFormField).at(1), '10');
+      await tap(t, 'Log set');
+      await tap(t, 'Home');
+      expect((await workouts.loadDraft(auth.member.id))!.lifts.single.reps, 10);
+      await tap(t, 'Continue workout');
+      await tap(t, 'Finish workout');
+      await tap(t, 'Finish');
+      await tap(t, 'Home');
+      membership.offline = false;
+      await tap(t, 'Retry');
+      expect(find.text('Couldn’t load your membership.'), findsNothing);
+      expect(workouts.saved[auth.member.id]!.single.sets.single.reps, 10);
+      expect(workouts.drafts, isEmpty);
+    },
+  );
 
   testWidgets('restart restores a private draft and finishing clears it', (
     t,
