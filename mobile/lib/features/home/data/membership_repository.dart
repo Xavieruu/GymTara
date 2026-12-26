@@ -50,6 +50,11 @@ class MemberHome {
   final bool locked, returnToday;
   final List<Attendance> attendance;
 
+  // Only controls the scan prompt. The server always validates entry.
+  bool get needsRenewal =>
+      status == 'active' && ((days ?? 0) < 0 || (visits == 0 && !returnToday));
+  bool get canPromptScan => status == 'active' && !needsRenewal;
+
   bool get canChoose => status == 'pending' && !locked;
 }
 

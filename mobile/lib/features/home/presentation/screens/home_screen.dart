@@ -152,11 +152,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         setState(() => tab = index);
         return;
       }
-      if (home.value?.status == 'active') {
+      if (home.value?.canPromptScan == true) {
         scan(id);
       } else {
         setState(() => tab = 0);
         final message = switch (home.value?.status) {
+          'active' when home.value?.visits == 0 =>
+            'Top up your pass at the front desk.',
+          'active' => 'Renew your membership at the front desk.',
           'revoked' => 'Contact the front desk about your membership.',
           'pending' when home.value?.planId == null =>
             'Choose a plan to get started.',
@@ -246,7 +249,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           data: (data) => [
             MembershipPass(
               data: data,
-              action: starting
+              action: data.needsRenewal
+                  ? (home.isLoading ? null : refresh)
+                  : starting
                   ? null
                   : data.status == 'active'
                   ? () => scan(id)

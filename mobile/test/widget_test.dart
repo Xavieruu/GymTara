@@ -362,7 +362,11 @@ void main() {
     t,
   ) async {
     auth.accepted = true;
-    membership.snapshot = {'status': 'active', 'visits': 0};
+    membership.snapshot = {
+      'status': 'active',
+      'visits': 0,
+      'return_today': true,
+    };
     checkIn.status = 'invalid_tag';
     await launch(t, auth.member);
     await tap(t, 'Tap to check in');
@@ -841,6 +845,44 @@ void main() {
     await t.pumpAndSettle();
     await tap(t, 'Workouts');
     expect(find.text('Start workout'), findsOneWidget);
+  });
+
+  for (final (snapshot, label) in <(Map<String, dynamic>, String)>[
+    ({'status': 'active', 'days': -1, 'expiry': '2026-12-20'}, 'Expired'),
+    ({'status': 'active', 'visits': 0}, 'No visits left'),
+  ]) {
+    testWidgets('$label offers refresh and reopens check-in after renewal', (
+      t,
+    ) async {
+      auth.accepted = true;
+      membership.snapshot = snapshot;
+      await launch(t, auth.member);
+      expect(find.text(label), findsOneWidget);
+      expect(find.text('Tap to check in'), findsNothing);
+      await tap(t, 'Check in');
+      expect(checkIn.scans, 0);
+      membership.snapshot = snapshot.containsKey('days')
+          ? {'status': 'active', 'days': 0, 'expiry': '2026-12-21'}
+          : {'status': 'active', 'visits': 5};
+      await tap(t, 'Refresh membership');
+      await tap(t, 'Tap to check in');
+      expect(checkIn.scans, 1);
+    });
+  }
+
+  testWidgets('last visit still permits a server-confirmed same-day return', (
+    t,
+  ) async {
+    auth.accepted = true;
+    membership.snapshot = {
+      'status': 'active',
+      'visits': 0,
+      'return_today': true,
+    };
+    await launch(t, auth.member);
+    expect(find.text('Return today'), findsOneWidget);
+    await tap(t, 'Check in');
+    expect(checkIn.scans, 1);
   });
 
   testWidgets('inactive accounts get guidance and never start a scan', (

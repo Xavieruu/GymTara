@@ -42,7 +42,7 @@ class MembershipPass extends StatelessWidget {
             : visits == 1
             ? '1 visit left'
             : '$visits visits left',
-        visits == 0 ? 'Your pass is used up.' : 'Visit pass',
+        visits == 0 ? 'Top up at the front desk.' : 'Visit pass',
       ),
       'active' when days != null && expiry != null => (
         days < 0
@@ -52,7 +52,7 @@ class MembershipPass extends StatelessWidget {
             : days == 1
             ? '1 day left'
             : '$days days left',
-        '${days < 0 ? 'Expired on' : 'Active through'} ${MaterialLocalizations.of(context).formatShortDate(expiry)}',
+        '${days < 0 ? 'Renew at the front desk. Expired on' : 'Active through'} ${MaterialLocalizations.of(context).formatShortDate(expiry)}',
       ),
       _ => (
         'Your membership',
@@ -62,7 +62,7 @@ class MembershipPass extends StatelessWidget {
 
     final active = data.status == 'active';
     final showAction = data.status == null || data.canChoose || active;
-    final usable = active && (days == null || days >= 0) && (visits != 0 || data.returnToday);
+    final usable = data.canPromptScan;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -156,12 +156,16 @@ class MembershipPass extends StatelessWidget {
                         ),
                         onPressed: action,
                         icon: Icon(
-                          active
+                          data.needsRenewal
+                              ? Icons.refresh_rounded
+                              : active
                               ? Icons.nfc_rounded
                               : Icons.arrow_forward_rounded,
                         ),
                         label: Text(
-                          active
+                          data.needsRenewal
+                              ? 'Refresh membership'
+                              : active
                               ? 'Tap to check in'
                               : data.status == null
                               ? 'Start membership'
