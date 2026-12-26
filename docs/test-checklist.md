@@ -68,3 +68,11 @@ local database. Do not delete, charge or alter active customer accounts for QA.
 - [x] Verify the signed cloud APK has version code 12 and matches the Build 11 signing certificate.
 - [x] In Chromium at 320 and 390 pixels, try both resume controls on the sample page at `/workout-preview.html` and check the set count and timer.
 - [ ] Try the simulation in iPhone Safari. It only runs inside the page. Native Live Activities require a separate iOS build.
+
+## Android reliability · Builds 13 and 14
+
+- [x] Resume a draft with an expired rest silently. Start a new countdown and verify one haptic request at expiry.
+- [x] Simulate transient and persistent storage failures. Check that the app retries once, allows manual recovery and never restores a finished draft.
+- [x] Simulate a membership fetch failure after authentication. Log a set, leave the tab, resume, finish and restore membership access without losing local history.
+- [x] Simulate denied notification access, open settings and verify that opting in still requires the member to turn on reminders.
+- [ ] On an Android phone, verify notification settings navigation, denial, opt-in and delivery for an active monthly plan. Check that a visit pass has no scheduled expiry alerts.

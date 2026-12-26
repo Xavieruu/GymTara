@@ -130,7 +130,9 @@ These figures use only saved workouts for the current account on this device.
 
 ### Android expiry reminders
 
-Open **Profile → Expiry reminders** and allow notifications. For active
+Open **Profile → Expiry reminders** and allow notifications. If Android blocks
+the request, tap **Notification settings**. Allow notifications for GymTara,
+then return and switch on expiry reminders if they are still off. For active
 monthly plans, the phone schedules inexact reminders around 09:00 Manila
 time three days before expiry and on the final day. Android may delay them.
 Past reminders are skipped. Changes take effect on the next membership
@@ -182,7 +184,13 @@ name, ignoring case. Enter the reps and weight you actually completed.
 GymTara saves the start time, current exercise, routine, rest settings and logged sets to
 an encrypted draft after changes. Unsubmitted text stays in the editor.
 Reopen **Workouts** with the same account to resume or discard a draft.
-Elapsed time includes time away. Finishing with sets saves the session
+Elapsed time includes time away. A rest that ended while the app was closed
+stays silent on resume. If a draft write fails, GymTara retries once after
+three seconds. If the warning remains, tap **Retry** before closing the app.
+The latest edits are in memory until the save succeeds.
+
+After sign-in, local logging can continue while membership data is unavailable.
+Gym entry still requires an online check. Finishing with sets saves the session
 and clears its draft together. An empty session leaves no history.
 
 Build 8 upgrades the encrypted database to version 4. Version 3 adds
