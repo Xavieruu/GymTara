@@ -83,6 +83,6 @@ and discards expired rows on the next issuance. A screenshot can still work
 within the short validity window. Existing static stickers and printed
 codes remain reusable. Keep the owner dashboard under staff control.
 
-A hidden Live QR display stops issuing codes and requests a fresh one on
-return. Failed or stalled requests clear the display after at most ten
+When the tab is hidden or the browser reports it is offline, Live QR clears the display and stops requesting codes. It requests a fresh code on
+return once online. Failed or stalled requests clear the display after at most ten
 seconds and retry after five seconds. The server still enforces expiry.

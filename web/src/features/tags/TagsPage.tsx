@@ -121,7 +121,9 @@ function EntranceQR({value}:{value:string}) {
 
 function LiveQR({tag,close}:{tag:string,close:()=>void}) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const {value,error} = useRotatingCode(tag)
+  const {value, error, offline} = useRotatingCode(tag)
+  const status = offline ? 'Offline. Reconnect to display a fresh code.'
+    : error ? 'Code unavailable. Retrying…' : 'Getting a fresh code…'
   useEffect(()=>{
     const el = dialog.current!
     el.showModal()
@@ -133,7 +135,7 @@ function LiveQR({tag,close}:{tag:string,close:()=>void}) {
     <p>Open the GymTara scanner. This code changes every 45 seconds.</p>
     <div className="entrance-qr">
       {value ? <QRCodeSVG value={value} size={320} marginSize={4} level="M" title="Live entrance QR"/>
-        : <p role="status">{error ? 'Code unavailable. Retrying…' : 'Getting a fresh code…'}</p>}
+        : <p role="status">{status}</p>}
     </div>
     <button className="back" onClick={close}>Close display</button>
   </dialog>

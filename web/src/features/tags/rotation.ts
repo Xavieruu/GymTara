@@ -1,4 +1,4 @@
-export type Display = {value?: string, error?: boolean}
+export type Display = {value?: string, error?: boolean, offline?: boolean}
 
 // One active request per display. A hung request must not stall future rotations.
 export function startRotation(load: (signal: AbortSignal) => Promise<string>, show: (view: Display) => void) {
@@ -39,5 +39,32 @@ export function startRotation(load: (signal: AbortSignal) => Promise<string>, sh
     clearTimeout(next)
     clearTimeout(deadline)
     current?.abort()
+  }
+}
+
+// A hidden or disconnected display must never resume with its old code.
+export function watchRotation(
+  load: Parameters<typeof startRotation>[0],
+  show: (view: Display) => void,
+  page = document,
+  browser = window,
+) {
+  let stop: (() => void) | undefined
+  function refresh() {
+    stop?.()
+    stop = undefined
+    const offline = !browser.navigator.onLine
+    show(offline ? {offline: true} : {})
+    if (!page.hidden && !offline) stop = startRotation(load, show)
+  }
+  refresh()
+  page.addEventListener('visibilitychange', refresh)
+  browser.addEventListener('online', refresh)
+  browser.addEventListener('offline', refresh)
+  return () => {
+    page.removeEventListener('visibilitychange', refresh)
+    browser.removeEventListener('online', refresh)
+    browser.removeEventListener('offline', refresh)
+    stop?.()
   }
 }

@@ -1,4 +1,4 @@
-import { startRotation, type Display } from './rotation'
+import { watchRotation, type Display } from './rotation'
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { listTags, registerTag, deactivateTag, rotatingCode } from './api'
@@ -20,19 +20,6 @@ export function useTags() {
 // Never write the bearer payload to the query cache or browser storage.
 export function useRotatingCode(tag: string) {
   const [state, setState] = useState<Display>({})
-  useEffect(() => {
-    let stop: (() => void) | undefined
-    function refresh() {
-      stop?.()
-      setState({})
-      if (!document.hidden) stop = startRotation(signal => rotatingCode(tag, signal), setState)
-    }
-    refresh()
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      document.removeEventListener('visibilitychange', refresh)
-      stop?.()
-    }
-  }, [tag])
+  useEffect(() => watchRotation(signal => rotatingCode(tag, signal), setState), [tag])
   return state
 }
