@@ -1,3 +1,4 @@
+import { onlineWrite } from '../../../lib/onlineWrite'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { changePlan, listPlans } from '../api'
 
@@ -10,6 +11,7 @@ export function usePlans() {
 export function useChangePlan() {
   const cache = useQueryClient()
   return useMutation({
+    ...onlineWrite,
     mutationFn: changePlan,
     onSuccess: () => cache.invalidateQueries({ queryKey }),
   })

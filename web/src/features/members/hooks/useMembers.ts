@@ -1,3 +1,4 @@
+import { onlineWrite } from '../../../lib/onlineWrite'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { members, detail, recordCash, visitHistory, manage, manualEntry } from '../api'
 
@@ -20,9 +21,8 @@ export function useDetail(id: string) {
 export function useCash() {
   const cache = useQueryClient()
   return useMutation({
+    ...onlineWrite,
     mutationFn: recordCash,
-    retry: false,
-    gcTime: 0,
     onSuccess: async (_, { target }) => {
       await Promise.all([
         cache.invalidateQueries({ queryKey: ['member', target] }),
@@ -47,9 +47,8 @@ export function useHistory(target: string, page: number, enabled: boolean) {
 export function useManage() {
   const cache = useQueryClient()
   return useMutation({
+    ...onlineWrite,
     mutationFn: manage,
-    retry: false,
-    gcTime: 0,
     onSuccess: () =>
       Promise.all(['members', 'attendance'].map((key) => cache.invalidateQueries({ queryKey: [key] }))),
   })
@@ -58,9 +57,8 @@ export function useManage() {
 export function useManualEntry() {
   const cache = useQueryClient()
   return useMutation({
+    ...onlineWrite,
     mutationFn: manualEntry,
-    retry: false,
-    gcTime: 0,
     // A lost response may still mean the entry was committed.
     onSettled: (_, __, target) =>
       Promise.all(

@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+import { onlineManager } from '@tanstack/react-query'
 import { Settings } from './Controls'
 import DashboardNav from './DashboardNav'
 import Loading from './Loading'
@@ -14,8 +16,12 @@ const MembersPage = lazy(() => import('../features/members/pages/MembersPage'))
 const TagsPage = lazy(() => import('../features/tags/TagsPage'))
 const PlansPage = lazy(() => import('../features/plans/pages/PlansPage'))
 
+const subscribeOnline = onlineManager.subscribe.bind(onlineManager)
+const isOnline = () => onlineManager.isOnline() && navigator.onLine !== false
+
 export default function Router() {
   const { id, access } = useSession()
+  const online = useSyncExternalStore(subscribeOnline, isOnline)
   const logout = useLogout()
   if (id === undefined) return <Loading>Restoring session…</Loading>
   if (!id) return (
@@ -33,6 +39,7 @@ export default function Router() {
         <div className="header-actions"><Settings />
         <button disabled={logout.isPending} onClick={() => logout.mutate()}>Sign out</button></div>
       </header>
+      {!online && <p role="alert" className="message">Offline. Reconnect before making changes. Check the latest records before retrying.</p>}
       {logout.isError && <p role="alert" className="message">Sign-out failed. Check your connection and try again.</p>}
       {logout.isPending ? <Loading>Signing out…</Loading>
         : access.isPending ? <Loading>Checking gym access…</Loading>
