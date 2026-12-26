@@ -27,6 +27,24 @@ class ExerciseCatalog {
   final List<Exercise> items;
   late final muscles = items.map((e) => e.target).toSet().toList()..sort();
   late final equipment = items.map((e) => e.equipment).toSet().toList()..sort();
+  List<String> musclesFor(String? gear) => gear == null
+      ? muscles
+      : (items
+            .where((e) => e.equipment == gear)
+            .map((e) => e.target)
+            .toSet()
+            .toList()
+          ..sort());
+
+  List<String> equipmentFor(String? muscle) => muscle == null
+      ? equipment
+      : (items
+            .where((e) => e.target == muscle)
+            .map((e) => e.equipment)
+            .toSet()
+            .toList()
+          ..sort());
+
   List<Exercise> search(String text, {String? muscle, String? gear}) {
     final words = text
         .trim()

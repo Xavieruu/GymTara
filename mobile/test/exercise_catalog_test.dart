@@ -21,6 +21,20 @@ void main() {
     }
     expect(catalog.muscles, hasLength(19));
     expect(catalog.equipment, hasLength(28));
+    expect(catalog.equipmentFor('biceps'), isNot(contains('bosu ball')));
+    expect(catalog.musclesFor('bosu ball'), isNot(contains('biceps')));
+    expect(catalog.musclesFor(null), catalog.muscles);
+    expect(catalog.equipmentFor(null), catalog.equipment);
+    for (final muscle in catalog.muscles) {
+      final compatible = catalog.equipmentFor(muscle);
+      for (final gear in catalog.equipment) {
+        final expected = catalog
+            .search('', muscle: muscle, gear: gear)
+            .isNotEmpty;
+        expect(compatible.contains(gear), expected);
+        expect(catalog.musclesFor(gear).contains(muscle), expected);
+      }
+    }
     expect(catalog.items.every((e) => e.steps.isNotEmpty), isTrue);
     expect(
       catalog

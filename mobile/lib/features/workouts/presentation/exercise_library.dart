@@ -269,7 +269,7 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                                     width: width,
                                     child: filter(
                                       'Target muscle',
-                                      catalog.muscles,
+                                      catalog.musclesFor(gear),
                                       muscle,
                                       (v) => muscle = v,
                                     ),
@@ -278,7 +278,7 @@ class _LibraryState extends ConsumerState<ExerciseLibrary> {
                                     width: width,
                                     child: filter(
                                       'Equipment',
-                                      catalog.equipment,
+                                      catalog.equipmentFor(muscle),
                                       gear,
                                       (v) => gear = v,
                                     ),
