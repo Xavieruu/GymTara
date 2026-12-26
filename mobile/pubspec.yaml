@@ -66,6 +66,7 @@ flutter:
   assets:
     - assets/exercises/catalog.json
     - assets/exercises/LICENSE.txt
+    - assets/exercises/poses/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

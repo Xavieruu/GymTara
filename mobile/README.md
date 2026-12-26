@@ -156,7 +156,16 @@ or GIFs are bundled or requested. Rebuild with
 `python3 tool/import_exercises.py` from the mobile directory.
 
 Choose **Workouts → Exercise library** to search by name, body area,
-muscle or equipment. Open a result for instructions and start a workout.
+muscle or equipment. Choosing equipment limits the target menu to compatible
+primary muscles. Choosing a muscle limits the equipment menu in the same way.
+Select **All** in one menu to widen the other.
+
+Open a result for instructions. For 33 exercises, tap either position to zoom.
+These offline illustrations are by Everkinetic, via wger, under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+Tap the credit for sources or see the [image credits](assets/exercises/poses/CREDITS.txt).
+Other entries show an original movement sketch or a target-area diagram.
+The latter highlights the primary region and does not demonstrate technique.
 During a session, use **Choose exercise** or **Change exercise**.
 To log a custom movement, type its name in **Log completed set**.
 
@@ -171,7 +180,7 @@ in history when you edit or delete a routine.
 
 Choose **Routine templates** for a customizable Push, Pull, Legs, Upper body
 or Lower body routine. Each of the 11 movements in these templates has an
-original two-position sketch in the library alongside its written steps.
+illustration or two-position sketch in the library alongside its written steps.
 The sketches show the motion only. Refer to the steps for grip and setup.
 
 Star a catalog entry to pin it under **Favorites**. **Recent** matches
