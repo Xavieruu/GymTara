@@ -29,6 +29,19 @@ class ReminderController extends ChangeNotifier {
   bool _disposed = false;
   DateTime? _latest;
   String? error;
+  bool permissionBlocked = false;
+
+  Future<void> openSettings() async {
+    if (_disposed || busy || !permissionBlocked) return;
+    try {
+      if (await _repository.openSettings()) return;
+    } catch (_) {
+      // Some Android variants do not expose a settings activity.
+    }
+    if (_disposed) return;
+    error = 'Open Android Settings → Apps → GymTara → Notifications.';
+    notifyListeners();
+  }
 
   @override
   void dispose() {
@@ -51,6 +64,7 @@ class ReminderController extends ChangeNotifier {
       if (toggle == false) {
         await _repository.clear();
         enabled = false;
+        permissionBlocked = false;
         error = null;
         return;
       }
@@ -62,11 +76,10 @@ class ReminderController extends ChangeNotifier {
         sent = _latest;
         enabled = await _repository.sync(member, sent, enable: permission);
       } while (!_disposed && sent != _latest);
-      if (toggle == true && !enabled) {
-        error = 'Allow GymTara notifications in Android settings.';
-      } else if (enabled || toggle == true) {
-        error = null;
-      }
+      if (toggle == true || enabled) permissionBlocked = !enabled;
+      error = permissionBlocked
+          ? 'Allow notifications, then turn on expiry reminders.'
+          : null;
     } catch (_) {
       error = 'Could not update reminders. Try again.';
     } finally {

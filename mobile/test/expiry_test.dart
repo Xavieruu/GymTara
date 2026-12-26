@@ -50,6 +50,54 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(repository.dates, hasLength(1));
   });
+  testWidgets(
+    'denied reminders offer settings and still need opt-in after permission',
+    (t) async {
+      final calls = <MethodCall>[];
+      bool allowed = false;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        Expiry.channel,
+        (call) async {
+          calls.add(call);
+          if (call.method == 'settings') {
+            allowed = true;
+            return true;
+          }
+          if (call.method == 'permission') return allowed;
+          return allowed && call.arguments['enable'] == true;
+        },
+      );
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            homeProvider('me').overrideWith(
+              (ref) async =>
+                  MemberHome({'status': 'active', 'expiry': '2027-02-01'}),
+            ),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(body: ExpirySwitch(member: 'me')),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Notification settings'), findsNothing);
+      await t.tap(find.byType(Switch));
+      await t.pumpAndSettle();
+      expect(calls.last.arguments['enable'], false);
+      expect(t.widget<Switch>(find.byType(Switch)).value, isFalse);
+      await t.tap(find.text('Notification settings'));
+      await t.pumpAndSettle();
+      expect(calls.last.method, 'settings');
+      expect(t.widget<Switch>(find.byType(Switch)).value, isFalse);
+      await t.tap(find.byType(Switch));
+      await t.pumpAndSettle();
+      expect(find.text('Notification settings'), findsNothing);
+      expect(t.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(calls.last.arguments['enable'], true);
+    },
+  );
+
   testWidgets('reminders require opt-in, follow renewal and clear for passes', (
     t,
   ) async {

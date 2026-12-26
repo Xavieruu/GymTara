@@ -28,6 +28,9 @@ class Expiry {
   static Future<bool> permission() async =>
       await channel.invokeMethod<bool>('permission') ?? false;
 
+  static Future<bool> openSettings() async =>
+      await channel.invokeMethod<bool>('settings') ?? false;
+
   static Future<void> clear() async {
     try {
       await channel.invokeMethod<bool>('clear');

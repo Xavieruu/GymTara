@@ -34,6 +34,16 @@ class MainActivity : FlutterActivity() {
                             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8242)
                         }
                     } else reply.success(ExpiryReceiver.allowed(this))
+                    "settings" -> {
+                        val details = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package", packageName, null))
+                        val notifications = if (android.os.Build.VERSION.SDK_INT >= 26) {
+                            Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                        } else details
+                        reply.success(runCatching { startActivity(notifications) }
+                            .recoverCatching { startActivity(details) }.isSuccess)
+                    }
                     "clear" -> {
                         ExpiryReceiver.clear(this)
                         reply.success(false)
