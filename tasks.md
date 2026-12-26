@@ -156,6 +156,13 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Sign and install Build 15, verify hosted sign-in routing and prepare the [one-pass test](docs/build-15.md).
 - [ ] Complete the hands-on test and record any issues before public release.
 
+## Build 16 · Member feedback
+- [x] Narrow exercise equipment and muscle filters in both directions.
+- [x] Bundle credited exercise illustrations, original sketches and primary target diagrams.
+- [x] Verify monthly cross-method duplicate handling with rotating QR and expose check-in seconds in the dashboard.
+- [ ] On Android, choose Biceps and confirm Bosu ball disappears, then clear and reverse the selection. Tap a Barbell curl image to zoom.
+- [ ] Try QR followed by NFC within 10–20 seconds and confirm one attendance row. The first valid scan records an actual entry.
+
 ## Notes and blockers
 
 - 2026-12-23, Phase 6. Passed 339 pgTAP checks, 46 Flutter tests and 30 web tests. Verified Android build 5 signing, emulator reminder scheduling, renewal and cancellation, and the live dashboard bundles. Physical camera and NFC checks on the new version are pending. [Demo walkthrough](docs/demo.md)
