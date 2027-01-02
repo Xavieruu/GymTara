@@ -11,8 +11,9 @@ type Report = {
   entries: (Visit & Omit<Member, 'last_visit'>)[]
 }
 
-export async function attendanceReport(period: Period, anchor: string, page: number) {
+export async function attendanceReport(period: Period, anchor: string, page: number, signal: AbortSignal) {
   const { data, error } = await supabase().rpc('attendance_report', { period, anchor, page_number: page })
+    .abortSignal(signal)
   if (error) throw error
   return data as Report
 }
