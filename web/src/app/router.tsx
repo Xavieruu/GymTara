@@ -42,7 +42,7 @@ export default function Router() {
       {access.data && <a className="skip" href="#workspace">Skip to content</a>}
       <header>
         <div className="brand"><img src="/mark.svg" alt="" />GymTara</div>
-        <div className="header-actions"><Settings />
+        <div className="header-actions"><Settings key={id} canSetPassword={Boolean(access.data) && access.isSuccess} />
         <button disabled={logout.isPending} onClick={() => logout.mutate()}>Sign out</button></div>
       </header>
       {!online && <p role="alert" className="message">Offline. Reconnect before making changes. Check the latest records before retrying.</p>}
