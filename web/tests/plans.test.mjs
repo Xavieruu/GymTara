@@ -28,3 +28,11 @@ test('only positive whole visits are allowed and inactive passes stay inactive',
   assert.deepEqual(planFields({ ...pass, visits: '8' }),
     { name: 'Monthly', type: 'per_visit', price_centavos: 1999, visits_included: 8, is_active: false })
 })
+
+test('plan name limit counts trimmed Unicode characters and rejects controls', () => {
+  const name = '🏋'.repeat(80)
+  assert.equal(planFields({ ...monthly, name: ' ' + name + ' ' }).name, name)
+  for (const value of [name + 'x', 'two\nlines', 'tab\tname', 'text\u007fhere']) {
+    assert.throws(() => planFields({ ...monthly, name: value }), /name/i)
+  }
+})

@@ -15,6 +15,10 @@ export function planFields(draft: Draft): Omit<Plan, 'id' | 'gym_id'> {
   const name = draft.name.trim()
   if (!name) throw new Error('Enter a plan name.')
 
+  if ([...name].length > 80 || /\p{Cc}/u.test(name)) {
+    throw new Error('Use a plan name of up to 80 characters without control characters.')
+  }
+
   // Parse decimal digits independently to avoid rounding fractional centavos.
   const price = /^(\d+)(?:\.(\d{1,2}))?$/.exec(draft.price.trim())
   if (!price) throw new Error('Enter a price in pesos with up to two decimal places.')
