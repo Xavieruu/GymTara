@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/presentation/screens/login_screen.dart';
+import '../features/auth/presentation/screens/recovery_screen.dart';
 import '../features/auth/presentation/screens/otp_screen.dart';
 import '../features/auth/presentation/screens/consent_screen.dart';
 import '../features/auth/presentation/widgets/member_page.dart';
@@ -23,7 +24,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         Gate.loading => '/loading',
         Gate.error => '/error',
         Gate.signedOut =>
-          const ['/login', '/signup', '/verify'].contains(location)
+          const ['/login', '/signup', '/verify', '/recover'].contains(location)
               ? location
               : '/login',
         Gate.staff => '/staff',
@@ -45,6 +46,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/signup',
         builder: (_, _) => const LoginScreen(register: true),
+      ),
+      GoRoute(
+        path: '/recover',
+        builder: (_, s) => RecoveryScreen(email: s.extra as String? ?? ''),
       ),
       GoRoute(
         path: '/verify',

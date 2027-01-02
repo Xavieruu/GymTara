@@ -1,7 +1,8 @@
+import { localLogout, onlineWrite } from '../../../lib/onlineWrite'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { loadStaffAccess, observeSession, sendCode, signInWithGoogle, signInWithPassword, signOut, verifyCode } from '../api'
-import { loginError, type LoginMode } from '../login'
+import { loadStaffAccess, observeSession, setPassword, sendCode, signInWithGoogle, signInWithPassword, signOut, verifyCode } from '../api'
+import { loginError, passwordError, passwordProblem, type LoginMode } from '../login'
 
 export function useSession() {
   const [id, setId] = useState<string | null>()
@@ -51,9 +52,34 @@ export function useLogin() {
 }
 
 export function useGoogleLogin() {
-  return useMutation({ mutationFn: signInWithGoogle, retry: false })
+  return useMutation({ ...onlineWrite, mutationFn: signInWithGoogle })
 }
 
 export function useLogout() {
-  return useMutation({ mutationFn: signOut })
+  return useMutation({ ...localLogout, mutationFn: signOut })
+}
+
+export function usePasswordChange() {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  async function submit(fields: FormData) {
+    if (pending) return
+    const password = String(fields.get('password') ?? '')
+    const problem = passwordProblem(password, String(fields.get('confirmation') ?? ''))
+    setError(problem)
+    if (problem) return
+    setPending(true)
+    try {
+      await setPassword(password)
+      setSaved(true)
+    } catch (err) {
+      setError(passwordError(err))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return { submit, pending, error, saved }
 }

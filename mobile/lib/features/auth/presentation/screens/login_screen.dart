@@ -83,10 +83,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
               labelText: 'Email',
               prefixIcon: Icon(Icons.mail_outline),
             ),
-            validator: (v) =>
-                RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v!.trim())
-                ? null
-                : 'Enter a valid email address.',
+            validator: validateEmail,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -104,6 +101,8 @@ class _LoginState extends ConsumerState<LoginScreen> {
             onFieldSubmitted: signup ? null : (_) => submit(),
             decoration: InputDecoration(
               labelText: 'Password',
+              helperText: signup ? 'At least 8 characters' : null,
+              helperMaxLines: 2,
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
                 tooltip: hidden ? 'Show password' : 'Hide password',
@@ -117,8 +116,8 @@ class _LoginState extends ConsumerState<LoginScreen> {
             ),
             validator: (v) => v!.isEmpty
                 ? 'Enter your password.'
-                : signup && v.length < 6
-                ? 'Use at least 6 characters.'
+                : signup
+                ? validateNewPassword(v)
                 : null,
           ),
           if (signup) ...[
@@ -148,6 +147,13 @@ class _LoginState extends ConsumerState<LoginScreen> {
                   : 'Sign in',
             ),
           ),
+          if (!signup)
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () => context.go('/recover', extra: email.text.trim()),
+              child: const Text('Forgot password?'),
+            ),
           if (Env.google) ...[
             const SizedBox(height: 12),
             OutlinedButton(

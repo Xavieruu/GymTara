@@ -37,11 +37,11 @@ export default function LoginPage() {
           <h1>{verifying ? 'Check your email' : 'Staff sign in'}</h1>
           {(verifying || mode !== 'password') && <p>{verifying
             ? <>Open the sign-in link sent to <strong>{email}</strong>. If you received a code instead, enter it below within 10 minutes.</>
-            : 'We’ll email a sign-in link or code to your staff or owner account.'}</p>}
+            : 'We’ll email a sign-in link or code to your staff or owner account. After signing in, open Settings to set a new password.'}</p>}
           {verifying ? (
             <label key="code">Verification code
               <input autoFocus name="code" type="text" inputMode="numeric" autoComplete="one-time-code"
-                pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
+                pattern="[0-9]{6}" maxLength={6} readOnly={login.isPending} placeholder="000000" required />
             </label>
           ) : (
             <label key="email">Email address
@@ -68,7 +68,7 @@ export default function LoginPage() {
           </>}
           <button type="button" className="back" disabled={login.isPending}
             onClick={() => switchMode(mode === 'password' ? 'email' : 'password')}>
-            {mode === 'password' ? 'Use an email link or code instead' : 'Sign in with password'}
+            {mode === 'password' ? 'Forgot password? Use an email link or code' : 'Sign in with password'}
           </button>
           {verifying && (
             <button type="button" className="back" disabled={login.isPending}

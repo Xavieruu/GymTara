@@ -13,6 +13,11 @@ export async function signInWithPassword(email: string, password: string) {
   if (error) throw error
 }
 
+export async function setPassword(password: string) {
+  const { error } = await supabase().auth.updateUser({ password })
+  if (error) throw error
+}
+
 export async function sendCode(email: string) {
   const { error } = await supabase().auth.signInWithOtp({
     email, options: { shouldCreateUser: false },

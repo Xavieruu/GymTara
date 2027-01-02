@@ -224,3 +224,9 @@ html { scroll-padding-top: 6rem; }
   :root, :root[data-theme="dark"] { --line: var(--quiet); --control: var(--ink); }
   .workspace .report { border-color: var(--line); }
 }
+
+.password-settings summary { min-height: 44px; padding-block: .75rem; color: var(--blue); cursor: pointer; font-weight: 650; }
+.password-settings label, .sheet .appearance + [role=status] { margin-top: .8rem; }
+.password-settings [role=alert] { color: var(--danger); }
+.header-actions button { min-height: 44px; }
+header { flex-wrap: wrap; }

@@ -1,3 +1,5 @@
+import { readCommand } from "../_shared/request.ts";
+
 // Phase 0 only. No membership decision or production attendance.
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
@@ -9,7 +11,7 @@ Deno.serve(async (req) => {
     return new Response(null, { status: 404 });
   }
   if (req.method !== "POST") return new Response(null, { status: 405 });
-  const data = await req.json().catch(() => null);
+  const data = await readCommand(req);
   if (typeof data?.gym_id !== "string" || typeof data.tag_id !== "string" ||
       !uuid.test(data.gym_id) || !uuid.test(data.tag_id) ||
       Object.keys(data).length !== 2) {

@@ -36,6 +36,16 @@ flutter run --dart-define-from-file=env.json
    and ask you to review it. Pull down on home to refresh membership and
    recent attendance. NFC test receipts are separate from this history.
 
+## Password recovery
+
+Select **Forgot password?** and enter the account email. Open the local inbox
+or your hosted email, then enter the six-digit reset code within ten minutes.
+Use a new password of at least eight characters and sign in again. If the
+code expires or the password is rejected, request a fresh code. A reset
+does not open the dashboard or persist a recovery session on the phone.
+The Supabase **Reset password** template must include `{{ .Token }}`.
+Existing accounts can still sign in with their previous shorter password.
+
 ## Appearance and feedback
 
 GymTara opens in white by default. Use **Profile → Settings → Dark mode**
@@ -84,8 +94,9 @@ Use **Tap to check in** from Home with an active membership. See the [physical s
 ## Cash activation and renewal
 
 Show the member code on Home to the person using the [staff dashboard](../web/README.md#cash-payments).
-After they confirm a simulated payment, Home refreshes every 15 seconds while
-visible and on app resume. Pull down to check immediately. Open **Profile** and expand **Payment history** to compare the amount, Manila time and receipt with the dashboard.
+While visible, Home checks every 15 seconds for pending payments and renewals
+on expired or used-up passes. Other enrolled accounts and failed requests refresh
+once per minute. Resume the app or pull down to refresh immediately. Pull down to check immediately. Open **Profile** and expand **Payment history** to compare the amount, Manila time and receipt with the dashboard.
 A new visit pack adds to any remaining visits. Monthly renewals add a calendar
 month from the later of today or the existing expiry.
 

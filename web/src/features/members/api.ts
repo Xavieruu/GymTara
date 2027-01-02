@@ -2,9 +2,16 @@ import { supabase } from '../../lib/supabase'
 import type { Member, Detail, Visit, EntryResult } from './member'
 
 export async function members(): Promise<Member[]> {
-  const { data, error } = await supabase().rpc('staff_members')
-  if (error) throw error
-  return data
+  // Preserve directory-wide search if archived records exceed the REST row cap.
+  const rows: Member[] = []
+  const size = 500
+  for (;;) {
+    const { data, error } = await supabase().rpc('staff_members')
+      .range(rows.length, rows.length + size - 1)
+    if (error) throw error
+    rows.push(...data)
+    if (data.length < size) return rows
+  }
 }
 
 export async function detail(target: string) {

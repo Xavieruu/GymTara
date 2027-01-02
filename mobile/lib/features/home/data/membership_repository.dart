@@ -61,9 +61,10 @@ class MemberHome {
 class MembershipRepository {
   MembershipRepository(this._client);
   final SupabaseClient _client;
+  static const deadline = Duration(seconds: 12);
 
   Future<MemberHome> home() async {
-    final row = await _client.rpc('member_dashboard');
+    final row = await _client.rpc('member_dashboard').timeout(deadline);
     return MemberHome(row ?? <String, dynamic>{});
   }
 
@@ -86,7 +87,8 @@ class MembershipRepository {
           .lt('checked_in_at', instant(end))
           .order('checked_in_at', ascending: false)
           .order('id')
-          .range(visits.length, visits.length + pageSize - 1);
+          .range(visits.length, visits.length + pageSize - 1)
+          .timeout(deadline);
       visits.addAll(
         rows.map(
           (row) => (
@@ -100,7 +102,7 @@ class MembershipRepository {
   }
 
   Future<void> start() async {
-    await _client.rpc('start_membership');
+    await _client.rpc('start_membership').timeout(deadline);
   }
 
   Future<List<Plan>> plans() async {
@@ -109,7 +111,8 @@ class MembershipRepository {
         .select('id,name,price_centavos,visits_included')
         .eq('is_active', true)
         .order('price_centavos')
-        .order('name');
+        .order('name')
+        .timeout(deadline);
     return [
       for (final row in rows)
         (
@@ -122,13 +125,15 @@ class MembershipRepository {
   }
 
   Future<void> choose(Plan plan) async {
-    await _client.rpc(
-      'select_membership_plan',
-      params: {
-        'requested_plan': plan.id,
-        'expected_price': plan.price,
-        'expected_visits': plan.visits,
-      },
-    );
+    await _client
+        .rpc(
+          'select_membership_plan',
+          params: {
+            'requested_plan': plan.id,
+            'expected_price': plan.price,
+            'expected_visits': plan.visits,
+          },
+        )
+        .timeout(deadline);
   }
 }

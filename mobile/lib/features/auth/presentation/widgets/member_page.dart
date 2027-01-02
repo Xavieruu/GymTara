@@ -3,6 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/auth_providers.dart';
 
+String? validateEmail(String? value) {
+  final address = value?.trim() ?? '';
+  return address.length <= 254 &&
+          RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(address)
+      ? null
+      : 'Enter a valid email address.';
+}
+
+String? validateNewPassword(String? value) =>
+    (value?.length ?? 0) < 8 ? 'Use at least 8 characters.' : null;
+
 class MemberPage extends StatelessWidget {
   const MemberPage({
     super.key,
@@ -44,12 +55,14 @@ class MemberPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Text(
-                        'GymTara',
-                        style: TextStyle(
-                          fontSize: 25,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -1,
+                      const Flexible(
+                        child: Text(
+                          'GymTara',
+                          style: TextStyle(
+                            fontSize: 25,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1,
+                          ),
                         ),
                       ),
                     ],

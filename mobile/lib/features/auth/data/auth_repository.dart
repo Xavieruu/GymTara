@@ -64,6 +64,39 @@ class AuthRepository {
     await _auth.resend(email: email, type: OtpType.signup);
   }
 
+  Future<void> requestReset(String email) =>
+      _auth.resetPasswordForEmail(email).timeout(const Duration(seconds: 15));
+
+  Future<void> resetPassword(String email, String code, String password) async {
+    // Recovery OTP verification signs the user in. Keep that session in
+    // memory only, separate from the router and the persisted member session.
+    final recovery = GoTrueClient(
+      url: '${Env.url}/auth/v1',
+      headers: {'apikey': Env.anonKey},
+      autoRefreshToken: false,
+    );
+    const deadline = Duration(seconds: 15);
+    try {
+      final result = await recovery
+          .verifyOTP(email: email, token: code, type: OtpType.recovery)
+          .timeout(deadline);
+      if (result.session == null) throw StateError('Recovery failed');
+      await recovery
+          .updateUser(UserAttributes(password: password))
+          .timeout(deadline);
+    } finally {
+      try {
+        if (recovery.currentSession != null) {
+          await recovery.signOut().timeout(const Duration(seconds: 5));
+        }
+      } catch (_) {
+        // A failed session cleanup must not report a successful reset as failed.
+      } finally {
+        recovery.dispose();
+      }
+    }
+  }
+
   Future<void> google() async {
     if (!Env.google ||
         !await _auth.signInWithOAuth(
@@ -107,10 +140,10 @@ class AuthRepository {
   }
 
   Future<String> accountDeletion(String member, String confirmation) async =>
-      await _client.rpc<String>('account_deletion', params: {
-        'expected_id': member,
-        'confirmation': confirmation,
-      });
+      await _client.rpc<String>(
+        'account_deletion',
+        params: {'expected_id': member, 'confirmation': confirmation},
+      );
 
   Future<void> signOut() => _auth.signOut(scope: SignOutScope.local);
 }

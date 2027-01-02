@@ -15,3 +15,10 @@ A duplicate within 60 seconds returns the earlier entry. A later same-day
 return on a pass records attendance without a second debit. A timeout is
 ambiguous. Refresh attendance before retrying. Use the [entrance guide](nfc-check-in.md)
 for hardware setup.
+
+Commands to check-in, create-payment and the two staff functions are JSON
+objects of at most 2 KiB, including whitespace. HTTP 429 means wait 60 seconds.
+A timeout after a write does not tell you whether it committed. Refresh the
+member and receipts before confirming again. Staff password recovery uses
+email sign-in and Settings. Member password recovery uses a separate temporary
+Auth session and a six-digit recovery code.

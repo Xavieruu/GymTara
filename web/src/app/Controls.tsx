@@ -1,14 +1,16 @@
+import PasswordForm from '../features/auth/pages/PasswordForm'
 import { useId, useRef, useState, type ReactNode } from 'react'
 
 function Sheet({title, label, icon, children}: {
   title: string, label: string, icon: ReactNode, children: ReactNode
 }) {
+  const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useId()
   return <>
     <button type="button" className="icon-control" aria-label={label} title={label} aria-haspopup="dialog"
-      onClick={() => dialog.current?.showModal()}>{icon}</button>
-    <dialog ref={dialog} className="sheet" aria-labelledby={heading}
+      onClick={() => { setOpen(true); dialog.current?.showModal() }}>{icon}</button>
+    <dialog ref={dialog} className="sheet" aria-labelledby={heading} onClose={() => setOpen(false)}
       onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
       <div className="sheet-inner">
         <div className="sheet-header">
@@ -17,7 +19,7 @@ function Sheet({title, label, icon, children}: {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
           </button>
         </div>
-        {children}
+        {open && children}
       </div>
     </dialog>
   </>
@@ -34,7 +36,7 @@ export function InfoHeading({title, children}: {title: string, children: ReactNo
   </div>
 }
 
-export function Settings() {
+export function Settings({ canSetPassword }: { canSetPassword: boolean }) {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
   const [error, setError] = useState(false)
   function change() {
@@ -52,6 +54,7 @@ export function Settings() {
     </svg>
   }>
     <button type="button" role="switch" aria-checked={dark} className="appearance" onClick={change}>Dark mode<span/></button>
+    {canSetPassword && <PasswordForm />}
     {error && <p role="alert">Appearance changed for this session only.</p>}
   </Sheet>
 }

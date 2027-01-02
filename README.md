@@ -6,6 +6,8 @@ Both connect to Supabase. The hosted setup works with the desktop turned off.
 
 ## Start here
 
+See [capacity tests, release checks and recovery](docs/operations.md) before rollout.
+
 - [Build 15 · One-pass Android and dashboard test](docs/build-15.md)
 
 - [Stabilization review](docs/stabilization.md), [API contracts](docs/api.md) and [release checks](docs/test-checklist.md)

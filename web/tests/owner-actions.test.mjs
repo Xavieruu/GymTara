@@ -19,6 +19,15 @@ test('owner actions name their target and staff cannot see tag controls',async t
     for (const id of ['12345678','23456789']) assert.ok(tags.includes(`aria-label="${action} Desk, ending ${id}"`))
   }
   assert.doesNotMatch(render(Tags,{owner:false}),/Live QR|Show QR|Deactivate/)
+  const {default:Members}=await server.ssrLoadModule('/src/features/members/pages/MembersPage.tsx')
+  cache.setQueryData(['members'],Array.from({length:100},(_,i)=>({
+    membership_id:String(i).padStart(8,'0'),username:'member'+i,status:'active',last_visit:null,
+  })))
+  const directory=render(Members,{owner:false})
+  assert.equal((directory.match(/aria-label="Review member/g) ?? []).length,20)
+  assert.match(directory,/1–20 of 100 members/)
+  assert.doesNotMatch(directory,/Add member|Review member20/)
+  assert.match(render(Members,{owner:true}),/Add member/)
   const {default:Staff}=await server.ssrLoadModule('/src/features/staff/StaffPage.tsx')
   cache.setQueryData(['staff-roster'],[])
   cache.setQueryData(['deletion-requests'],[{account:'Demo',request_id:'1',requested_at:'2026-12-23'}])
