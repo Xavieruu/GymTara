@@ -96,6 +96,7 @@ ThemeData memberTheme(Brightness brightness) {
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
+      errorMaxLines: 3,
       filled: true,
       fillColor: scheme.surface,
       enabledBorder: OutlineInputBorder(

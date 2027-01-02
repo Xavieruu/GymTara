@@ -206,6 +206,18 @@ class TestAuth implements AuthRepository {
     events.add(member);
   }
 
+  int requests = 0, resets = 0;
+  @override
+  Future<void> requestReset(String email) async {
+    requests++;
+  }
+
+  @override
+  Future<void> resetPassword(String email, String code, String password) async {
+    resets++;
+    if (email != member.email || code != '123456') throw Exception(password);
+  }
+
   bool googleAvailable = false;
   @override
   Future<void> resend(String email) async {}

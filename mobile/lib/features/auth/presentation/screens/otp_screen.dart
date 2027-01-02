@@ -33,9 +33,9 @@ class _OtpState extends ConsumerState<OtpScreen> {
   Future<void> send({bool resend = false}) async {
     if (busy) return;
     final address = email.text.trim();
-    if (!address.contains('@') || (!resend && code.text.length != 6)) {
+    if (validateEmail(address) != null || (!resend && code.text.length != 6)) {
       setState(
-        () => error = 'Check your email address and enter the six-digit code.',
+        () => error = validateEmail(address) ?? 'Enter the six-digit code.',
       );
       return;
     }
@@ -96,7 +96,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
       FeedbackLine(error),
       FilledButton(
         onPressed: busy ? null : () => send(),
-        child: const Text('Verify email'),
+        child: Text(busy ? 'Please wait…' : 'Verify email'),
       ),
       TextButton(
         onPressed: busy || seconds > 0 ? null : () => send(resend: true),
