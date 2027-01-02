@@ -1,3 +1,5 @@
+import { failureOptions, readCommand } from "../_shared/request.ts";
+
 type Config = { url?: string; anon?: string; service?: string; secret?: string };
 type Reservation = { id: string; amount: number; name: string; checkout_url?: string };
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -9,7 +11,7 @@ const headers = {
 };
 
 function error(status: number, message: string) {
-  return Response.json({ error: message }, { status, headers });
+  return Response.json({ error: message }, failureOptions("create-payment", status, headers));
 }
 
 function hostedLink(value: unknown): value is string {
@@ -53,7 +55,7 @@ export async function createPayment(req: Request, config: Config): Promise<Respo
   if (req.method !== "POST") return error(405, "POST required");
   const Authorization = req.headers.get("Authorization");
   if (!Authorization?.startsWith("Bearer ")) return error(401, "Sign in first");
-  const input = await req.json().catch(() => null);
+  const input = await readCommand(req);
   if (typeof input?.plan_id !== "string" || !uuid.test(input.plan_id) || Object.keys(input).length !== 1) {
     return error(400, "Expected plan_id only");
   }
@@ -74,12 +76,14 @@ export async function createPayment(req: Request, config: Config): Promise<Respo
     const auth = await fetch(url + "/auth/v1/user", {
       headers: { apikey: anon, Authorization }, redirect: "error", signal: AbortSignal.timeout(8000),
     });
+    if (auth.status === 429) return error(429, "Wait one minute before trying again");
     if (!auth.ok) return error(auth.status >= 500 ? 502 : 401, "Could not verify account");
     const buyer = (await auth.json()).id;
     if (typeof buyer !== "string" || !uuid.test(buyer)) return error(401, "Sign in first");
 
     const reserved = await rpc("reserve_checkout", { buyer, requested_plan: input.plan_id });
     if (!reserved.ok) {
+      if (reserved.status === 429) return error(429, "Wait one minute before trying again");
       if (reserved.status === 403) return error(403, "Complete onboarding first");
       if (reserved.status === 400 || reserved.status === 409) {
         return error(409, "Refresh membership before starting checkout");
