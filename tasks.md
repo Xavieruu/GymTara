@@ -196,3 +196,10 @@ Goal: prove the riskiest part (NFC + server call) end to end before building the
 - [x] Owner-only staff roster, verified email invitations, Google sign-in
   on the hosted dashboard, cancellation, acceptance and audited revocation.
   [Staff workflow](web/README.md#staff-management)
+
+## January reliability pass
+
+- [x] Member recovery, staff password settings, offline desk sign-out and session isolation
+- [x] Input bounds, checkout throttle, calendar index and reduced refresh traffic
+- [x] Local 100-member load test, email recovery and database restore drill
+- [ ] Verify hosted SMTP, Auth quotas, backups, Realtime and device flows before launch. See [operations](docs/operations.md).

@@ -1,7 +1,7 @@
 # GymTara staff dashboard
 
 Staff and owners can use their GymTara email and password from Android.
-Password sign-in sends no email. **Use an email link or code instead**
+Password sign-in sends no email. **Forgot password? Use an email link or code**
 keeps the hosted sign-in link and local verification code available. Google sign-in can create an Auth identity. Access requires an assignment or acceptance of an owner invitation. Supabase Auth identifies the user, and the app checks their
 `gym_staff` role before opening `/dashboard` for Silog Strength Club. The database enforces access
 with RLS. An authenticated member without an assignment gets an access message.
@@ -36,7 +36,7 @@ npm run dev
 ```
 
 Open [the dashboard](http://127.0.0.1:5173). Select **Use demo owner** or choose
-**Use an email link or code instead** and enter one of the emails below.
+**Forgot password? Use an email link or code** and enter one of the emails below.
 Select **Send sign-in email**. Open the
 [local inbox](http://127.0.0.1:54324) and use the newest six-digit code for
 that address within ten minutes. Wait 30 seconds before requesting a new code.
@@ -48,6 +48,10 @@ The demo shortcut and inbox link appear only in local development.
 | nico@gymtara.example | Silog Strength Club staff |
 | bea@gymtara.example | Former demo owner, staff access denied |
 | jules@gymtara.example | Member only, staff access denied |
+
+After email sign-in, open **Settings → Set a new password**. Enter the same
+password twice (at least eight characters). If asked to sign in again, use
+a fresh email link or code. This updates the current staff account only.
 
 The session survives refresh in this tab. Sign out before leaving a shared
 computer. Staff access is rechecked on window focus and every minute.
@@ -61,11 +65,13 @@ check-in, including repeat visits. Unique visitors counts each member once per
 period. Billable visits count entries marked by the check-in rules.
 Select a member in the report to see their lifetime history, 12 visits per page.
 The report shows separate member, time, date, method and billing columns.
-It listens for new entries through Realtime, refreshes every 30 seconds as
+It batches Realtime arrivals into one refresh per second while visible, refreshes every 30 seconds as
 a fallback and supports manual refresh. See [NFC tags](../docs/nfc-check-in.md)
 for owner registration, downloadable QR codes and deactivation.
 
-In Members, select a username or Review for payments and check-ins. Owners can
+Members shows 20 rows per page. Search and status filters apply to the full
+directory before paging. At the 100-member target this uses one small directory
+request and keeps searches local. In Members, select a username or Review for payments and check-ins. Owners can
 use Add member with an existing verified, onboarded username. This creates a
 pending membership. The member still selects a plan on mobile. Under Manage,
 owners can edit the profile name or archive access after payments have settled.

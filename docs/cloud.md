@@ -19,14 +19,14 @@ supabase functions deploy check-in get-member-detail staff-activate-membership -
 ```
 
 The catalog adds the gym and three plans. Keep supabase/seed.sql local.
-Enable email confirmation, set six-digit codes with a 600-second lifetime
-and set the site URL to https://gymtara.vercel.app. The default email
-provider sends links. Members open the confirmation link and return to
-Android to sign in with their password. Staff can use their Android email and password on the dashboard.
-For passwordless access, open the sign-in link in the desired browser. Local email uses codes.
-For hosted codes, configure custom SMTP and apply confirmation.html and
-staff-login.html from supabase/templates to confirmation and magic link
-emails respectively. Verify delivery before inviting outside testers.
+Before releasing the clients, configure custom SMTP and verify delivery to
+an external test inbox. Enable email confirmation and secure password change,
+require eight characters for new passwords, use six-digit codes valid for 600
+seconds, and keep the site URL at https://gymtara.vercel.app. Install the
+three HTML templates in supabase/templates. Map confirmation to Confirm signup,
+staff-login to Magic Link and recovery to Reset Password. A default reset link
+does not supply the code the app expects. Use separate staff and member accounts.
+Check [operations](operations.md) for capacity limits and rollback before launch.
 
 The first owner must have a verified account. Check the intended user's
 UUID and email before assigning the owner role in gym_staff. Staff login

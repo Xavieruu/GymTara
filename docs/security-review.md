@@ -13,7 +13,7 @@ tests only on the seeded local stack.
 | Tags and attendance | Staff see tag metadata without token hashes. Members see their own attendance. Assigned staff see gym attendance. Service-only scan RPC, separate staff manual entry, server time and duplicate handling. |
 | Audit and private tables | Owner reads gym audit. Five private tables deny client access with RLS and no client policies. Hosted advisor reports five informational findings. |
 | Customer privacy | Invoker wrappers call narrowly granted functions outside the API schema. Live session, caller identity, current owner approval, recent session for removal, staff and pending payment guards. |
-| Rate limits | Validated QR and NFC attempts share 20 slots per rolling minute per account. HTTP 429 asks for 60 seconds. Malformed and unauthenticated requests are rejected before counting. This does not provide network flood protection. Supabase Auth limits OTP verification to 30 per five minutes per IP and hosted email resend to once per minute. |
+| Rate limits | Validated QR and NFC attempts share 20 slots per rolling minute per account. HTTP 429 asks for 60 seconds. Malformed and unauthenticated requests are rejected before counting. This does not provide network flood protection. Local Auth allows 120 OTP verifications per five minutes per IP with a one-minute resend interval. Check hosted limits separately. New sandbox checkout sessions are limited to five per membership per minute. |
 
 The hosted advisor flags 19 existing authenticated security-definer routines.
 Keep the checks inside each routine and test grants after changes.
