@@ -370,3 +370,13 @@ The member dashboard returns `return_today` for active visit passes with a
 billable entry today in Manila. The staff list keeps a depleted pass active
 through that day. The balance stays at zero. The check-in transaction still
 makes the final decision, including revocation and duplicate handling.
+
+## January reliability migration
+
+Profile names and plan names allow up to 80 characters, phone fields up to 32.
+These fields reject control characters. The calendar index follows member,
+descending timestamp and ascending ID, matching the date-range query without a
+gym predicate. The checkout insert trigger runs under the reservation's
+membership lock and counts only new checkout starts. Five starts per rolling
+minute are allowed. Existing checkout links can still be read. See
+[operations](operations.md) for historical validation.
