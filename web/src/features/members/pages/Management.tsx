@@ -41,7 +41,7 @@ export function AddMember({ close }: { close: () => void }) {
       >
         <label>
           Username
-          <input name="username" required placeholder="@username" autoComplete="off" />
+          <input name="username" required pattern="@?[A-Za-z0-9_]{3,24}" title="Use 3–24 letters, digits or underscores, with an optional @." placeholder="@username" autoComplete="off" />
         </label>
         <label>
           Full name (optional)
