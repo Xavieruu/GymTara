@@ -39,13 +39,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void watchPayments() {
     refreshTimer?.cancel();
-    refreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+    refreshTimer = Timer.periodic(const Duration(seconds: 15), (timer) {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       refreshDate();
       final id = ref.read(sessionProvider).value?.id;
       if (id == null || ref.read(gateProvider) != Gate.home) return;
       final home = ref.read(homeProvider(id));
-      if (!home.isLoading && (home.hasError || home.value?.status != null)) {
+      if (home.isLoading) return;
+      // Keep activation responsive at the desk. Stable accounts and outages
+      // need only one dashboard request a minute.
+      final data = home.value;
+      final awaitingPayment =
+          !home.hasError &&
+          (data?.status == 'pending' ||
+              data?.needsRenewal == true ||
+              data?.locked == true);
+      if (awaitingPayment ||
+          (timer.tick % 4 == 0 && (home.hasError || data?.status != null))) {
         ref.invalidate(homeProvider(id));
       }
     });
@@ -132,7 +142,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final visits = ref.watch(history);
     ref.listen(homeProvider(id), (old, next) {
       final latest = next.value?.attendance.firstOrNull;
-      if (latest != old?.value?.attendance.firstOrNull) ref.invalidate(history);
+      if (old?.hasValue == true && latest != old?.value?.attendance.firstOrNull) {
+        ref.invalidate(history);
+      }
     });
 
     Future<void> refresh() async {
