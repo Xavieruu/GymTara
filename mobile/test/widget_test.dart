@@ -117,10 +117,12 @@ class TestMembership implements MembershipRepository {
   bool stale = false;
   @override
   Future<MemberHome> home() async {
+    reads++;
     if (offline) throw StateError('No connection');
     return MemberHome(snapshot ?? {});
   }
 
+  int reads = 0;
   bool offline = false;
   @override
   Future<void> start() async {
@@ -1071,6 +1073,62 @@ void main() {
       expect(find.text('Before you join'), findsOneWidget);
     });
   }
+
+  testWidgets('stable passes poll once a minute and stop in the background', (
+    t,
+  ) async {
+    auth.accepted = true;
+    membership.snapshot = {'status': 'active', 'visits': 4};
+    await launch(t, auth.member);
+    expect(membership.reads, 1);
+    await t.pump(const Duration(seconds: 45));
+    expect(membership.reads, 1);
+    await t.pump(const Duration(seconds: 15));
+    await t.pumpAndSettle();
+    expect(membership.reads, 2);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await t.pump(const Duration(minutes: 2));
+    expect(membership.reads, 2);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(membership.reads, 3);
+  });
+
+  testWidgets(
+    'password recovery validates, handles bad codes and returns to login',
+    (t) async {
+      t.view.physicalSize = const Size(320, 570);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      await launch(t, null);
+      await tap(t, 'Forgot password?');
+      await tap(t, 'Send reset code');
+      expect(auth.requests, 0);
+      final fields = find.byType(TextFormField);
+      await t.enterText(fields.first, auth.member.email);
+      await tap(t, 'Send reset code');
+      expect(auth.requests, 1);
+      await t.enterText(fields.at(1), '000000');
+      await t.enterText(fields.at(2), 'short');
+      await t.enterText(fields.last, 'different');
+      await tap(t, 'Save password');
+      expect(auth.resets, 0);
+      expect(find.text('Passwords must match.'), findsOneWidget);
+      await t.enterText(fields.at(2), 'test-password');
+      await t.enterText(fields.last, 'test-password');
+      await tap(t, 'Save password');
+      expect(auth.resets, 1);
+      expect(find.textContaining('Couldn’t reset'), findsOneWidget);
+      expect(find.textContaining('Exception'), findsNothing);
+      await t.enterText(fields.at(1), '123456');
+      await tap(t, 'Save password');
+      expect(auth.resets, 2);
+      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.textContaining('Password updated'), findsOneWidget);
+      expect(find.text('Profile'), findsNothing);
+    },
+  );
 
   testWidgets('login errors hide credentials and keep login usable', (t) async {
     await launch(t, null);
