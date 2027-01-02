@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { MutationObserver, QueryClient, onlineManager } from '@tanstack/react-query'
-import { onlineWrite } from '../src/lib/onlineWrite.ts'
+import { localLogout, onlineWrite } from '../src/lib/onlineWrite.ts'
 
 test('offline staff confirmation never runs on reconnect and a fresh confirmation works', async t => {
   const client = new QueryClient()
@@ -19,4 +19,14 @@ test('offline staff confirmation never runs on reconnect and a fresh confirmatio
   assert.deepEqual(calls, [])
   await action.mutate('fresh')
   assert.deepEqual(calls, ['fresh'])
+})
+
+test('logout runs immediately while offline and is never queued', async t => {
+  const client = new QueryClient()
+  t.after(() => { client.clear(); onlineManager.setOnline(true) })
+  onlineManager.setOnline(false)
+  const logout = new MutationObserver(client, { ...localLogout, mutationFn: async () => 'cleared' })
+  const result = logout.mutate()
+  assert.equal(logout.getCurrentResult().isPaused, false)
+  assert.equal(await result, 'cleared')
 })

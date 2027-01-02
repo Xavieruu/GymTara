@@ -1,3 +1,4 @@
+import { localLogout, onlineWrite } from '../../../lib/onlineWrite'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { loadStaffAccess, observeSession, sendCode, signInWithGoogle, signInWithPassword, signOut, verifyCode } from '../api'
@@ -51,9 +52,9 @@ export function useLogin() {
 }
 
 export function useGoogleLogin() {
-  return useMutation({ mutationFn: signInWithGoogle, retry: false })
+  return useMutation({ ...onlineWrite, mutationFn: signInWithGoogle })
 }
 
 export function useLogout() {
-  return useMutation({ mutationFn: signOut })
+  return useMutation({ ...localLogout, mutationFn: signOut })
 }
