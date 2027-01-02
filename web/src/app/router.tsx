@@ -1,8 +1,8 @@
-import { onlineManager } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { Settings } from './Controls'
 import DashboardNav from './DashboardNav'
 import Loading from './Loading'
-import { lazy, Suspense, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useLogout, useSession } from '../features/auth/hooks/useSession'
 import LoginPage from '../features/auth/pages/LoginPage'
@@ -17,6 +17,13 @@ const PlansPage = lazy(() => import('../features/plans/pages/PlansPage'))
 
 const subscribeOnline = onlineManager.subscribe.bind(onlineManager)
 const isOnline = () => onlineManager.isOnline() && navigator.onLine !== false
+
+// Keep reports, open dialogs and owner-only data scoped to the current role.
+// The access query and invitation flow stay outside so they can refresh access.
+function DashboardSession({ children }: { children: ReactNode }) {
+  const [client] = useState(() => new QueryClient())
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+}
 
 export default function Router() {
   const { id, access } = useSession()
@@ -45,7 +52,8 @@ export default function Router() {
         : access.isError ? <main className="message"><h1>Couldn’t check access</h1>
             <button onClick={() => access.refetch()}>Retry</button></main>
         : !access.data ? <StaffAccess />
-        : <main className="overview">
+        : <DashboardSession key={id + access.data.role}>
+          <main className="overview">
             <aside className="rail">
               <div className="gym">
                 <h1>{access.data.name}</h1>
@@ -66,7 +74,7 @@ export default function Router() {
               </Routes>
             </Suspense>
             </div>
-          </main>}
+          </main></DashboardSession>}
     </>
   )
 }
